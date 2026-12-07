@@ -9,13 +9,17 @@ var state: AppState.Value = AppState.Value.BOOTING
 var menu_message_key := ""
 var _level_id := ""
 
-var _scenes: ISceneFlow
+var _loading: PauseHold
+
+var _scenes: SceneFlow
+var _pause: IPauseService
 var _events: AppEvents
 var _log: ILog
 
 
-func _init(scenes: ISceneFlow, events: AppEvents, log: ILog) -> void:
+func _init(scenes: SceneFlow, pause: IPauseService, events: AppEvents, log: ILog) -> void:
 	_scenes = scenes
+	_pause = pause
 	_events = events
 	_log = log
 
@@ -34,7 +38,7 @@ func play_level_async(level_id: String) -> OpStatus.Value:
 	return await _load_async()
 
 
-## Reloading a run keeps the scene; Phase 4 rebuilds the run itself.
+## Disposes the run and composes a new one; the scene stays.
 func retry_async() -> OpStatus.Value:
 	if state != AppState.Value.IN_RUN:
 		return _refuse("retry")
@@ -74,8 +78,21 @@ func _finish_load_async(status: OpStatus.Value) -> OpStatus.Value:
 	return status
 
 
+## The game stays paused while loading and unloading.
 func _move(next: AppState.Value) -> void:
 	state = next
+	match next:
+		AppState.Value.LOADING_LEVEL, AppState.Value.UNLOADING:
+			if _loading == null:
+				_loading = _pause.acquire(PauseReason.Value.LOADING)
+			if next == AppState.Value.UNLOADING:
+				_scenes.leave_run()
+		AppState.Value.MENU, AppState.Value.IN_RUN:
+			if next == AppState.Value.IN_RUN:
+				_scenes.begin_run()
+			if _loading != null:
+				_loading.dispose()
+				_loading = null
 	_events.app_state_changed.publish(next)
 
 

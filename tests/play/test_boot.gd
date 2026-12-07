@@ -106,7 +106,8 @@ func test_menu_to_play_and_back() -> void:
 	equal(app.world.get_child_count(), 1, "play loaded")
 	check(not app.shell_camera.current, "the play camera has the view")
 	check(not app.overlay.visible, "cover gone")
-	app.menu.back_button.pressed.emit()
+	app.menu.pause_button.pressed.emit()
+	app.pause_panel.home_button.pressed.emit()
 	await _in_state(app, AppState.Value.MENU)
 	await frames(2)
 	equal(app.world.get_child_count(), 0, "play unloaded")
@@ -158,7 +159,7 @@ func test_dev_wrappers_apply_before_stage_one_and_late_ones_are_refused() -> voi
 	var composed := [0]
 	var app := _start(func(dev: DevAccess) -> void:
 		dev.wrap(&"log", func(_l: ILog) -> ILog: return log)
-		dev.composed.subscribe(func(_c: Dictionary) -> void: composed[0] += 1))
+		dev.composed.subscribe(func(_c: DevContext) -> void: composed[0] += 1))
 	await _in_state(app, AppState.Value.MENU)
 	equal(composed[0], 1, "composed once")
 	check(log.lines.size() > 0 and log.lines[0].begins_with("Version "), "stage one used the wrapped log")
@@ -167,14 +168,18 @@ func test_dev_wrappers_apply_before_stage_one_and_late_ones_are_refused() -> voi
 
 
 func test_ten_starts_leave_no_subscribers() -> void:
+	var first := 0
 	for index in 10:
 		var app := _start()
 		await _in_state(app, AppState.Value.MENU)
 		var events := app.events
-		equal(events.app_state_changed.subscriber_count(), 1, "start %d" % index)
+		if index == 0:
+			first = events.subscriber_count()
+		equal(events.subscriber_count(), first, "start %d" % index)
 		app.queue_free()
 		await frames(2)
-		equal(events.app_state_changed.subscriber_count(), 0, "quit %d" % index)
+		equal(events.subscriber_count(), 0, "quit %d" % index)
+		check(not tree.paused, "not left paused %d" % index)
 
 
 func test_quit_while_a_service_hangs_is_clean() -> void:

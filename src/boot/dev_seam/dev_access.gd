@@ -2,7 +2,10 @@ extends PortWrappers
 ## Development seam, left out of release builds. Tools and tests register wrappers before
 ## AppRoot enters the tree; later registrations are refused.
 
-## Published once with {events, log}, after composition and before boot.
+## The one path from the app into src/dev (decision 0004).
+const TOOLS := "res://src/dev/dev_tools_attach.gd"
+
+## Published once with a DevContext, after composition and before boot.
 var composed := EventSignal.new("dev_composed")
 
 var _wrappers := {}
@@ -28,7 +31,9 @@ func apply(port: StringName, instance: Variant) -> Variant:
 	return result
 
 
-func compose_finished(events: AppEvents, log: ILog) -> void:
+func compose_finished(context: DevContext) -> void:
 	_closed = true
-	_log = log
-	composed.publish({"events": events, "log": log})
+	_log = context.log
+	if ResourceLoader.exists(TOOLS):
+		(load(TOOLS) as GDScript).new().attach(context)
+	composed.publish(context)

@@ -14,6 +14,12 @@
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
+| `PlaceholderCountdown` stands in for the referee | Dev A | tick counted, tested | Phase 7 |
+| `RunRequest` carries only a level id | Dev A | grows with input, rules and levels | Phases 5, 7, 9 |
+| Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
+| Placeholder raft and its rocking are looks only | Dev B | not a design | Phase 6 |
+| One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
+| Memory per frame and retry memory growth are not measured | Dev A | tests check node and subscriber counts only | Phase 30 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
 
 ## Rules the tests do not enforce (check in review)

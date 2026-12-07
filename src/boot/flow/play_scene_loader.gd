@@ -20,6 +20,10 @@ func is_play_loaded() -> bool:
 	return is_instance_valid(_play)
 
 
+func play_root() -> Node:
+	return _play if is_play_loaded() else null
+
+
 func load_play_async() -> OpStatus.Value:
 	if is_play_loaded():
 		return OpStatus.Value.SUCCEEDED

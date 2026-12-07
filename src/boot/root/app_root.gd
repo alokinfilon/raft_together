@@ -11,6 +11,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var menu: PlaceholderMenuView
 @export var overlay: LoadingOverlay
 @export var error_panel: BootErrorPanel
+@export var pause_panel: PlaceholderPausePanel
 
 ## Development seam. In a release build it changes nothing.
 var dev: PortWrappers
@@ -18,6 +19,11 @@ var events: AppEvents
 var flow: AppFlow
 var boot: BootSequence
 var crash_reporter: ICrashReporter
+var pause: PauseService
+var scenes: SceneFlow
+## Null until the platform stage has run.
+var lifecycle: LifecycleRelay
+var policy: PlatformPolicy
 
 var _scope := AppScope.new()
 var _config: BuildConfig
@@ -27,6 +33,7 @@ var _texts: ITextSource
 var _consent: IConsentService
 var _analytics: IAnalytics
 var _crash_candidate: ICrashReporter
+var _suspend: SuspendHandler
 
 
 func _init() -> void:
@@ -56,6 +63,8 @@ func _compose() -> void:
 		_log.write(ILog.Category.BOOT, ILog.Level.WARNING, "Invalid %s in the build config, default used" % property)
 	events = AppEvents.new(_log)
 	_scope.own(events.dispose)
+	pause = PauseService.new(get_tree(), events, _log)
+	_scope.own(pause.dispose)
 	_texts = dev.apply(&"text_source", KeyEchoTextSource.new())
 	_consent = dev.apply(&"consent", ConsentService.new())
 	_analytics = ConsentGatedAnalytics.new(dev.apply(&"analytics", NullAnalytics.new()), _consent)
@@ -64,15 +73,27 @@ func _compose() -> void:
 
 	var frame := get_tree().process_frame
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
-	var scenes := SceneFlow.new(loader, _config.scene_load, _clock, frame, _scope.cancel, _log)
-	flow = AppFlow.new(scenes, events, _log)
+	var composer := RunComposer.new(_config.countdown_ticks, frame, _log)
+	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
+	_scope.own(scenes.dispose)
+	flow = AppFlow.new(scenes, pause, events, _log)
+	_suspend = SuspendHandler.new(pause, _is_in_run, pause_panel.open)
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
 	_scope.bag.add(events.app_state_changed.subscribe(_on_app_state))
 	menu.play_pressed.connect(_on_play)
-	menu.back_pressed.connect(_on_back)
+	menu.pause_pressed.connect(pause_panel.open)
+	pause_panel.retry_pressed.connect(_on_retry)
+	pause_panel.home_pressed.connect(_on_home)
 	error_panel.retry_pressed.connect(_start_async)
-	dev.compose_finished(events, _log)
+
+	var context := DevContext.new()
+	context.events = events
+	context.log = _log
+	context.pause = pause
+	context.scenes = scenes
+	context.host = self
+	dev.compose_finished(context)
 
 
 ## The order never changes; later phases fill the empty ones.
@@ -80,7 +101,7 @@ func _stages() -> Array[BootStage]:
 	var short := _config.short_stage
 	return [
 		BootStage.new("diagnostics", short, _start_diagnostics),
-		BootStage.new("platform", short, _nothing),                          # Phase 4
+		BootStage.new("platform", short, _start_platform),
 		BootStage.new("settings", short, _nothing),                          # Phase 13
 		BootStage.new("profile", _config.profile_stage, _nothing, true),     # Phase 13
 		BootStage.new("audio and catalogue", _config.content_stage, _nothing),  # Phases 9, 19
@@ -113,12 +134,22 @@ func _start_diagnostics() -> OpStatus.Value:
 	return OpStatus.Value.SUCCEEDED
 
 
+func _start_platform() -> OpStatus.Value:
+	lifecycle = LifecycleRelay.new()
+	lifecycle.construct(_suspend.handle, _on_back_requested, events)
+	add_child(lifecycle)
+	policy = PlatformPolicy.new(events, pause)
+	_scope.own(policy.dispose)
+	return OpStatus.Value.SUCCEEDED
+
+
 func _start_shell() -> OpStatus.Value:
 	# reading a text first means a broken text source fails this required stage
 	if _texts.text_for("menu.title").is_empty():
 		return OpStatus.Value.FAILED
 	menu.bind(_texts)
 	overlay.bind(_texts)
+	pause_panel.bind(_texts, pause)
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -135,6 +166,8 @@ func _start_optional_services() -> OpStatus.Value:
 
 
 func _on_app_state(state: AppState.Value) -> void:
+	if state != AppState.Value.IN_RUN:
+		pause_panel.close()
 	match state:
 		AppState.Value.MENU:
 			overlay.hide_cover()
@@ -151,5 +184,30 @@ func _on_play() -> void:
 	flow.play_level_async("placeholder")
 
 
-func _on_back() -> void:
+func _on_retry() -> void:
+	pause_panel.close()
+	flow.retry_async()
+
+
+func _on_home() -> void:
+	pause_panel.close()
 	flow.go_home_async()
+
+
+func _is_in_run() -> bool:
+	return flow.state == AppState.Value.IN_RUN
+
+
+## The system back gesture, and Escape on a computer. Temporary until Phase 15.
+func _on_back_requested() -> void:
+	if not _is_in_run():
+		return
+	if pause_panel.visible:
+		pause_panel.close()
+	else:
+		pause_panel.open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		_on_back_requested()

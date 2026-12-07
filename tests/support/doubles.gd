@@ -46,6 +46,9 @@ class CountingLoader extends SceneLoader:
 	func is_play_loaded() -> bool:
 		return inner.is_play_loaded()
 
+	func play_root() -> Node:
+		return inner.play_root()
+
 	func load_play_async() -> OpStatus.Value:
 		loads += 1
 		return await inner.load_play_async()
@@ -62,6 +65,9 @@ class ManualLoader extends SceneLoader:
 
 	func is_play_loaded() -> bool:
 		return loaded
+
+	func play_root() -> Node:
+		return null
 
 	func load_play_async() -> OpStatus.Value:
 		await finish

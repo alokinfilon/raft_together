@@ -8,5 +8,5 @@ func apply(_port: StringName, instance: Variant) -> Variant:
 	return instance
 
 
-func compose_finished(_events: AppEvents, _log: ILog) -> void:
+func compose_finished(_context: DevContext) -> void:
 	pass

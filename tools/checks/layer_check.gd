@@ -13,6 +13,9 @@ const ALLOWED := {
 	"dev": ["core", "gameplay", "ui", "boot"],
 }
 
+## The development seam is the one way into src/dev (decision 0004).
+const PATH_EXCEPTIONS := ["src/boot/dev_seam/dev_access.gd"]
+
 ## Core holds rules only: no node, server, engine singleton, file, random or direct output.
 const CORE_FORBIDDEN := "\\b(Node|Node2D|Node3D|Control|SceneTree|Engine|OS|Time|Input|ProjectSettings|ResourceLoader|FileAccess|DirAccess|DisplayServer|AudioServer|RenderingServer|PhysicsServer2D|PhysicsServer3D|JSON)\\b|\\b(get_tree|print|printerr|push_error|push_warning|randi|randf|randi_range|randf_range|randomize|load)\\s*\\("
 
@@ -37,6 +40,8 @@ static func check(files: Dictionary) -> PackedStringArray:
 			var with_strings: String = SourceText.code(lines[number], false)
 			var code: String = SourceText.code(lines[number], true)
 			for found in path_pattern.search_all(with_strings):
+				if path in PATH_EXCEPTIONS and found.get_string(1) == "dev":
+					continue
 				_reference(problems, at, layer, found.get_string(1), found.get_string())
 			if not path.ends_with(".gd"):
 				continue
