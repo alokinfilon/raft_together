@@ -43,3 +43,15 @@ The reference device in the plan is about 3 GB of RAM. This phone is a stand-in 
 No permissions in any of them. All install on the test phone and show the check scene. The first launch after installing can stay on the launch screen for more than 10 s; **start time is not measured properly yet.**
 
 Tests: 25 of 25, under 1 s.
+
+## Builds 6 to 8, Phase 3 (2026-12-07, commit efa5eae)
+
+| Build | Variant | Size | Development seam inside | Debuggable |
+|---|---|---|---|---|
+| 6 | dev | 27.1 MB | yes | yes |
+| 7 | qa | 25.4 MB | yes | no |
+| 8 | release | 25.4 MB | no | no |
+
+No permissions in any of them. All three install on the test phone. **Launch, play and return are not verified on the phone**: it disconnected before the check. Boot stage durations on the device are therefore not recorded.
+
+Tests: 47 of 47. Removing one `AppRoot` reference from `bootstrap.tscn` makes the build fail with no APK.
