@@ -55,3 +55,15 @@ Tests: 25 of 25, under 1 s.
 No permissions in any of them. All three install on the test phone. **Launch, play and return are not verified on the phone**: it disconnected before the check. Boot stage durations on the device are therefore not recorded.
 
 Tests: 47 of 47. Removing one `AppRoot` reference from `bootstrap.tscn` makes the build fail with no APK.
+
+## Builds 9 to 11, Phase 4 (2026-12-07, commit 5796435)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 9 | dev | 27.1 MB | yes | yes |
+| 10 | qa | 25.4 MB | yes | no |
+| 11 | release | 25.4 MB | no | no |
+
+No permissions. **Not installed or run on the phone** (not connected). Interruptions, the back gesture, the 30 fps cap, screen sleep and retry time are all unverified on a device.
+
+Tests: 64 of 64. A second `_physics_process` in gameplay fails the checks.
