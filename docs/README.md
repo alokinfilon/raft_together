@@ -1,0 +1,40 @@
+# Raft game
+
+An original comedy raft game for Android, made with Godot. Offline, single player. The audience includes children.
+
+## Set up a clean machine
+
+1. Install Git and Git LFS.
+2. Download **Godot 4.7.2 stable, standard build** (not .NET) and unpack it somewhere permanent.
+3. In Godot: **Editor > Manage Export Templates > Download and Install** (4.7.2).
+4. Install JDK 17 and the Android SDK (platform-tools, build-tools, platform 36, command-line tools).
+5. In Godot: **Editor > Editor Settings > Export > Android**: set the Java SDK path and the Android SDK path. Godot creates a debug keystore.
+6. Set the user environment variable `GODOT_PATH` to the **console** executable (`Godot_v4.7.2-stable_win64_console.exe`), then open a new terminal.
+7. Clone the repository and run `git lfs pull`.
+
+## Open and play
+
+In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5.
+
+## Build the Android APK
+
+```powershell
+.\tools\build.ps1 -Variant dev -Version 0.1.0 -BuildNumber 1
+```
+
+The APK, log and summary are written to `builds\<BuildNumber>\`. A non-zero exit code means no usable APK.
+
+Install on a phone with USB debugging enabled (`adb` is in the Android SDK's `platform-tools`):
+
+```powershell
+adb install -r builds\1\game-dev-0.1.0-1.apk
+adb logcat -s godot
+```
+
+## Rules
+
+- No analytics, ad, billing or network add-on.
+- Every add-on, asset, permission or data flow gets a register entry in the same change.
+- Never commit keys or passwords. Keystores stay outside the repository.
+- Nothing from any other game enters this repository.
+- Builds handed to another person come from `tools\build.ps1` on a committed revision.
