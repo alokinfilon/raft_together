@@ -16,13 +16,23 @@ An original comedy raft game for Android, made with Godot. Offline, single playe
 
 In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5.
 
+## Check your work
+
+```powershell
+.\tools\ci\run-checks.ps1
+```
+
+This runs the tests (layer boundaries, banned calls, folder and settings rules, unit tests) and loads every script and scene. See `runner.md` for the automated version.
+
 ## Build the Android APK
 
 ```powershell
 .\tools\build.ps1 -Variant dev -Version 0.1.0 -BuildNumber 1
 ```
 
-The APK, log and summary are written to `builds\<BuildNumber>\`. A non-zero exit code means no usable APK.
+Variants: `dev` (debug build), `qa` (release build with development code) and `release` (without it). `qa` and `release` need a committed tree. All are signed with the debug key and must not be published.
+
+The tests run first. The APK, log and summary are written to `builds\<BuildNumber>\`. A non-zero exit code means no usable APK.
 
 Install on a phone with USB debugging enabled (`adb` is in the Android SDK's `platform-tools`):
 

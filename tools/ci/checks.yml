@@ -1,0 +1,17 @@
+# Template, not active. To use it, copy to .github/workflows/checks.yml after a runner
+# with the pinned Godot exists (docs/runner.md).
+name: checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: [self-hosted, windows, godot]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/ci/run-checks.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: builds/test-results.txt*

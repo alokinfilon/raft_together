@@ -1,8 +1,9 @@
 #requires -Version 5.1
-# Builds the Android APK. Only the dev variant exists until Phase 2.
-#   .\tools\build.ps1 -Variant dev -Version 0.1.0 -BuildNumber 1
+# Runs the tests, then builds the Android APK. None of the variants may be published yet:
+# all are signed with the debug key.
+#   .\tools\build.ps1 -Variant dev|qa|release -Version 0.1.0 -BuildNumber 1
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('dev')][string]$Variant,
+    [Parameter(Mandatory = $true)][ValidateSet('dev', 'qa', 'release')][string]$Variant,
     [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [Parameter(Mandatory = $true)][ValidateRange(1, 2100000000)][int]$BuildNumber
 )
@@ -10,7 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $pinned = '4.7.2.stable'
 $root = Split-Path -Parent $PSScriptRoot
-$presetName = 'Android dev'
+$presetName = "Android $Variant"
 
 function Stop-Build([string]$message) {
     Write-Host "BUILD FAILED: $message" -ForegroundColor Red
@@ -58,6 +59,9 @@ if ($LASTEXITCODE -eq 0) {
     $dirty = [bool](git -C $root status --porcelain)
 }
 $ErrorActionPreference = $previous
+if ($dirty -and $Variant -ne 'dev') {
+    Stop-Build "$Variant builds need a clean, committed tree."
+}
 if ($dirty) { Write-Warning 'The working tree has uncommitted changes. This build must not be handed to anyone.' }
 
 $builds = Join-Path $root 'builds'
@@ -69,6 +73,8 @@ $log = Join-Path $output 'build.log'
 Remove-Item -LiteralPath $apk, $log -ErrorAction SilentlyContinue   # never report an old APK as success
 
 $watch = [Diagnostics.Stopwatch]::StartNew()
+& (Join-Path $PSScriptRoot 'test.ps1') -ResultFile (Join-Path $output 'test-results.txt')
+if ($LASTEXITCODE -ne 0) { Stop-Build 'tests failed' }
 Assert-Step (Invoke-Godot @('--import')) 'import'
 Assert-Step (Invoke-Godot @('--script', 'res://tools/check_project.gd')) 'project check'
 
@@ -79,10 +85,21 @@ try {
     $text = $text -replace '(?m)^version/code=.*$', "version/code=$BuildNumber"
     $text = $text -replace '(?m)^version/name=.*$', "version/name=`"$Version`""
     [IO.File]::WriteAllText($presets, $text)
-    $export = Invoke-Godot @('--export-debug', $presetName, $apk)
+    $mode = '--export-debug'
+    if ($Variant -ne 'dev') {
+        # Release settings, signed with Godot's debug keystore. Its user and password are the
+        # public Android defaults, not secrets. Real signing arrives in Phase 34.
+        $mode = '--export-release'
+        $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH = Join-Path $env:APPDATA 'Godot\keystores\debug.keystore'
+        $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = 'androiddebugkey'
+        $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = 'android'
+    }
+    $export = Invoke-Godot @($mode, $presetName, $apk)
 }
 finally {
     [IO.File]::WriteAllBytes($presets, $original)
+    Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH, Env:GODOT_ANDROID_KEYSTORE_RELEASE_USER,
+        Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue
 }
 
 if ($export.Code -ne 0 -or $export.Errors.Count -gt 0 -or -not (Test-Path -LiteralPath $apk)) {

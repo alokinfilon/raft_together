@@ -17,7 +17,10 @@ Read them with these substitutions. Where a rule cannot be enforced the same way
 | MonoBehaviour, GameObject, prefab | node script, node, scene |
 | ScriptableObject definitions | custom `Resource` files |
 | `AppRoot` kept alive | the main scene is `bootstrap.tscn` and stays loaded; other scenes are added and removed under it. No autoload singletons (R-05) |
-| `Signal<T>` hubs | a small typed class in `src/core`, so subscriptions have owners and can be counted |
+| `Signal<T>` hubs | `EventSignal` (`Signal` is a built-in type), so subscriptions have owners and can be counted; payloads are not generically typed |
+| interfaces (`IClock`, `ILog`) | abstract classes with the same names |
+| exceptions | none in GDScript: a script error ends the failing function and the engine logs it; expected failures return an `OpStatus.Value` |
+| `UnityLogSink` | `EngineLogSink` |
 | `FixedUpdate` (R-13) | `_physics_process` |
 | `Time.timeScale`, `AudioListener.pause` (R-15) | `SceneTree.paused` and audio bus mute, written only by `PauseService` |
 | `Awaitable`, `Task`, cancellation tokens (R-29) | `await` on signals, with a deadline and a cancel flag |
