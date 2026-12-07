@@ -21,3 +21,13 @@
 | RAM | about 4 GB |
 
 The reference device in the plan is about 3 GB of RAM. This phone is a stand-in until one is chosen.
+
+## Build 2, Phase 1 (2026-12-07)
+
+| Item | Result |
+|---|---|
+| APK | 27.0 MB, arm64-v8a, built from a clean tree in about 15 s |
+| Permissions | none requested |
+| On the phone | installs; check scene visible in landscape; home and reopen keeps the same process; no error lines from the app |
+| Cold start | scene visible within 6 s after a forced stop; the first launch after installing took longer (not measured) |
+| Log noise | warnings that RGBAFloat textures are converted to RGBAHalf; no visible effect |
