@@ -1,0 +1,65 @@
+extends RefCounted
+## Project and export settings that must not drift.
+
+const REQUIRED := {
+	"renderer/rendering_method": "\"gl_compatibility\"",
+	"renderer/rendering_method.mobile": "\"gl_compatibility\"",
+	"common/physics_ticks_per_second": "50",
+	"common/max_physics_steps_per_frame": "5",
+	"window/handheld/orientation": "4",
+	"scaling_3d/scale": "0.8",
+	"gdscript/warnings/untyped_declaration": "2",
+}
+
+
+static func check(files: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
+	var project: String = files.get("project.godot", "")
+	for key: String in REQUIRED:
+		if not ("\n" + project).contains("\n%s=%s" % [key, REQUIRED[key]]):
+			problems.append("project.godot: %s must be %s" % [key, REQUIRED[key]])
+	if project.contains("[autoload]"):
+		problems.append("project.godot: no autoload singletons")
+	if project.contains("game_dev"):
+		problems.append("project.godot: game_dev belongs to export presets only")
+
+	var presets: String = files.get("export_presets.cfg", "")
+	var expected := {
+		"Android dev": ["com.example.game.dev", true],
+		"Android qa": ["com.example.game.qa", true],
+		"Android release": ["com.example.game", false],
+	}
+	var found := {}
+	var index := 0
+	while presets.contains("[preset.%d]" % index):
+		var section := presets.get_slice("[preset.%d]" % index, 1).get_slice("[preset.%d.options]" % index, 0)
+		var options := presets.get_slice("[preset.%d.options]" % index, 1).get_slice("\n[preset.", 0)
+		index += 1
+		var name := _value(section, "name")
+		if not expected.has(name):
+			problems.append("export_presets.cfg: unexpected preset '%s'" % name)
+			continue
+		found[name] = true
+		if _value(options, "package/unique_name") != expected[name][0]:
+			problems.append("%s: application id must be %s" % [name, expected[name][0]])
+		if (_value(section, "custom_features") == "game_dev") != expected[name][1]:
+			problems.append("%s: wrong custom_features" % name)
+		if not options.contains("architectures/arm64-v8a=true") or options.contains("architectures/armeabi-v7a=true") \
+				or options.contains("architectures/x86=true") or options.contains("architectures/x86_64=true"):
+			problems.append("%s: arm64-v8a only" % name)
+		for line in options.split("\n"):
+			if line.begins_with("permissions/") and not (line.ends_with("=false") or line.ends_with("=PackedStringArray()")):
+				problems.append("%s: no permissions (%s)" % [name, line])
+		if not expected[name][1] and not _value(section, "exclude_filter").contains("src/dev/*"):
+			problems.append("%s: must exclude src/dev/*" % name)
+	for name: String in expected:
+		if not found.has(name):
+			problems.append("export_presets.cfg: preset '%s' is missing" % name)
+	return problems
+
+
+static func _value(block: String, key: String) -> String:
+	for line in block.split("\n"):
+		if line.begins_with(key + "="):
+			return line.substr(key.length() + 1).strip_edges().trim_prefix("\"").trim_suffix("\"")
+	return ""
