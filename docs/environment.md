@@ -67,3 +67,15 @@ Tests: 47 of 47. Removing one `AppRoot` reference from `bootstrap.tscn` makes th
 No permissions. **Not installed or run on the phone** (not connected). Interruptions, the back gesture, the 30 fps cap, screen sleep and retry time are all unverified on a device.
 
 Tests: 64 of 64. A second `_physics_process` in gameplay fails the checks.
+
+## Builds 12 to 14, Phase 5 (2026-12-07, commit d8fff8e)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 12 | dev | 27.2 MB | yes | yes |
+| 13 | qa | 25.4 MB | yes | no |
+| 14 | release | 25.4 MB | no | no |
+
+No permissions. **Not installed or run on the phone** (not connected): two-finger use, both landscape rotations, control reach and the interruption checks are unverified.
+
+Tests: 79 of 79. In a focused window on the laptop, touch, mouse and keys all reached the run through the engine's input pipeline.
