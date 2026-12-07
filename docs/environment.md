@@ -31,3 +31,15 @@ The reference device in the plan is about 3 GB of RAM. This phone is a stand-in 
 | On the phone | installs; check scene visible in landscape; home and reopen keeps the same process; no error lines from the app |
 | Cold start | scene visible within 6 s after a forced stop; the first launch after installing took longer (not measured) |
 | Log noise | warnings that RGBAFloat textures are converted to RGBAHalf; no visible effect |
+
+## Builds 3 to 5, Phase 2 (2026-12-07)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 3 | dev | 27.0 MB | yes | yes |
+| 4 | qa | 25.3 MB | yes | no |
+| 5 | release | 25.3 MB | no | no |
+
+No permissions in any of them. All install on the test phone and show the check scene. The first launch after installing can stay on the launch screen for more than 10 s; **start time is not measured properly yet.**
+
+Tests: 25 of 25, under 1 s.
