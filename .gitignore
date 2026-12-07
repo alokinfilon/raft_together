@@ -1,0 +1,23 @@
+# Godot
+.godot/
+/android/
+*.translation
+
+# build output
+/builds/
+
+# never commit: study notes and the throwaway prototype
+/all the games/
+/prototype/
+
+# local and secret files
+.vs/
+.vscode/
+.idea/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.env
+export_credentials.cfg
