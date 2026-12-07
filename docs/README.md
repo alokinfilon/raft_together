@@ -14,7 +14,7 @@ An original comedy raft game for Android, made with Godot. Offline, single playe
 
 ## Open and play
 
-In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5.
+In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5. The game starts at `scenes/bootstrap.tscn`; F6 on `scenes/play.tscn` is redirected there. Other scenes cannot be played on their own.
 
 ## Check your work
 

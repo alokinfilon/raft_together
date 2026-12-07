@@ -80,6 +80,8 @@ Assert-Step (Invoke-Godot @('--script', 'res://tools/check_project.gd')) 'projec
 
 $presets = Join-Path $root 'export_presets.cfg'
 $original = [IO.File]::ReadAllBytes($presets)
+$configPath = Join-Path $root 'data\config\build_config.tres'
+$originalConfig = [IO.File]::ReadAllBytes($configPath)
 try {
     $text = [IO.File]::ReadAllText($presets)
     $text = $text -replace '(?m)^version/code=.*$', "version/code=$BuildNumber"
@@ -94,10 +96,18 @@ try {
         $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER = 'androiddebugkey'
         $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = 'android'
     }
+    $levels = @{ dev = 0; qa = 1; release = 2 }   # verbose, info, warning
+    $config = [IO.File]::ReadAllText($configPath)
+    $config = $config -replace '(?m)^channel = .*$', "channel = `"$Variant`""
+    $config = $config -replace '(?m)^log_level = .*$', "log_level = $($levels[$Variant])"
+    $config = $config -replace '(?m)^version = .*$', "version = `"$Version`""
+    $config = $config -replace '(?m)^commit = .*$', "commit = `"$($commit.Substring(0, [Math]::Min(7, $commit.Length)))`""
+    [IO.File]::WriteAllText($configPath, $config)
     $export = Invoke-Godot @($mode, $presetName, $apk)
 }
 finally {
     [IO.File]::WriteAllBytes($presets, $original)
+    [IO.File]::WriteAllBytes($configPath, $originalConfig)
     Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH, Env:GODOT_ANDROID_KEYSTORE_RELEASE_USER,
         Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue
 }

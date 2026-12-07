@@ -1,0 +1,81 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
+[ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_menu.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/loading_overlay.tscn" id="4"]
+[ext_resource type="Script" path="res://src/ui/screens/boot_error_panel.gd" id="5"]
+
+[sub_resource type="Environment" id="Environment_shell"]
+background_mode = 1
+background_color = Color(0.12, 0.2, 0.28, 1)
+
+[node name="AppRoot" type="Node" node_paths=PackedStringArray("world", "shell_camera", "menu", "overlay", "error_panel")]
+script = ExtResource("1")
+build_config = ExtResource("2")
+world = NodePath("World")
+shell_camera = NodePath("ShellCamera")
+menu = NodePath("ScreensLayer/PlaceholderMenu")
+overlay = NodePath("OverlayLayer/LoadingOverlay")
+error_panel = NodePath("ErrorLayer/BootErrorPanel")
+
+[node name="ShellCamera" type="Camera3D" parent="."]
+environment = SubResource("Environment_shell")
+current = true
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+
+[node name="ScreensLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PlaceholderMenu" parent="ScreensLayer" instance=ExtResource("3")]
+
+[node name="PopupsLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="LoadingOverlay" parent="OverlayLayer" instance=ExtResource("4")]
+
+[node name="ErrorLayer" type="CanvasLayer" parent="."]
+layer = 40
+
+[node name="BootErrorPanel" type="Control" parent="ErrorLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5")
+
+[node name="Back" type="ColorRect" parent="ErrorLayer/BootErrorPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.07, 0.11, 0.16, 1)
+
+[node name="Center" type="CenterContainer" parent="ErrorLayer/BootErrorPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="VBoxContainer" parent="ErrorLayer/BootErrorPanel/Center"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Label" type="Label" parent="ErrorLayer/BootErrorPanel/Center/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "error.boot"
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="ErrorLayer/BootErrorPanel/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 130)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "common.retry"

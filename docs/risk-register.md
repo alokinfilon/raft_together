@@ -10,7 +10,11 @@
 | Office firewall blocks large-file uploads to GitHub | Dev A | use another network when the first binary asset is added | first binary asset |
 | Prebuilt export template fixes the API levels and cannot produce an app bundle | Dev A | switch to a Gradle build | Phase 34 |
 | Godot installed under a downloads folder | Dev A | move to a permanent folder and update `GODOT_PATH` | soon |
-| `device_check.tscn` is temporary | Dev A | removed with the bootstrap scene | Phase 3 |
+| Boot stages for platform, settings, profile, audio, catalogue and input do nothing yet | Dev A | the order is fixed and logged | Phases 4, 5, 9, 13, 19 |
+| Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
+| Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
+| No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
+| Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
 
 ## Rules the tests do not enforce (check in review)
 

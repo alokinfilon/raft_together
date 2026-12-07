@@ -2,6 +2,8 @@ extends RefCounted
 ## Project and export settings that must not drift.
 
 const REQUIRED := {
+	"run/main_scene": "\"res://scenes/bootstrap.tscn\"",
+	"config/quit_on_go_back": "false",
 	"renderer/rendering_method": "\"gl_compatibility\"",
 	"renderer/rendering_method.mobile": "\"gl_compatibility\"",
 	"common/physics_ticks_per_second": "50",
@@ -50,8 +52,9 @@ static func check(files: Dictionary) -> PackedStringArray:
 		for line in options.split("\n"):
 			if line.begins_with("permissions/") and not (line.ends_with("=false") or line.ends_with("=PackedStringArray()")):
 				problems.append("%s: no permissions (%s)" % [name, line])
-		if not expected[name][1] and not _value(section, "exclude_filter").contains("src/dev/*"):
-			problems.append("%s: must exclude src/dev/*" % name)
+		for excluded: String in ["src/dev/*", "src/boot/dev_seam/*"]:
+			if not expected[name][1] and not _value(section, "exclude_filter").contains(excluded):
+				problems.append("%s: must exclude %s" % [name, excluded])
 	for name: String in expected:
 		if not found.has(name):
 			problems.append("export_presets.cfg: preset '%s' is missing" % name)
