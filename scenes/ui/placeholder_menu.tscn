@@ -48,6 +48,7 @@ script = ExtResource("2")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 0
+focus_mode = 0
 offset_left = 48.0
 offset_top = 48.0
 offset_right = 408.0

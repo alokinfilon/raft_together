@@ -12,6 +12,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var overlay: LoadingOverlay
 @export var error_panel: BootErrorPanel
 @export var pause_panel: PlaceholderPausePanel
+@export var controls: TempControls
 
 ## Development seam. In a release build it changes nothing.
 var dev: PortWrappers
@@ -24,6 +25,8 @@ var scenes: SceneFlow
 ## Null until the platform stage has run.
 var lifecycle: LifecycleRelay
 var policy: PlatformPolicy
+## Null until the input stage has run.
+var intent: IIntentSource
 
 var _scope := AppScope.new()
 var _config: BuildConfig
@@ -73,14 +76,15 @@ func _compose() -> void:
 
 	var frame := get_tree().process_frame
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
-	var composer := RunComposer.new(_config.countdown_ticks, frame, _log)
+	var composer := RunComposer.new(_config.countdown_ticks, events, frame, _log)
 	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
-	_suspend = SuspendHandler.new(pause, _is_in_run, pause_panel.open)
+	_suspend = SuspendHandler.new(pause, _is_in_run, pause_panel.open, _release_input)
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
 	_scope.bag.add(events.app_state_changed.subscribe(_on_app_state))
+	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
 	menu.play_pressed.connect(_on_play)
 	menu.pause_pressed.connect(pause_panel.open)
 	pause_panel.retry_pressed.connect(_on_retry)
@@ -105,7 +109,7 @@ func _stages() -> Array[BootStage]:
 		BootStage.new("settings", short, _nothing),                          # Phase 13
 		BootStage.new("profile", _config.profile_stage, _nothing, true),     # Phase 13
 		BootStage.new("audio and catalogue", _config.content_stage, _nothing),  # Phases 9, 19
-		BootStage.new("input", short, _nothing),                             # Phase 5
+		BootStage.new("input", short, _start_input),
 		BootStage.new("shell UI", _config.shell_stage, _start_shell, true),
 		BootStage.new("consent", _config.consent_stage, _nothing),           # denied until Phase 29
 		# the adapter has its own deadline, so the stage allows a little more
@@ -143,6 +147,19 @@ func _start_platform() -> OpStatus.Value:
 	return OpStatus.Value.SUCCEEDED
 
 
+## Optional: without it the menus work and starting a run reports a failure.
+func _start_input() -> OpStatus.Value:
+	if not TouchIntentSource.is_available():
+		return OpStatus.Value.FAILED
+	var source := TouchIntentSource.new()
+	var listener := InputListener.new()
+	listener.construct(source)
+	add_child(listener)
+	intent = dev.apply(&"intent_source", source)
+	scenes.intent = intent
+	return OpStatus.Value.SUCCEEDED
+
+
 func _start_shell() -> OpStatus.Value:
 	# reading a text first means a broken text source fails this required stage
 	if _texts.text_for("menu.title").is_empty():
@@ -150,6 +167,7 @@ func _start_shell() -> OpStatus.Value:
 	menu.bind(_texts)
 	overlay.bind(_texts)
 	pause_panel.bind(_texts, pause)
+	controls.bind(_texts)
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -165,7 +183,17 @@ func _start_optional_services() -> OpStatus.Value:
 	return OpStatus.Value.SUCCEEDED
 
 
+func _release_input() -> void:
+	if intent != null:
+		intent.reset()
+
+
+func _on_pause_changed(paused: bool) -> void:
+	controls.present(_is_in_run(), paused)
+
+
 func _on_app_state(state: AppState.Value) -> void:
+	controls.present(state == AppState.Value.IN_RUN, pause.is_paused())
 	if state != AppState.Value.IN_RUN:
 		pause_panel.close()
 	match state:

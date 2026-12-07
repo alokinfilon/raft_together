@@ -1,9 +1,12 @@
 class_name RunRequest
 extends RefCounted
-## Minimal until Phases 5, 7 and 9 add intent, rules and the level.
+## Phases 7 and 9 add the rules and the level.
 
 var level_id: String
+## Chosen by boot.
+var intent: IIntentSource
 
 
-func _init(level: String) -> void:
+func _init(level: String, source: IIntentSource) -> void:
 	level_id = level
+	intent = source

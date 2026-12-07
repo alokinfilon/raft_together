@@ -20,6 +20,9 @@ static func check(files: Dictionary) -> PackedStringArray:
 	for key: String in REQUIRED:
 		if not ("\n" + project).contains("\n%s=%s" % [key, REQUIRED[key]]):
 			problems.append("project.godot: %s must be %s" % [key, REQUIRED[key]])
+	for action: String in ["run_steer_left", "run_steer_right", "run_thrust", "run_action"]:
+		if not project.contains("\n%s={" % action):
+			problems.append("project.godot: input action %s is missing" % action)
 	if project.contains("[autoload]"):
 		problems.append("project.godot: no autoload singletons")
 	if project.contains("game_dev"):

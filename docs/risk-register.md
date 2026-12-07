@@ -20,6 +20,9 @@
 | Placeholder raft and its rocking are looks only | Dev B | not a design | Phase 6 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
 | Memory per frame and retry memory growth are not measured | Dev A | tests check node and subscriber counts only | Phase 30 |
+| Temporary controls; fixed dead zone and curve; no safe-area handling | Dev B | decision 0005 | Phases 15, 17, 18 |
+| Control scheme and thrust type are defaults, not playtest results | both | one scene to swap | before Phase 6 |
+| Pause button answers only the first finger | Dev B | replaced with the real HUD | Phase 17 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
 
 ## Rules the tests do not enforce (check in review)

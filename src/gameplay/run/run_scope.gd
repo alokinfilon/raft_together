@@ -7,6 +7,7 @@ var cancel := CancelFlag.new()
 var events: RunEvents
 var bag := SubscriptionBag.new()
 var ticker: RunTicker
+var intent: IIntentSource
 var phase: RunPhase.Value:
 	get:
 		return _machine.phase
@@ -49,6 +50,8 @@ func dispose() -> void:
 	_disposed = true
 	if is_instance_valid(ticker):
 		ticker.stop()
+	if intent != null:
+		intent.reset()
 	leave()
 	cancel.cancel()
 	bag.dispose()

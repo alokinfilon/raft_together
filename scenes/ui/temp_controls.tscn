@@ -1,0 +1,70 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/temp_controls.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/widgets/steering_control.gd" id="2"]
+[ext_resource type="Script" path="res://src/ui/widgets/hold_button.gd" id="3"]
+[ext_resource type="Script" path="res://src/ui/widgets/key_label.gd" id="4"]
+
+[node name="TempControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Steer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -440.0
+offset_right = 480.0
+offset_bottom = -40.0
+script = ExtResource("2")
+
+[node name="Thrust" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -390.0
+offset_right = -120.0
+offset_bottom = -90.0
+script = ExtResource("3")
+action = &"run_thrust"
+
+[node name="ThrustLabel" type="Label" parent="Thrust"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4")
+text_key = "hud.thrust"
+
+[node name="Action" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -640.0
+offset_top = -260.0
+offset_right = -460.0
+offset_bottom = -80.0
+script = ExtResource("3")
+action = &"run_action"

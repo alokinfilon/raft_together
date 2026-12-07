@@ -13,6 +13,7 @@ const RULES := [
 	["(?<![\\w.])load\\s*\\(|ResourceLoader\\.load", "preload, or the content provider", ["src/systems/content/", "src/boot/root/app_root.gd", "src/boot/dev_seam/dev_access.gd"]],
 	["\\bEngine\\.time_scale\\s*=|\\.paused\\s*=(?!=)|set_bus_mute\\s*\\(", "use pause holds", ["src/systems/platform/pause_service.gd"]],
 	["max_fps\\s*=|window_set_vsync_mode|screen_set_keep_on|physics_ticks_per_second\\s*=|scaling_3d_scale\\s*=", "platform policy owns this", ["src/systems/platform/platform_policy.gd"]],
+	["\\bInput\\s*\\.", "control reaches the game as RaftIntent only", ["src/systems/input/", "src/ui/widgets/", "src/dev/"]],
 	["^func\\s+_physics_process\\b", "only the run ticker steps gameplay", ["src/gameplay/run/run_ticker.gd"]],
 	["\\bConfigFile\\b", "use the settings store", ["src/systems/persistence/"]],
 	["\\bJSON\\b", "only systems serialise", ["src/systems/"]],

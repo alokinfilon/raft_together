@@ -5,6 +5,7 @@ const BOOTSTRAP := preload("res://scenes/bootstrap.tscn")
 const PLAY := preload("res://scenes/play.tscn")
 const DevAccess := preload("res://src/boot/dev_seam/dev_access.gd")
 const RecordingLog := preload("res://tests/support/recording_log.gd")
+const ScriptedIntentSource := preload("res://tests/support/scripted_intent_source.gd")
 
 const TICKS := 10
 
@@ -192,12 +193,14 @@ func test_a_cancelled_compose_leaves_nothing() -> void:
 	var play := PLAY.instantiate()
 	spawned.append(play)
 	tree.root.add_child(play)
-	var composer := RunComposer.new(TICKS, tree.process_frame, RecordingLog.new())
+	var log := RecordingLog.new()
+	var app_events := AppEvents.new(log)
+	var composer := RunComposer.new(TICKS, app_events, tree.process_frame, log)
 	var cancel := CancelFlag.new()
 	var children := play.get_child_count()
 	var results: Array = []
 	var compose := func() -> void:
-		results.append(await composer.compose_async(RunRequest.new("test"), play, cancel))
+		results.append(await composer.compose_async(RunRequest.new("test", ScriptedIntentSource.new()), play, cancel))
 	compose.call()
 	cancel.cancel()
 	await until(func() -> bool: return results.size() == 1, "one result")
@@ -205,6 +208,8 @@ func test_a_cancelled_compose_leaves_nothing() -> void:
 	equal(results[0].status, OpStatus.Value.CANCELLED, "cancelled")
 	check(results[0].scope == null, "no scope")
 	equal(play.get_child_count(), children, "no objects left")
+	equal(app_events.subscriber_count(), 0, "no subscribers left")
+	app_events.dispose()
 
 
 func test_development_readout_shows_the_run() -> void:

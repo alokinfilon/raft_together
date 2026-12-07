@@ -5,6 +5,8 @@ extends ISceneFlow
 
 ## Null while no run exists.
 var current_run: RunScope
+## Set by the input boot stage. A run cannot start without it.
+var intent: IIntentSource
 
 var _loader: SceneLoader
 var _composer: RunComposer
@@ -112,7 +114,7 @@ func _recompose(attempt: int) -> OpStatus.Value:
 
 func _compose(attempt: int) -> OpStatus.Value:
 	var result: ComposeResult = await _composer.compose_async(
-		RunRequest.new(_level_id), _loader.play_root(), _cancel)
+		RunRequest.new(_level_id, intent), _loader.play_root(), _cancel)
 	if attempt != _attempt:
 		if result.scope != null:
 			result.scope.dispose()

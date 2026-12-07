@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Phase, tick, holds and frame cap in a corner while a run exists. Completed in Phase 32.
+## Phase, tick, holds, frame cap and the applied intent in a corner while a run exists. Completed in Phase 32.
 
 const REFRESH_SECONDS := 0.25
 
@@ -46,4 +46,7 @@ func refresh() -> void:
 			run.ticker.tick if is_instance_valid(run.ticker) else 0,
 			", ".join(holds) if not holds.is_empty() else "none",
 			Engine.get_frames_per_second(), _context.policy_cap]
+		if is_instance_valid(run.ticker):
+			var intent: RaftIntent = run.ticker.applied
+			text += "\nsteer %+.2f\nthrust %s\naction %d" % [intent.steer, "ON" if intent.thrust else "off", intent.action_serial]
 	_label.text = text
