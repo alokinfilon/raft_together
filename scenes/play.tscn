@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/boot/flow/play_any_scene_hook.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/placeholder_raft.tscn" id="2"]
 
 [sub_resource type="Environment" id="Environment_play"]
 background_mode = 1
@@ -23,7 +24,7 @@ script = ExtResource("1")
 environment = SubResource("Environment_play")
 
 [node name="PlayCamera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 5, 10)
+transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 4.2, 8)
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8192, -0.4096, 0.4015, 0, 0.7002, 0.714, -0.5736, -0.5848, 0.5734, 0, 5, 0)
@@ -32,3 +33,5 @@ transform = Transform3D(0.8192, -0.4096, 0.4015, 0, 0.7002, 0.714, -0.5736, -0.5
 
 [node name="Water" type="MeshInstance3D" parent="LevelSlot"]
 mesh = SubResource("PlaneMesh_water")
+
+[node name="PlaceholderRaft" parent="LevelSlot" instance=ExtResource("2")]
