@@ -2,6 +2,9 @@ class_name RunComposer
 extends RefCounted
 ## Builds one run inside the play scene. A cancelled or failed compose leaves nothing behind.
 
+## Pooled instances made in one frame while the loading cover is up.
+const PREWARMED_PER_FRAME := 4
+
 var _frame: Signal
 var _log: ILog
 var _app_events: AppEvents
@@ -89,6 +92,18 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	var movers: Array[IRunMover] = []
 	for mover in level.movers:
 		movers.append(mover.construct())
+	# pools are released before the level they put things into
+	for index in level.spawners.size():
+		var spawner := level.spawners[index]
+		var label := "%s/%s" % [request.level.id, spawner.name]
+		var pool := ActorPool.new(spawner.actor, spawner.max_live, spawner.overflow, label, _log)
+		pool.on_return = scope.release
+		scope.own(pool.dispose)
+		scope.pools.append(pool)
+		# the same choices on every attempt at a level
+		var dice_seed := hash("%s/%d" % [request.level.id, index])
+		_log.write(ILog.Category.RUN, ILog.Level.INFO, "Spawner %s seed %d" % [label, dice_seed])
+		movers.append(spawner.construct(pool, scope.register, dice_seed))
 	var bound := source as IRunBoundSource
 	if bound != null:
 		var path := PackedVector3Array()
@@ -99,9 +114,22 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
 	ticker.construct(machine, source, motor, movers, scope.referee, scope.contacts, _log, checkpoints)
+	ticker.respawned = func() -> void:
+		for spawner in level.spawners:
+			if spawner.reset_on_respawn:
+				spawner.return_all()
 	run_root.add_child(ticker)
 	scope.ticker = ticker
 
+	var made := 0
+	for pool in scope.pools:
+		while pool.prewarm_one():
+			made += 1
+			if made % PREWARMED_PER_FRAME == 0:
+				await _frame
+				if cancel.cancelled:
+					scope.dispose()
+					return ComposeResult.new(OpStatus.Value.CANCELLED)
 	await _frame
 	if cancel.cancelled:
 		scope.dispose()

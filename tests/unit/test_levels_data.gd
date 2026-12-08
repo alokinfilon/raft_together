@@ -131,3 +131,16 @@ func test_the_provider_keeps_its_contract() -> void:
 	var cancelled := CancelFlag.new()
 	cancelled.cancel()
 	check(await provider.load_async("a.b", cancelled) == null, "cancelled")
+
+
+func test_a_spawner_needs_room_for_all_it_has_alive_and_may_not_grow() -> void:
+	var obstacle := load("res://tests/fixtures/levels/test_catalogue.tres") as GameCatalogue
+	var level := obstacle.level(OBSTACLE).prefab.instantiate() as LevelRoot
+	level.spawners[0].max_live = 1
+	check(", ".join(LevelRules.root_problems(level, 12.0, TICK)).contains("less than the 2"), "too small")
+	level.spawners[0].max_live = 2
+	level.spawners[0].overflow = ActorPool.Overflow.GROW_AND_LOG
+	check(", ".join(LevelRules.root_problems(level, 12.0, TICK)).contains("may not grow"), "growing")
+	level.spawners[0].actor = null
+	check(", ".join(LevelRules.root_problems(level, 12.0, TICK)).contains("needs a prefab"), "no prefab")
+	level.free()

@@ -37,6 +37,10 @@ func problems() -> PackedStringArray:
 	for pickup in pickups:
 		if pickup != null and pickup.definition == null:
 			found.append("%s has no definition" % pickup.name)
+	for spawner in spawners:
+		if spawner != null and (spawner.actor == null or spawner.max_live < 1
+				or spawner.every_seconds <= 0.0 or spawner.lifetime_seconds <= 0.0):
+			found.append("%s needs a prefab, a maximum and times above zero" % spawner.name)
 	for mover in movers:
 		if mover != null and mover.period_seconds <= 0.0:
 			found.append("%s needs a period above zero" % mover.name)

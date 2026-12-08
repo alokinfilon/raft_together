@@ -17,6 +17,14 @@ func construct(id: int, sink: IContactSink) -> void:
 	body_entered.connect(_on_body_entered)
 
 
+## Forgets this life, so a pooled zone can be constructed again.
+func reset_for_reuse() -> void:
+	if body_entered.is_connected(_on_body_entered):
+		body_entered.disconnect(_on_body_entered)
+	_sink = null
+	entity_id = 0
+
+
 ## What this zone says about itself.
 @abstract func make_report() -> ContactReport
 

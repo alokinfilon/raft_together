@@ -128,7 +128,10 @@ func _guarded_async(work: Callable, what: String) -> OpStatus.Value:
 
 
 func _load_and_compose(attempt: int) -> OpStatus.Value:
-	_dispose_run()
+	if current_run != null:
+		await _discard_run_async()
+		if attempt != _attempt:
+			return OpStatus.Value.CANCELLED
 	if catalogue == null or content == null or catalogue.level(level_id) == null:
 		_log.failure(ILog.Category.CONTENT, level_id, "not in the catalogue")
 		return OpStatus.Value.FAILED
@@ -155,8 +158,7 @@ func _load_and_compose(attempt: int) -> OpStatus.Value:
 
 
 func _recompose(attempt: int) -> OpStatus.Value:
-	_dispose_run()
-	await _frame  # the old run's nodes are gone before the new ones exist
+	await _discard_run_async()
 	if attempt != _attempt:
 		return OpStatus.Value.CANCELLED
 	return await _compose(attempt)
@@ -178,6 +180,14 @@ func _compose(attempt: int) -> OpStatus.Value:
 		return OpStatus.Value.CANCELLED
 	current_run = result.scope
 	return result.status
+
+
+## Queued nodes are freed after a frame's process step, and the signal comes before it:
+## two frames, so the old run is gone before a new one exists.
+func _discard_run_async() -> void:
+	_dispose_run()
+	await _frame
+	await _frame
 
 
 func _dispose_run() -> void:

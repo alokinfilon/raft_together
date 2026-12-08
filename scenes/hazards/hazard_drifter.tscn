@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_sweeper.tscn" id="1"]
+
+[node name="HazardDrifter" instance=ExtResource("1")]
+travel = Vector3(14, 0, 0)
+period_seconds = 14.0

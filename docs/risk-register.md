@@ -15,7 +15,9 @@
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
 | `LevelDefinition` and the catalogue are minimal; the catalogue loads every level scene at boot | Dev A | `level_rules.gd` checks each level; content is reached through the provider | Phases 14, 23 |
-| `SpawnerComponent` is still an empty shell | Dev A | nothing places one | Phase 11 |
+| Drifting logs appear and vanish in open water with no splash | Dev B | place the spawner out of sight, or add effects | Phases 20, 23 |
+| Retry memory growth and retry time are not measured on a phone | Dev A | G-08 counts nodes and listeners | before Phase 30 |
+| The bot wins level 1 with two hits of three, so a first player may often lose | both | one data file | first playtest |
 | Load, retry and home have not been timed or cycled on a phone | Dev A | load time is logged; leases and node counts are tested | before Phase 10 content, then Phase 30 |
 | Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |

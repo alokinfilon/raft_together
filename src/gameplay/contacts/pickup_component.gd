@@ -11,6 +11,12 @@ func make_report() -> ContactReport:
 	return ContactReport.new(ContactKind.Value.PICKUP, entity_id, definition.energy_delta)
 
 
+func reset_for_reuse() -> void:
+	super()
+	visible = true
+	set_deferred(&"monitoring", true)  # after any switching off still queued
+
+
 func consume() -> void:
 	visible = false
 	set_deferred(&"monitoring", false)

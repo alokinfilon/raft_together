@@ -28,10 +28,18 @@ static func _used(level: LevelDefinition) -> Array[ContentDefinition]:
 	var instance := level.prefab.instantiate() as LevelRoot if level.prefab != null else null
 	if instance == null:
 		return used
-	for zone: Node in instance.hazards + instance.pickups:
+	var zones: Array = instance.hazards + instance.pickups
+	var made: Array[Node] = []
+	for spawner in instance.spawners:
+		if spawner != null and spawner.actor != null:
+			made.append(spawner.actor.instantiate())
+			zones.append(ActorPool.zone_of(made[-1]))
+	for zone: Node in zones:
 		var definition: ContentDefinition = zone.get(&"definition") if zone != null else null
 		if definition != null and not definition in used:
 			used.append(definition)
+	for node in made:
+		node.free()
 	instance.free()
 	return used
 
@@ -96,6 +104,30 @@ static func root_problems(instance: Node, max_speed: float, tick_seconds: float)
 		if not level.play_bounds.has_point(_relative(checkpoint, level).origin):
 			found.append("%s is outside the play bounds" % checkpoint.name)
 	found.append_array(PhysicsRules.problems(level, max_speed, tick_seconds))
+	for spawner: SpawnerComponent in actual.spawners:
+		found.append_array(_spawner_problems(spawner, max_speed, tick_seconds))
+	return found
+
+
+static func _spawner_problems(spawner: SpawnerComponent, max_speed: float,
+		tick_seconds: float) -> PackedStringArray:
+	var found := PackedStringArray()
+	if spawner.actor == null or spawner.every_seconds <= 0.0:
+		return found  # the level itself names this
+	if spawner.overflow == ActorPool.Overflow.GROW_AND_LOG:
+		found.append("%s may not grow in a shipped level" % spawner.name)
+	var needed := ceili(spawner.lifetime_seconds / spawner.every_seconds - 0.0001)
+	if spawner.max_live < needed:
+		found.append("%s: max_live %d is less than the %d alive at once" % [spawner.name, spawner.max_live, needed])
+	var instance := spawner.actor.instantiate()
+	var zone := ActorPool.zone_of(instance)
+	if zone == null:
+		found.append("%s: the prefab cannot be pooled" % spawner.name)
+	elif (zone is HazardComponent and (zone as HazardComponent).definition == null) \
+			or (zone is PickupComponent and (zone as PickupComponent).definition == null):
+		found.append("%s: the prefab has no definition" % spawner.name)
+	found.append_array(PhysicsRules.problems(instance, max_speed, tick_seconds))
+	instance.free()
 	return found
 
 

@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_sweeper.tscn" id="5_a36ty"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_whirlpool.tscn" id="6_a2c3q"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/pickup_energy.tscn" id="7_0dkt3"]
+[ext_resource type="Script" path="res://src/gameplay/level/spawner_component.gd" id="8_a2c3q"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_drifter.tscn" id="9_0dkt3"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8noov"]
 albedo_color = Color(0.18, 0.5, 0.75, 1)
@@ -116,13 +118,14 @@ size = Vector3(0.6, 7.5, 0.6)
 material = SubResource("StandardMaterial3D_n6xdt")
 size = Vector3(19, 0.5, 0.3)
 
-[node name="TestObstacle" type="Node3D" unique_id=1721180953 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "movers", "waypoints")]
+[node name="TestObstacle" type="Node3D" unique_id=1721180953 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "spawners", "movers", "waypoints")]
 script = ExtResource("1_rcufo")
 start = NodePath("Start")
 finish = NodePath("Markers/Finish")
 checkpoints = [NodePath("Markers/Checkpoint1")]
 hazards = [NodePath("Hazards/HazardBlock"), NodePath("Hazards/HazardSweeper/Hazard"), NodePath("Hazards/HazardWhirlpool")]
 pickups = [NodePath("Pickups/PickupEnergy")]
+spawners = [NodePath("Spawners/Driftwood")]
 movers = [NodePath("Hazards/HazardSweeper")]
 waypoints = [NodePath("Waypoints/W0"), NodePath("Waypoints/W1"), NodePath("Waypoints/W2"), NodePath("Waypoints/W3")]
 play_bounds = AABB(-12, -2, -102, 40, 4, 124)
@@ -353,3 +356,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -52)
 
 [node name="PickupEnergy" parent="Pickups" unique_id=347103222 instance=ExtResource("7_0dkt3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -82)
+
+[node name="Spawners" type="Node3D" parent="." unique_id=630136651]
+
+[node name="Driftwood" type="Node3D" parent="Spawners" unique_id=704933664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -64)
+script = ExtResource("8_a2c3q")
+actor = ExtResource("9_0dkt3")
+max_live = 2
+spread = 1.5

@@ -9,6 +9,8 @@ extends Node3D
 @export var period_seconds := 4.0
 ## Where in the period it starts, 0 to 1.
 @export var phase := 0.0
+## The zone it moves, needed when a spawner pools it.
+@export var carries: ContactZone
 
 var _origin := Vector3.ZERO
 

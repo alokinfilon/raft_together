@@ -20,8 +20,11 @@ var phase: RunPhase.Value:
 
 var _machine: RunStateMachine
 var _releases: Array[Callable] = []
-## The level's contact zones by entity id; id 0 is no entity.
-var _entities: Array[ContactZone] = [null]
+## The pools of this run, one for each spawner.
+var pools: Array[ActorPool] = []
+## Contact zones by entity id. An id is never used twice in a run; 0 is no entity.
+var _entities := {}
+var _last_id := 0
 var _disposed := false
 
 
@@ -41,14 +44,21 @@ func leave() -> void:
 
 
 ## Gives the zone its id and where to report.
-func register(zone: ContactZone) -> void:
-	zone.construct(_entities.size(), contacts)
-	_entities.append(zone)
+func register(zone: ContactZone) -> int:
+	_last_id += 1
+	zone.construct(_last_id, contacts)
+	_entities[_last_id] = zone
+	return _last_id
 
 
-## Null when the id is not one of the level's.
+## For a zone going back to its pool.
+func release(zone: ContactZone) -> void:
+	_entities.erase(zone.entity_id)
+
+
+## Null when nothing in the run has the id now.
 func entity(id: int) -> ContactZone:
-	return _entities[id] if id > 0 and id < _entities.size() else null
+	return _entities.get(id)
 
 
 ## Released after the subscriptions, newest first.
@@ -80,3 +90,4 @@ func dispose() -> void:
 			release.call()  # a failing release does not stop the others
 	events.dispose()
 	_entities.clear()
+	pools.clear()

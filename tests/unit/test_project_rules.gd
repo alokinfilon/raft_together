@@ -73,6 +73,8 @@ func test_banned_calls_are_caught() -> void:
 		"call_deferred": "call_deferred(\"go\")",
 		"connect": "button.connect(\"pressed\", go)",
 		"call(": "thing.call(&\"go\")",
+		"instantiate": "var n := scene.instantiate()",
+		"randf": "var r := randf()",
 		"Manager": "class_name SaveManager",
 		"Diagnostics.assign": "Diagnostics.assign(sink)",
 	}
@@ -84,6 +86,7 @@ func test_banned_scan_allows_owners_excuses_and_lookalikes() -> void:
 	_clean(BannedScan.check({
 		"src/systems/platform/pause_service.gd": "tree.paused = true\n",
 		"src/gameplay/a.gd": "if tree.paused == true:\n\tpass\nprofile.load()\npreload(\"res://a.gd\")\n# print(1)\nvar s := \"randf()\"\n",
+		"src/gameplay/c.gd": "var r := dice.randf_range(0.0, 1.0)" + char(10),
 		"src/gameplay/b.gd": "print(1)  # banned-ok: one-off probe (reviewer: sam)\n",
 	}), "allowed lines")
 	_caught(BannedScan.check({"src/gameplay/b.gd": "print(1)  # banned-ok: no reviewer\n"}), "print", "excuse without reviewer")
