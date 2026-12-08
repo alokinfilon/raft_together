@@ -207,3 +207,15 @@ Six small defects found and fixed. Tests: 268 of 268. On the laptop the game was
 No permissions. Android backup off. Build 46 **installed on the phone but not launched** (the phone was in use).
 
 Tests: 282 of 282. **Not done on the phone:** the menu loop in airplane mode, back on every menu screen and popup, both landscape directions, lock and unlock with a popup open.
+
+## Builds 49 to 51, Phase 17 (2026-12-08, commit 0143157)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 49 | dev | 27.7 MB | yes | yes |
+| 50 | qa | 26.0 MB | yes | no |
+| 51 | release | 26.0 MB | no | no |
+
+No permissions. Android backup off. Build 49 **installed on the phone but not launched** (the phone was in use).
+
+Tests: 295 of 295. **Not done on the phone:** the two-thumb test, interruptions during a run, controls inside the safe area, memory allocated per frame, and a first-time player.
