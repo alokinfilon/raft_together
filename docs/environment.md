@@ -79,3 +79,15 @@ Tests: 64 of 64. A second `_physics_process` in gameplay fails the checks.
 No permissions. **Not installed or run on the phone** (not connected): two-finger use, both landscape rotations, control reach and the interruption checks are unverified.
 
 Tests: 79 of 79. In a focused window on the laptop, touch, mouse and keys all reached the run through the engine's input pipeline.
+
+## Builds 15 to 17, Phase 6 (2026-12-08, commit 7f0d5a1)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 15 | dev | 27.2 MB | yes | yes |
+| 16 | qa | 25.4 MB | yes | no |
+| 17 | release | 25.4 MB | no | no |
+
+No permissions. Build 15 **installed on the phone but not run** (screen locked). Handling, frame rate and everything listed for Phases 3 to 5 are unverified on a device.
+
+Tests: 96 of 96. On the laptop, from rest with full thrust: 5.2 m/s after 1 s, 7.0 after 2 s, 7.6 after 3 s. One second of full steer at speed turns 63 degrees. Three seconds of coasting covers 5.3 m.
