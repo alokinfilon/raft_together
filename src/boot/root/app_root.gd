@@ -89,7 +89,9 @@ func _compose() -> void:
 	var frame := get_tree().process_frame
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
 	var composer := RunComposer.new(events, frame, _log)
-	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
+	var remote: IRemoteConfig = dev.apply(&"remote_config", DefaultRemoteConfig.new())
+	var load_deadline := remote.value_for(RemoteKey.level_load_deadline(_config.scene_load))
+	scenes = SceneFlow.new(loader, composer, load_deadline, _clock, frame, _scope.cancel, _log)
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
 	scenes.on_finished = flow.apply_result

@@ -28,7 +28,11 @@ func test_denied_analytics_is_dropped_and_never_replayed() -> void:
 func test_remote_config_stays_in_range() -> void:
 	var config := DefaultRemoteConfig.new()
 	equal(config.value_for(RemoteKey.new("a", 5.0, 0.0, 10.0)), 5.0, "default")
-	equal(config.value_for(RemoteKey.new("b", 50.0, 0.0, 10.0)), 10.0, "clamped")
+	equal(config.value_for(RemoteKey.new("b", 50.0, 0.0, 10.0)), 50.0, "the shipped default is trusted")
+	var key := RemoteKey.level_load_deadline(10.0)
+	for sent: float in [4.9, 31.0, NAN, INF]:
+		equal(FixedRemote.new(sent).value_for(key), 10.0, "%s is refused" % sent)
+	equal(FixedRemote.new(12.0).value_for(key), 12.0, "inside the range")
 
 
 func test_scope_releases_newest_first_once() -> void:
@@ -63,3 +67,13 @@ func _broken_operation() -> OpStatus.Value:
 func test_an_operation_stopped_by_an_error_reads_as_failed() -> void:
 	expected_errors = 1
 	equal(_broken_operation(), OpStatus.Value.FAILED, "status")
+
+
+class FixedRemote extends IRemoteConfig:
+	var _sent: float
+
+	func _init(sent: float) -> void:
+		_sent = sent
+
+	func _fetch(_key: RemoteKey) -> float:
+		return _sent

@@ -1,7 +1,7 @@
 class_name DefaultRemoteConfig
 extends IRemoteConfig
-## No remote source: the shipped default, held inside its range.
+## No remote source and no network: every key has its shipped default.
 
 
-func value_for(key: RemoteKey) -> float:
-	return clampf(key.default_value, key.minimum, key.maximum)
+func _fetch(key: RemoteKey) -> float:
+	return key.default_value

@@ -20,11 +20,13 @@ extends ContentDefinition
 @export var max_speed := 12.0
 
 
+func kind() -> String:
+	return "raft"
+
+
 ## Empty when usable.
 func problems() -> PackedStringArray:
-	var found := PackedStringArray()
-	if id.is_empty():
-		found.append("no id")
+	var found := id_problems()
 	if prefab == null:
 		found.append("no prefab")
 	for property: StringName in [&"mass", &"thrust_force", &"drag", &"lateral_drag",

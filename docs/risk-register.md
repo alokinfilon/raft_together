@@ -14,7 +14,9 @@
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
 | Analytics types are minimal | Dev A | consent is denied by default, nothing is collected | Phase 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
-| `LevelDefinition` and the catalogue are minimal; the catalogue loads every level scene at boot | Dev A | `level_rules.gd` checks each level; content is reached through the provider | Phases 14, 23 |
+| The catalogue loads every level scene at boot | Dev A | content is reached through the provider | Phase 23 |
+| **The Skeleton gate (Phase 13) was not done before Phase 14 started**: winning, saving, kill and interruption are unproven on a phone | both | tests and the kill test on the laptop only | before any more content |
+| No art yet, so the image import rules have only met made-up inputs; audio and model rules do not exist | Dev B | decision 0014 | first art asset, Phase 19 |
 | Drifting logs appear and vanish in open water with no splash | Dev B | place the spawner out of sight, or add effects | Phases 20, 23 |
 | Retry memory growth and retry time are not measured on a phone | Dev A | G-08 counts nodes and listeners | before Phase 30 |
 | The bot wins level 1 with two hits of three, so a first player may often lose | both | one data file | first playtest |
@@ -36,9 +38,8 @@
 | A save is flushed but not fsynced, so a power cut during a write is unproven | Dev A | the backup copy; decision 0013 | Phase 31 |
 | Android backup is off, so a new phone starts fresh | Owner | decision 0013 | Phase 31, with privacy review |
 | Save time and suspend time are not measured on a phone | Dev A | both are logged | at the Skeleton gate |
-| `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |
 | Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
-| `RaftDefinition` and `PlaySceneAnchor` are minimal; levels are grey boxes | Dev A | tests check what each must contain | Phases 14, 23 |
+| `PlaySceneAnchor` is minimal; levels are grey boxes | Dev A | tests check what each must contain | Phase 23 |
 | Flat support: no drops, ramps or jumps; handling values untuned | Dev A | decision 0008, physics-settings.md | before Phase 23 |
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |
 | Handling values are untuned first targets | both | one data file | first playtest |

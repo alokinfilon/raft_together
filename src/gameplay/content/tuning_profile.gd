@@ -1,7 +1,6 @@
 class_name TuningProfile
 extends ContentDefinition
 ## The rule values of a run, as data. Read only: a run works on its own copy.
-## Minimal until Phases 9 and 14.
 
 @export_group("Timers in seconds")
 @export var countdown_seconds := 3.0
@@ -35,9 +34,12 @@ func to_rules() -> RunRules:
 	return rules
 
 
+func kind() -> String:
+	return "tuning"
+
+
 ## Empty when a run can use it.
 func problems() -> PackedStringArray:
-	var found := to_rules().problems()
-	if id.is_empty():
-		found.append("tuning has no id")
+	var found := id_problems()
+	found.append_array(to_rules().problems())
 	return found

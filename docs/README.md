@@ -18,7 +18,7 @@ In Godot's project list choose **Import**, pick `project.godot` in the repositor
 
 ## Levels
 
-See `levels.md`.
+See `levels.md`. Changing values: `tuning-log.md`. Content ids: `asset-id-register.md`.
 
 ## Saved data
 

@@ -10,6 +10,10 @@ extends ContentDefinition
 @export var cue := ""
 
 
+func kind() -> String:
+	return "hazard"
+
+
 func problems() -> PackedStringArray:
 	var found := id_problems()
 	if not is_finite(energy_delta) or energy_delta > 0.0:

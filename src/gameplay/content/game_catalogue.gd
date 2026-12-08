@@ -5,6 +5,7 @@ extends Resource
 @export var levels: Array[LevelDefinition] = []
 @export var hazards: Array[HazardDefinition] = []
 @export var pickups: Array[PickupDefinition] = []
+@export var rafts: Array[RaftDefinition] = []
 ## Ids that were used once and must not be used again.
 @export var reserved_ids := PackedStringArray()
 
