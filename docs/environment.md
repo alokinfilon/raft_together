@@ -155,3 +155,15 @@ Tests: 184 of 184, in nine of ten further runs. The other run is void: the lapto
 No permissions. Retry time and memory growth over ten retries are not measured on a device.
 
 Tests: 198 of 198.
+
+## Builds 34 to 36, Phase 12 (2026-12-08, commit 51200ef)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 34 | dev | 27.3 MB | yes | yes |
+| 35 | qa | 25.6 MB | yes | no |
+| 36 | release | 25.6 MB | no | no |
+
+No permissions. Android backup is off in all three. The release has no signal diagnostics. Build 34 **installed on the phone but not launched** (the phone was in use). Ten retries on QA and a release with no event log lines are unverified on a device.
+
+Tests: 208 of 208.
