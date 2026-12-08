@@ -11,7 +11,8 @@ static func take(app: AppRoot) -> Dictionary:
 		"holds content": app.scenes.holds_content(),
 	}
 	var run := app.scenes.current_run
-	for name: String in ["app_state_changed", "lifecycle_changed", "pause_changed", "low_memory"]:
+	for name: String in ["app_state_changed", "lifecycle_changed", "pause_changed", "low_memory",
+			"profile_saved", "settings_changed"]:
 		found[name] = (app.events.get(name) as EventSignal).subscriber_count()
 	if run != null:
 		for name: String in ["phase_changed", "energy_changed", "hazard_hit", "checkpoint_reached",

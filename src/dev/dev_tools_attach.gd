@@ -3,6 +3,7 @@ extends RefCounted
 
 const Readout := preload("res://src/dev/overlay/run_state_readout.gd")
 const Cheats := preload("res://src/dev/cheats/run_cheats.gd")
+const Signals := preload("res://src/dev/overlay/signal_diagnostics.gd")
 const Hook := preload("res://src/boot/flow/play_any_scene_hook.gd")
 
 
@@ -13,6 +14,9 @@ func attach(context: DevContext) -> void:
 	var cheats := Cheats.new()
 	cheats.construct(context)
 	context.host.add_child(cheats)
+	var signals := Signals.new()
+	signals.construct(context)
+	context.host.add_child(signals)
 	_open_editor_level(context)
 
 

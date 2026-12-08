@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 const ProjectFiles := preload("res://tools/checks/project_files.gd")
 const LayerCheck := preload("res://tools/checks/layer_check.gd")
 const BannedScan := preload("res://tools/checks/banned_scan.gd")
+const EventRules := preload("res://tools/checks/event_rules.gd")
 const FolderCheck := preload("res://tools/checks/folder_check.gd")
 const SettingsCheck := preload("res://tools/checks/settings_check.gd")
 
@@ -90,6 +91,19 @@ func test_banned_scan_allows_owners_excuses_and_lookalikes() -> void:
 		"src/gameplay/b.gd": "print(1)  # banned-ok: one-off probe (reviewer: sam)\n",
 	}), "allowed lines")
 	_caught(BannedScan.check({"src/gameplay/b.gd": "print(1)  # banned-ok: no reviewer\n"}), "print", "excuse without reviewer")
+
+
+func test_project_events_follow_the_rules() -> void:
+	_clean(EventRules.check(ProjectFiles.read()), "events")
+
+
+func test_broken_event_use_is_caught() -> void:
+	_caught(EventRules.check({"scenes/a.tscn": "[connection signal=\"pressed\" from=\"B\" to=\".\" method=\"go\"]\n"}),
+		"not in the editor", "wired in the editor")
+	_caught(EventRules.check({"src/gameplay/a.gd": "signal save_requested\n"}), "only views", "signal outside a view")
+	_caught(EventRules.check({"src/gameplay/a.gd": "\tevents.hazard_hit.subscribe(_on_hit)\n"}), "in a bag", "thrown away")
+	_clean(EventRules.check({"src/gameplay/a.gd": "\tbag.add(events.hazard_hit.subscribe(_on_hit))\n",
+		"src/ui/b.gd": "signal pressed_once\n"}), "allowed")
 
 
 func test_wrong_names_and_places_are_caught() -> void:

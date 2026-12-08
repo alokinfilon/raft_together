@@ -65,6 +65,15 @@ func subscriber_count() -> int:
 	return count
 
 
+## The method of each active listener, for finding who did not let go.
+func listeners() -> PackedStringArray:
+	var found := PackedStringArray()
+	for subscription in _subscriptions:
+		if subscription.is_active():
+			found.append(subscription.describe())
+	return found
+
+
 func dispose() -> void:
 	_disposed = true
 	_subscriptions.clear()

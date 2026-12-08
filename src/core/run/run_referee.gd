@@ -89,12 +89,12 @@ func take_respawn() -> int:
 
 
 ## Runs after the physics step of the tick. It asks for one phase change at most.
-func step(_tick: int, delta_seconds: float, applied: RaftIntent) -> void:
+func step(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	if _machine.phase == RunPhase.Value.COUNTDOWN:
 		_count_down(delta_seconds)
 		_announce_energy()
 	elif _is_playing():
-		_judge(delta_seconds, applied)
+		_judge(tick, delta_seconds, applied)
 
 
 func _is_playing() -> bool:
@@ -109,7 +109,7 @@ func _count_down(delta_seconds: float) -> void:
 		_machine.try_move(RunPhase.Value.ACTIVE)
 
 
-func _judge(delta_seconds: float, applied: RaftIntent) -> void:
+func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	var recovering := _machine.phase == RunPhase.Value.RECOVERING
 	_play_ticks += 1
 	_play_seconds += delta_seconds
@@ -131,7 +131,7 @@ func _judge(delta_seconds: float, applied: RaftIntent) -> void:
 					_collected[contact.entity_id] = true
 					pickup_count += 1
 					_energy.add(contact.energy_delta)
-					pickups.append(PickupInfo.new(contact.entity_id, contact.energy_delta))
+					pickups.append(PickupInfo.new(contact.entity_id, contact.energy_delta, tick))
 			ContactKind.Value.HAZARD, ContactKind.Value.OUT_OF_BOUNDS:
 				if contact.kind == ContactKind.Value.OUT_OF_BOUNDS:
 					_respawn = checkpoint_index
@@ -139,11 +139,11 @@ func _judge(delta_seconds: float, applied: RaftIntent) -> void:
 				if not recovering and hit == null:
 					hit_count += 1
 					_energy.add(contact.energy_delta)
-					hit = HazardHitInfo.new(contact.entity_id, hit_count)
+					hit = HazardHitInfo.new(contact.entity_id, hit_count, contact.energy_delta)
 			ContactKind.Value.CHECKPOINT:
 				if contact.checkpoint_index > checkpoint_index:
 					checkpoint_index = contact.checkpoint_index
-					checkpoint = CheckpointInfo.new(checkpoint_index)
+					checkpoint = CheckpointInfo.new(checkpoint_index, contact.entity_id, tick)
 			ContactKind.Value.FINISH:
 				_finish_reached = true
 

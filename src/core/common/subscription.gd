@@ -16,6 +16,14 @@ func is_active() -> bool:
 	return _active and _handler.is_valid()
 
 
+func describe() -> String:
+	var owner: Object = _handler.get_object()
+	# a lambda that uses nothing of its object reports the script itself
+	var script := owner as Script if owner is Script else (owner.get_script() as Script if owner != null else null)
+	var where := script.resource_path.get_file() if script != null else "?"
+	return "%s %s" % [where, _handler.get_method()]
+
+
 func invoke(value: Variant) -> void:
 	_handler.call(value)
 
