@@ -34,7 +34,7 @@ func test_playing_changes_no_definition() -> void:
 	await frames(10)
 	await until(func() -> bool: return run.phase == RunPhase.Value.ACTIVE, "recovered")
 	run.referee.force(RunOutcome.Value.LOST)
-	await until(func() -> bool: return app.result_panel.visible, "the result")
+	await until(func() -> bool: return app.router.holds(ScreenId.Value.RESULT), "the result")
 	await app.flow.retry_async()
 	await app.flow.go_home_async()
 	equal(_snapshot(), before, "unchanged")

@@ -41,7 +41,7 @@ func test_the_result_screen_is_up_before_a_second_listener_hears() -> void:
 	var run: RunScope = await _until_active(app)
 	var seen: Array = []
 	run.bag.add(run.events.run_finished.subscribe(func(_result: RunResult) -> void:
-		seen.append(app.result_panel.visible)))
+		seen.append(app.router.holds(ScreenId.Value.RESULT))))
 	run.referee.force(RunOutcome.Value.WON)
 	await until(func() -> bool: return not seen.is_empty(), "finished")
 	equal(seen, [true], "the app was first")
@@ -51,7 +51,7 @@ func test_a_retry_asked_for_by_a_listener_does_no_harm() -> void:
 	var app: AppRoot = await _play()
 	var run: RunScope = await _until_active(app)
 	run.bag.add(run.events.run_finished.subscribe(func(_result: RunResult) -> void:
-		app.result_panel.close()
+		app.router.remove(ScreenId.Value.RESULT)
 		app.flow.retry_async.call_deferred()))
 	run.referee.force(RunOutcome.Value.WON)
 	await until(func() -> bool:

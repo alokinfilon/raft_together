@@ -62,11 +62,11 @@ func _win(app: AppRoot) -> void:
 	await _in_run(app)
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	app.scenes.current_run.referee.force(RunOutcome.Value.WON)
-	await until(func() -> bool: return app.result_panel.visible, "the result")
+	await until(func() -> bool: return app.router.holds(ScreenId.Value.RESULT), "the result")
 
 
 func _home_again(app: AppRoot) -> void:
-	app.result_panel.home_button.pressed.emit()
+	app.result_view.home_button.pressed.emit()
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
 
 

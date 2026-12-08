@@ -23,7 +23,7 @@ All player text is in `data/text/text.csv` and read through the engine's transla
 | back ignored while loading | back cancels the load, as since Phase 9 | a stuck load needs a way out |
 | two UI validators | `tools/checks/ui_rules.gd`: table, every key used, no literal text in screen scenes | |
 
-## Deviation, expires in Phase 17
+## Deviation, closed in Phase 17 (decision 0017)
 The placeholder pause and result panels open and close themselves, outside the router.
 
 This closes the placeholder-menu deviation of decision 0003: the menu is now a routed screen. The start-up error panel needs no exception: it holds keys, which show as themselves if the table cannot load.

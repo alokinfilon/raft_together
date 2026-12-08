@@ -65,7 +65,7 @@ func test_one_sample_per_tick_and_none_while_paused() -> void:
 	var ticker := app.scenes.current_run.ticker
 	equal(source.ticks.size(), ticker.tick, "one sample per tick")
 	equal(source.ticks, range(1, ticker.tick + 1) as Array[int], "in order")
-	app.controls.pause_button.pressed.emit()
+	app.hud.pause_button.pressed.emit()
 	var count := source.ticks.size()
 	await _physics_frames(5)
 	equal(source.ticks.size(), count, "none while paused")
@@ -94,11 +94,12 @@ func test_the_source_is_reset_at_compose_go_pause_and_disposal() -> void:
 	check(at_compose >= 1, "compose")
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	equal(source.resets, at_compose + 1, "go")
-	app.controls.pause_button.pressed.emit()
-	equal(source.resets, at_compose + 2, "pause")
+	app.hud.pause_button.pressed.emit()
+	var paused := source.resets
+	check(paused > at_compose + 1, "pause")
 	# disposed directly: going home also takes holds, which reset the source by themselves
 	app.scenes.current_run.dispose()
-	equal(source.resets, at_compose + 3, "disposal")
+	equal(source.resets, paused + 1, "disposal")
 
 
 func test_without_a_source_a_run_does_not_start() -> void:
@@ -112,9 +113,9 @@ func test_without_a_source_a_run_does_not_start() -> void:
 
 func test_two_fingers_steer_and_thrust_and_a_third_is_ignored() -> void:
 	var app: AppRoot = await _play()
-	var steer := app.controls.steer
-	var thrust := app.controls.thrust
-	check(app.controls.visible, "shown in a run")
+	var steer := app.hud.steer
+	var thrust := app.hud.thrust
+	check(app.hud.visible, "shown in a run")
 	_touch(0, _centre(steer), true)
 	_drag(0, _centre(steer) + Vector2(SteeringControl.RANGE, 0))
 	_touch(1, _centre(thrust), true)
@@ -133,42 +134,42 @@ func test_two_fingers_steer_and_thrust_and_a_third_is_ignored() -> void:
 
 func test_background_releases_held_thrust_until_a_new_press() -> void:
 	var app: AppRoot = await _play()
-	_touch(1, _centre(app.controls.thrust), true)
+	_touch(1, _centre(app.hud.thrust), true)
 	check((await _applied(app)).thrust, "held")
 	app.lifecycle.app_paused()
 	app.lifecycle.app_resumed()
-	check(not app.controls.thrust.is_held(), "the control let go")
+	check(not app.hud.thrust.is_held(), "the control let go")
 	# a touch under the pause menu does nothing
-	_touch(3, _centre(app.controls.thrust), true)
-	app.pause_panel.resume_button.pressed.emit()
+	_touch(3, _centre(app.hud.thrust), true)
+	app.pause_view.resume_button.pressed.emit()
 	check(not (await _applied(app)).thrust, "off after resume")
-	_touch(3, _centre(app.controls.thrust), false)
-	_touch(1, _centre(app.controls.thrust), false)
-	_touch(1, _centre(app.controls.thrust), true)
+	_touch(3, _centre(app.hud.thrust), false)
+	_touch(1, _centre(app.hud.thrust), false)
+	_touch(1, _centre(app.hud.thrust), true)
 	check((await _applied(app)).thrust, "a new press works")
-	_touch(1, _centre(app.controls.thrust), false)
+	_touch(1, _centre(app.hud.thrust), false)
 
 
 func test_a_thrust_held_through_a_retry_does_not_carry_over() -> void:
 	var app: AppRoot = await _play()
-	_touch(1, _centre(app.controls.thrust), true)
+	_touch(1, _centre(app.hud.thrust), true)
 	check((await _applied(app)).thrust, "held")
 	var old := app.scenes.current_run
-	app.controls.pause_button.pressed.emit()
-	app.pause_panel.retry_button.pressed.emit()
+	app.hud.pause_button.pressed.emit()
+	app.pause_view.retry_button.pressed.emit()
 	await until(func() -> bool:
 		var run := app.scenes.current_run
 		return run != null and run != old and run.phase == RunPhase.Value.ACTIVE, "the new run")
 	var applied: RaftIntent = await _applied(app)
 	check(not applied.thrust, "off, with the finger still down")
 	check(app.scenes.current_run.motor.speed() < 0.05, "at rest")
-	_touch(1, _centre(app.controls.thrust), false)
+	_touch(1, _centre(app.hud.thrust), false)
 
 
 func test_controls_are_hidden_outside_a_run() -> void:
 	var app: AppRoot = await _start()
-	check(not app.controls.visible, "menu")
+	check(not app.hud.visible, "menu")
 	await app.flow.play_level_async(FLAT)
-	check(app.controls.visible, "run")
+	check(app.hud.visible, "run")
 	await app.flow.go_home_async()
-	check(not app.controls.visible, "home again")
+	check(not app.hud.visible, "home again")

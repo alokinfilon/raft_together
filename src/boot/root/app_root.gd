@@ -11,15 +11,18 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var menu: HomeScreen
 @export var overlay: LoadingOverlay
 @export var error_panel: BootErrorPanel
-@export var pause_panel: PlaceholderPausePanel
-@export var controls: TempControls
-@export var run_readout: PlaceholderRunReadout
-@export var result_panel: PlaceholderResultPanel
+@export var hud: HudScreen
 @export var screens_layer: CanvasLayer
 @export var popups_layer: CanvasLayer
 @export var notice_scene: PackedScene
 @export var confirm_scene: PackedScene
 @export var level_select_scene: PackedScene
+@export var pause_scene: PackedScene
+@export var result_scene: PackedScene
+## The count before a paused run goes on; 0 means none.
+@export var resume_countdown_seconds := 1.5
+## Between the end of a run and its result screen.
+@export var result_delay_seconds := 1.5
 @export var catalogue: GameCatalogue
 
 ## Development seam. In a release build it changes nothing.
@@ -39,6 +42,9 @@ var profile: ProfileRepository
 var settings: ISettingsStore
 var router: ScreenRouter
 var prompts: ScreenPrompts
+## Made at start, so neither is built in the middle of a run.
+var pause_view: PauseScreen
+var result_view: ResultScreen
 ## Replaceable until the level list is first opened.
 var availability := LevelAvailability.new()
 
@@ -54,6 +60,7 @@ var _suspend: SuspendHandler
 var _notices: ProfileNotices
 var _reset: ResetProgressFlow
 var _return_to_levels := false
+var _shown: ResultPresenter.Shown
 var _left_while_loading := false
 var _quit := Callable()
 
@@ -117,7 +124,7 @@ func _compose() -> void:
 	_reset = ResetProgressFlow.new(profile, prompts)
 	_scope.own(router.dispose)
 	flow.profile = profile
-	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input,
+	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, _open_pause, _release_input,
 		_save_now.bind(CommitReason.Value.SUSPEND))
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
@@ -125,12 +132,6 @@ func _compose() -> void:
 	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
 	_scope.bag.add(events.lifecycle_changed.subscribe(_on_lifecycle))
 	_scope.bag.add(events.profile_saved.subscribe(_on_profile_saved))
-	controls.pause_pressed.connect(pause_panel.open)
-	pause_panel.retry_pressed.connect(_on_retry)
-	pause_panel.home_pressed.connect(_on_home)
-	result_panel.retry_pressed.connect(_on_retry)
-	result_panel.home_pressed.connect(_on_home)
-	result_panel.next_pressed.connect(_on_next)
 	error_panel.retry_pressed.connect(_start_async)
 
 	var context := DevContext.new()
@@ -143,6 +144,7 @@ func _compose() -> void:
 	context.settings = settings
 	context.router = router
 	context.host = self
+	context.hud = hud
 	dev.compose_finished(context)
 
 
@@ -241,11 +243,11 @@ func _start_shell() -> OpStatus.Value:
 	if _texts.text_for("menu.title").is_empty():
 		return OpStatus.Value.FAILED
 	overlay.bind(_texts)
-	pause_panel.bind(_texts, pause)
-	controls.bind(_texts)
-	run_readout.bind(_texts)
-	result_panel.bind(_texts, pause)
 	_register_screens()
+	pause_view = router.prepare(ScreenId.Value.PAUSE) as PauseScreen
+	result_view = router.prepare(ScreenId.Value.RESULT) as ResultScreen
+	if pause_view == null or result_view == null:
+		return OpStatus.Value.FAILED
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -262,6 +264,13 @@ func _register_screens() -> void:
 	router.register(ScreenId.Value.CONFIRM,
 		func() -> ScreenView: return confirm_scene.instantiate() if confirm_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return ConfirmPresenter.new(view, _texts, prompts))
+	router.register(ScreenId.Value.PAUSE,
+		func() -> ScreenView: return pause_scene.instantiate() if pause_scene != null else null,
+		func(view: ScreenView) -> ScreenPresenter: return PausePresenter.new(view, _texts, pause, flow,
+			prompts, router, resume_countdown_seconds))
+	router.register(ScreenId.Value.RESULT,
+		func() -> ScreenView: return result_scene.instantiate() if result_scene != null else null,
+		func(view: ScreenView) -> ScreenPresenter: return ResultPresenter.new(view, _texts, pause, flow, _shown))
 	router.confirm_quit = prompts.confirm.bind("confirm.quit", _save_and_quit)
 	router.modal_changed = _on_modal_changed
 
@@ -275,7 +284,7 @@ func _save_and_quit() -> void:
 func _on_modal_changed(modal: bool) -> void:
 	if modal:
 		_release_input()
-	controls.present(_is_in_run(), modal or pause.is_paused())
+	hud.present(_is_in_run(), modal or pause.is_paused())
 
 
 func _start_optional_services() -> OpStatus.Value:
@@ -296,23 +305,25 @@ func _release_input() -> void:
 
 
 func _on_pause_changed(paused: bool) -> void:
-	controls.present(_is_in_run(), paused or prompts.current != null)
+	hud.present(_is_in_run(), paused or prompts.current != null)
 
 
 ## A player who left during a load may come back before it ends: the run waits for them.
 func _on_lifecycle(state: LifecycleState.Value) -> void:
 	if state != LifecycleState.Value.FOREGROUND 			and flow.state in [AppState.Value.LOADING_LEVEL, AppState.Value.UNLOADING]:
 		_left_while_loading = true
+	# a count in progress does not carry on for someone who looked away
+	if state != LifecycleState.Value.FOREGROUND and router.holds(ScreenId.Value.PAUSE):
+		pause_view.show_buttons()
 
 
 func _on_app_state(state: AppState.Value) -> void:
-	controls.present(state == AppState.Value.IN_RUN, pause.is_paused() or prompts.current != null)
+	hud.present(state == AppState.Value.IN_RUN, pause.is_paused() or prompts.current != null)
 	if state == AppState.Value.IN_RUN:
-		run_readout.show_run(scenes.current_run)
+		_show_hud()
 	else:
-		pause_panel.close()
-		result_panel.close()
-		run_readout.show_run(null)
+		router.remove(ScreenId.Value.PAUSE)
+		router.remove(ScreenId.Value.RESULT)
 	match state:
 		AppState.Value.MENU:
 			_left_while_loading = false
@@ -326,7 +337,7 @@ func _on_app_state(state: AppState.Value) -> void:
 			# a run must not go on behind a popup, or start for a player who looked away
 			if prompts.current != null or _left_while_loading:
 				_left_while_loading = false
-				pause_panel.open()
+				_open_pause()
 
 
 ## Under any popup already up. A run started from the level list returns to it.
@@ -363,49 +374,64 @@ func _save_now(reason: CommitReason.Value) -> void:
 		% [CommitReason.Value.keys()[reason], (_clock.since_start() - started) * 1000.0])
 
 
-func _on_retry() -> void:
-	pause_panel.close()
-	result_panel.close()
-	flow.retry()
+## One presenter for each run, disposed with it.
+func _show_hud() -> void:
+	var run := scenes.current_run
+	var presenter := HudPresenter.new(hud, run, _texts, _open_pause)
+	presenter.start()
+	run.own(presenter.dispose)
 
 
-func _on_next() -> void:
-	result_panel.close()
-	flow.next()
+## Under any popup already up. Opening it twice does nothing.
+func _open_pause() -> void:
+	if _can_open_pause_menu():
+		router.push_under(ScreenId.Value.PAUSE)
 
 
+## The result is already applied and written; the screen follows a moment later.
 func _present_result(result: RunResult) -> void:
-	var more := result.outcome == RunOutcome.Value.WON and not scenes.catalogue.next_id(result.level_id).is_empty()
-	result_panel.show_result(result, more)
+	var shown := ResultPresenter.Shown.new()
+	shown.result = result
+	var following := scenes.catalogue.next_id(result.level_id)
+	shown.offer_next = result.outcome == RunOutcome.Value.WON and not following.is_empty() \
+		and availability.is_open(following)
+	var record := profile.current.find_level(result.level_id)
+	shown.best_time_ms = record.best_time_ms if record != null else -1
+	shown.kept = profile.status != ProfileStatus.Value.READ_ONLY
+	if result_delay_seconds <= 0.0:
+		_show_result(shown)
+	else:
+		get_tree().create_timer(result_delay_seconds).timeout.connect(_show_result.bind(shown))
 
 
-func _on_home() -> void:
-	pause_panel.close()
-	result_panel.close()
-	flow.go_home()
+## Not if that run is gone by now. Under any popup, such as a failed save.
+func _show_result(shown: ResultPresenter.Shown) -> void:
+	var run := scenes.current_run
+	if not _is_in_run() or run == null or not run.run_id.equals(shown.result.run_id):
+		return
+	_shown = shown
+	router.remove(ScreenId.Value.PAUSE)
+	router.push_under(ScreenId.Value.RESULT)
 
 
 func _is_in_run() -> bool:
 	return flow.state == AppState.Value.IN_RUN
 
 
-## A finished run has its own screen, so there is nothing to pause.
+## Only a run still being played can be paused; a finished one has its own screen.
 func _can_open_pause_menu() -> bool:
-	return _is_in_run() and not result_panel.visible
+	if not _is_in_run() or scenes.current_run == null:
+		return false
+	return scenes.current_run.phase in [RunPhase.Value.COUNTDOWN, RunPhase.Value.ACTIVE,
+		RunPhase.Value.RECOVERING]
 
 
-## The system back gesture, and Escape on a computer.
+## The system back gesture, and Escape on a computer: the top screen decides.
 func _on_back_requested() -> void:
 	if flow.state == AppState.Value.LOADING_LEVEL:
 		flow.cancel_load()
-	elif prompts.current != null or flow.state == AppState.Value.MENU:
-		router.back()
-	elif _can_open_pause_menu():
-		# the pause and result panels join the router in Phase 17 (decision 0015)
-		if pause_panel.visible:
-			pause_panel.close()
-		else:
-			pause_panel.open()
+	elif not router.back():
+		_open_pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:

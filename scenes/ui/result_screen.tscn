@@ -1,9 +1,9 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://src/ui/screens/placeholder_pause_panel.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/screens/result/result_screen.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/widgets/safe_area.gd" id="safe"]
 
-[node name="PlaceholderPause" type="Control"]
+[node name="ResultScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,7 +32,33 @@ script = ExtResource("safe")
 layout_mode = 2
 theme_override_constants/separation = 28
 
-[node name="ResumeButton" type="Button" parent="Center/Box"]
+[node name="TitleLabel" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+
+[node name="LineLabel" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="DetailLabel" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="SavedLabel" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+visible = false
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(480, 130)
 layout_mode = 2

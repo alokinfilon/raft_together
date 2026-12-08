@@ -44,7 +44,7 @@ func test_a_finished_run_is_saved_once_before_it_is_shown() -> void:
 		written_when_shown.append(store.writes)
 		present.call(result)
 	app.scenes.current_run.referee.force(RunOutcome.Value.WON)
-	await until(func() -> bool: return app.result_panel.visible, "the result")
+	await until(func() -> bool: return app.router.holds(ScreenId.Value.RESULT), "the result")
 	equal(written_when_shown, [1], "already written")
 	await frames(3)
 	equal(store.writes, 1, "once")

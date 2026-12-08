@@ -59,7 +59,7 @@ func test_g02_a_run_from_start_to_win_gives_one_result() -> void:
 		await tree.physics_frame
 	equal(phases, [RunPhase.Value.COUNTDOWN, RunPhase.Value.ACTIVE, RunPhase.Value.WON], "in order")
 	equal(results.size(), 1, "one result")
-	check(app.result_panel.visible and app.result_panel.title_label.text == "result.won", "boot has it")
+	check(app.router.holds(ScreenId.Value.RESULT) and app.result_view.title_label.text == "result.won", "boot has it")
 
 
 func test_the_bot_finishes_the_obstacle_course() -> void:
@@ -77,7 +77,7 @@ func test_the_bot_finishes_every_level_of_the_game() -> void:
 	for level in app.scenes.catalogue.levels:
 		equal(await app.flow.play_level_async(level.id), OpStatus.Value.SUCCEEDED, level.id)
 		equal(await _finish(app, bot), "", level.id)
-		app.result_panel.close()
+		app.router.remove(ScreenId.Value.RESULT)
 		await app.flow.go_home_async()
 
 

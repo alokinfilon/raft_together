@@ -47,7 +47,7 @@ func _slot(app: AppRoot) -> Node:
 func _win(app: AppRoot) -> void:
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	app.scenes.current_run.referee.force(RunOutcome.Value.WON)
-	await until(func() -> bool: return app.result_panel.visible, "the result")
+	await until(func() -> bool: return app.router.holds(ScreenId.Value.RESULT), "the result")
 
 
 func test_g09_quitting_while_the_content_loads() -> void:
@@ -126,8 +126,8 @@ func test_retry_keeps_the_lease_next_changes_it_and_home_returns_it() -> void:
 	equal(_slot(app).get_child_count(), 2, "still one of each")
 
 	await _win(app)
-	check(app.result_panel.next_button.visible, "there is a next level")
-	app.result_panel.next_button.pressed.emit()
+	check(app.result_view.next_button.visible, "there is a next level")
+	app.result_view.next_button.pressed.emit()
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "next")
 	await frames(2)
 	equal(app.scenes.level_id, OBSTACLE, "the next one")
@@ -136,8 +136,8 @@ func test_retry_keeps_the_lease_next_changes_it_and_home_returns_it() -> void:
 	equal(_slot(app).get_child_count(), 2, "one level, one raft")
 
 	await _win(app)
-	check(not app.result_panel.next_button.visible, "no level after the last")
-	app.result_panel.home_button.pressed.emit()
+	check(not app.result_view.next_button.visible, "no level after the last")
+	app.result_view.home_button.pressed.emit()
 	await _in_menu(app)
 	_clean(app, "home")
 

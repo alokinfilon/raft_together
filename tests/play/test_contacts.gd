@@ -67,7 +67,7 @@ func test_g04_one_hazard_costs_one_hit_and_the_run_comes_back() -> void:
 	equal(hits, [run.level.hazards[0].entity_id], "one hit, from the rock")
 	equal(run.energy.value, 90.0, "it cost energy")
 	check(run.motor.global_position.z > -15.0, "the rock is solid: %s" % run.motor.global_position)
-	equal(app.run_readout.hits_label.text, "hud.hits 1/3", "shown")
+	equal(app.hud.tries_label.text, "hud.tries_left 2", "shown")
 
 
 func test_g05_a_hazard_with_two_shapes_is_one_hit() -> void:
@@ -140,7 +140,7 @@ func test_leaving_with_a_finish_remembered_gives_no_result() -> void:
 	await _ticks(5)
 	await app.flow.go_home_async()
 	equal(results, [], "none")
-	check(not app.result_panel.visible, "no screen")
+	check(not app.router.holds(ScreenId.Value.RESULT), "no screen")
 
 
 func test_a_pickup_is_taken_once_and_only_when_granted() -> void:
@@ -177,7 +177,7 @@ func test_a_whirlpool_returns_the_raft_to_the_last_checkpoint() -> void:
 	var pool := run.level.hazards[2].global_position
 	_put(run, gate)
 	await _ticks(5)
-	equal(app.run_readout.checkpoint_label.text, "hud.checkpoint 1", "passed")
+	equal(app.hud.filled_checkpoints(), 1, "passed")
 	_put(run, pool)
 	await _ticks(5)
 	check(run.motor.global_position.distance_to(gate) < 0.5, "back at the gate: %s" % run.motor.global_position)
@@ -198,8 +198,8 @@ func test_the_third_hit_loses() -> void:
 		_put(run, pool)
 		await _ticks(5)
 	equal(run.phase, RunPhase.Value.LOST, "out of attempts")
-	check(app.result_panel.visible, "shown")
-	equal(app.result_panel.title_label.text, "result.lost", "says so")
+	check(app.router.holds(ScreenId.Value.RESULT), "shown")
+	equal(app.result_view.title_label.text, "result.lost", "says so")
 
 
 func test_the_sweeper_repeats_itself_and_stops_with_the_game() -> void:

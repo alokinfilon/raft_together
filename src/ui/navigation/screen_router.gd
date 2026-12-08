@@ -51,6 +51,15 @@ func view_of(id: ScreenId.Value) -> ScreenView:
 	return _views.get(id)
 
 
+## Makes a screen ahead of need, so showing it later costs nothing. Null when it has none.
+func prepare(id: ScreenId.Value) -> ScreenView:
+	var view := _view(id)
+	if view != null and view.get_parent() == null:
+		view.visible = false
+		(_parents[view.layer] as Node).add_child(view)
+	return view
+
+
 func push(id: ScreenId.Value) -> bool:
 	return _insert(id, _stack.size())
 
@@ -131,8 +140,11 @@ func _insert(id: ScreenId.Value, at: int) -> bool:
 		parent.add_child(view)
 	elif view.get_parent() != parent:
 		view.reparent(parent, false)
-	parent.move_child(view, -1)
 	_stack.insert(at, entry)
+	# drawn in the order of the stack, also when a screen went in underneath
+	for stacked in _stack:
+		if stacked.view.get_parent() != null:
+			stacked.view.get_parent().move_child(stacked.view, -1)
 	view.visible = true
 	# a script error in enter also reads as false
 	if not entry.presenter.enter():

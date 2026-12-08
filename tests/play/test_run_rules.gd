@@ -58,7 +58,7 @@ func test_thrust_drains_energy_and_rest_refills_it() -> void:
 	source.intent = RaftIntent.new(0.0, true)
 	await _ticks(60)
 	check(run.energy.value < 95.0, "drained: %s" % run.energy.value)
-	check(app.run_readout.energy_bar.value < 95.0, "shown")
+	check(app.hud.energy_bar.value < 95.0, "shown")
 	source.intent = RaftIntent.new()
 	var low := run.energy.value
 	await _ticks(120)
@@ -82,11 +82,11 @@ func test_a_pause_freezes_the_countdown_the_recovery_and_the_energy() -> void:
 	await app.flow.play_level_async(FLAT)
 	var run := app.scenes.current_run
 	await _ticks(5)
-	app.controls.pause_button.pressed.emit()
+	app.hud.pause_button.pressed.emit()
 	var left := run.referee.countdown_left_seconds()
 	await _ticks(60)
 	equal(run.referee.countdown_left_seconds(), left, "countdown frozen")
-	app.pause_panel.resume_button.pressed.emit()
+	app.pause_view.resume_button.pressed.emit()
 	await _until_phase(app, RunPhase.Value.ACTIVE)
 
 	source.intent = RaftIntent.new(0.0, true)
@@ -100,7 +100,7 @@ func test_a_pause_freezes_the_countdown_the_recovery_and_the_energy() -> void:
 	equal(run.phase, RunPhase.Value.RECOVERING, "recovery frozen while away")
 	equal(run.energy.value, energy, "energy unchanged across the pause")
 	app.lifecycle.app_resumed()
-	app.pause_panel.resume_button.pressed.emit()
+	app.pause_view.resume_button.pressed.emit()
 	await _until_phase(app, RunPhase.Value.ACTIVE)
 
 
@@ -110,12 +110,12 @@ func test_a_forced_win_shows_one_result_after_the_app_has_it() -> void:
 	var seen: Array = []
 	# the app subscribed first, so its screen is already up when anyone else hears
 	run.bag.add(run.events.run_finished.subscribe(func(_result: RunResult) -> void:
-		seen.append(app.result_panel.visible)))
+		seen.append(app.router.holds(ScreenId.Value.RESULT))))
 	_cheat(app, "win")
 	await _ticks(5)
 	equal(seen, [true], "once, after the app")
 	equal(run.phase, RunPhase.Value.WON, "won")
-	equal(app.result_panel.title_label.text, "result.won", "says so")
+	equal(app.result_view.title_label.text, "result.won", "says so")
 	equal(app.pause.reasons(), [PauseReason.Value.RESULT] as Array[int], "the world is held")
 	_cheat(app, "lose")
 	await _ticks(3)
@@ -126,11 +126,10 @@ func test_no_pause_menu_over_a_result() -> void:
 	var app: AppRoot = await _drive(Steady.new())
 	_cheat(app, "lose")
 	await _ticks(5)
-	equal(app.result_panel.title_label.text, "result.lost", "lost")
-	app.lifecycle.back_requested()
+	equal(app.result_view.title_label.text, "result.lost", "lost")
 	app.lifecycle.app_paused()
 	app.lifecycle.app_resumed()
-	check(not app.pause_panel.visible, "only the result")
+	check(not app.router.holds(ScreenId.Value.PAUSE), "only the result")
 	equal(app.pause.reasons(), [PauseReason.Value.RESULT] as Array[int], "one hold")
 
 
@@ -147,14 +146,14 @@ func test_retry_after_a_result_starts_from_the_same_state() -> void:
 		await _ticks(5)
 		var old := app.scenes.current_run
 		source.intent = RaftIntent.new()
-		app.result_panel.retry_button.pressed.emit()
+		app.result_view.retry_button.pressed.emit()
 		await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "retry %d" % round)
 		var run := app.scenes.current_run
 		equal(old.events.subscriber_count(), 0, "old run has no listeners")
 		equal(run.energy.value, 100.0, "full")
 		equal(run.referee.hit_count, 0, "no hits")
-		equal(app.run_readout.hits_label.text, "hud.hits 0/3", "readout reset")
-		check(not app.result_panel.visible and not tree.paused, "playing")
+		equal(app.hud.tries_label.text, "hud.tries_left 3", "readout reset")
+		check(not app.router.holds(ScreenId.Value.RESULT) and not tree.paused, "playing")
 		await _until_phase(app, RunPhase.Value.ACTIVE)
 
 
@@ -162,9 +161,9 @@ func test_home_from_a_result() -> void:
 	var app: AppRoot = await _drive(Steady.new())
 	_cheat(app, "finish")
 	await _ticks(5)
-	app.result_panel.home_button.pressed.emit()
+	app.result_view.home_button.pressed.emit()
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
-	check(not app.result_panel.visible and not app.run_readout.visible and not tree.paused, "clean")
+	check(not app.router.holds(ScreenId.Value.RESULT) and not app.hud.visible and not tree.paused, "clean")
 
 
 func test_out_of_bounds_puts_the_raft_back_at_the_start() -> void:

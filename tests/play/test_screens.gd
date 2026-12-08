@@ -28,9 +28,9 @@ func _confirm(app: AppRoot) -> ConfirmScreen:
 func _touch_thrust(app: AppRoot, down: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = 0
-	event.position = app.controls.thrust.get_global_rect().get_center()
+	event.position = app.hud.thrust.get_global_rect().get_center()
 	event.pressed = down
-	app.controls.thrust._input(event)
+	app.hud.thrust._input(event)
 
 
 func test_back_on_the_menu_asks_before_closing() -> void:
@@ -61,19 +61,19 @@ func test_a_popup_during_a_run_releases_and_stills_the_controls() -> void:
 	await frames(2)
 	_touch_thrust(app, true)
 	await frames(2)
-	check(app.controls.thrust.is_held(), "held")
+	check(app.hud.thrust.is_held(), "held")
 	app.prompts.notice("save.failed")
-	check(not app.controls.thrust.is_held(), "let go")
+	check(not app.hud.thrust.is_held(), "let go")
 	_touch_thrust(app, false)
 	_touch_thrust(app, true)
 	await frames(2)
-	check(not app.controls.thrust.is_held(), "does not answer under a popup")
+	check(not app.hud.thrust.is_held(), "does not answer under a popup")
 	_touch_thrust(app, false)
 	app.lifecycle.back_requested()
-	check(not app.pause_panel.visible and app.prompts.showing().is_empty(), "back closed only the popup")
+	check(not app.router.holds(ScreenId.Value.PAUSE) and app.prompts.showing().is_empty(), "back closed only the popup")
 	_touch_thrust(app, true)
 	await frames(2)
-	check(app.controls.thrust.is_held(), "answers again")
+	check(app.hud.thrust.is_held(), "answers again")
 	_touch_thrust(app, false)
 
 
@@ -83,14 +83,14 @@ func test_a_popup_raised_while_loading_pauses_the_run() -> void:
 	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
 	app.prompts.notice("save.failed")
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
-	check(app.pause_panel.visible and tree.paused, "paused behind the popup")
+	check(app.router.holds(ScreenId.Value.PAUSE) and tree.paused, "paused behind the popup")
 	await frames(2)
 	_touch_thrust(app, true)
 	await frames(2)
-	check(not app.controls.thrust.is_held(), "controls do not answer")
+	check(not app.hud.thrust.is_held(), "controls do not answer")
 	_touch_thrust(app, false)
 	app.lifecycle.back_requested()
-	check(app.prompts.showing().is_empty() and app.pause_panel.visible, "closing the popup leaves the pause menu")
+	check(app.prompts.showing().is_empty() and app.router.holds(ScreenId.Value.PAUSE), "closing the popup leaves the pause menu")
 
 
 func test_a_load_reports_progress_and_double_tap_loads_once() -> void:

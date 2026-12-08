@@ -14,7 +14,7 @@ An original comedy raft game for Android, made with Godot. Offline, single playe
 
 ## Open and play
 
-In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5. The game starts at `scenes/bootstrap.tscn`; F6 on `scenes/play.tscn` is redirected there. Other scenes cannot be played on their own. In a run: A and D or the arrow keys steer, Space or W thrusts, and the mouse can press the on-screen controls. Escape opens the pause menu, and so does leaving the game window. Development builds show the run phase, tick, holds, frame rate and current input in the top right corner.
+In Godot's project list choose **Import**, pick `project.godot` in the repository root, then press F5. The game starts at `scenes/bootstrap.tscn`; F6 on `scenes/play.tscn` is redirected there. Other scenes cannot be played on their own. In a run: A and D or the arrow keys steer, Space or W thrusts, and the mouse can press the on-screen controls. Escape opens the pause menu, and so does leaving the game window. During a run the **dev** button forces a win or a loss and hides the HUD. Development builds show the run phase, tick, holds, frame rate and current input in the top right corner.
 
 ## Menus
 

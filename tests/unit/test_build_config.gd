@@ -14,7 +14,8 @@ func test_lines_the_build_script_stamps_exist() -> void:
 func test_bootstrap_scene_has_every_reference() -> void:
 	var scene := load("res://scenes/bootstrap.tscn") as PackedScene
 	var root := scene.instantiate() as AppRoot
-	for property: String in ["build_config", "world", "shell_camera", "menu", "overlay", "error_panel", "pause_panel", "controls", "catalogue", "run_readout", "result_panel"]:
+	for property: String in ["build_config", "world", "shell_camera", "menu", "overlay", "error_panel", "hud", "catalogue", "screens_layer", "popups_layer", "notice_scene",
+			"confirm_scene", "level_select_scene", "pause_scene", "result_scene"]:
 		check(root.get(property) != null, "AppRoot.%s is not set" % property)
 	root.free()
 

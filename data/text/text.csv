@@ -19,18 +19,28 @@ hud.pause,Pause
 hud.thrust,Push
 hud.energy,Energy
 hud.hits,Hits
-hud.checkpoint,Checkpoint
+hud.checkpoint,Checkpoint!
+hud.go,Go!
+hud.energy_low,Running low
+hud.energy_empty,Out of puff
+hud.tries_left,Tries left
 common.loading,Loading...
 common.retry,Try again
 common.ok,OK
 common.yes,Yes
 common.no,No
 confirm.quit,Close the game?
+confirm.leave_run,Leave this run? It will not be recorded.
+pause.title,Paused
 pause.resume,Resume
 pause.retry,Start over
 pause.home,Menu
 result.won,You made it!
 result.lost,Wrecked!
+result.won_line,A gassy triumph.
+result.lost_line,The river wins this round. Another puff?
+result.best,Best
+result.not_saved,This result is not being saved.
 result.seconds,Seconds
 result.retry,Play again
 result.next,Next level

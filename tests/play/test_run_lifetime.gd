@@ -72,13 +72,13 @@ func test_play_composes_a_run_that_becomes_active() -> void:
 func test_pause_freezes_the_tick_and_resume_continues() -> void:
 	var app: AppRoot = await _start_in_run()
 	await _active(app)
-	app.controls.pause_button.pressed.emit()
-	check(app.pause_panel.visible and tree.paused, "paused")
+	app.hud.pause_button.pressed.emit()
+	check(app.router.holds(ScreenId.Value.PAUSE) and tree.paused, "paused")
 	check(not app.policy.keeps_screen_on, "screen may sleep")
 	var tick := app.scenes.current_run.ticker.tick
 	await _physics_frames(10)
 	equal(app.scenes.current_run.ticker.tick, tick, "frozen")
-	app.pause_panel.resume_button.pressed.emit()
+	app.pause_view.resume_button.pressed.emit()
 	check(not tree.paused, "running")
 	await _physics_frames(3)
 	var after := app.scenes.current_run.ticker.tick
@@ -90,9 +90,9 @@ func test_ten_retries_leave_one_run_and_the_same_subscribers() -> void:
 	var subscribers := app.events.subscriber_count()
 	var previous := app.scenes.current_run
 	for index in 10:
-		app.controls.pause_button.pressed.emit()
-		app.pause_panel.retry_button.pressed.emit()
-		app.pause_panel.retry_button.pressed.emit()  # a double tap composes once
+		app.hud.pause_button.pressed.emit()
+		app.pause_view.retry_button.pressed.emit()
+		app.pause_view.retry_button.pressed.emit()  # a double tap composes once
 		await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "retry %d" % index)
 		var run := app.scenes.current_run
 		check(previous.is_disposed() and previous.phase == RunPhase.Value.LEAVING, "old run gone %d" % index)
@@ -102,14 +102,14 @@ func test_ten_retries_leave_one_run_and_the_same_subscribers() -> void:
 		equal(play.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("RunRoot")).size(), 1, "one run root %d" % index)
 		equal(app.events.subscriber_count(), subscribers, "subscribers %d" % index)
 		previous = run
-	check(not tree.paused and not app.pause_panel.visible, "playing")
+	check(not tree.paused and not app.router.holds(ScreenId.Value.PAUSE), "playing")
 
 
 func test_home_disposes_the_run() -> void:
 	var app: AppRoot = await _start_in_run()
 	var run := app.scenes.current_run
-	app.controls.pause_button.pressed.emit()
-	app.pause_panel.home_button.pressed.emit()
+	app.hud.pause_button.pressed.emit()
+	leave_run(app)
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
 	await frames(2)
 	check(run.is_disposed() and app.scenes.current_run == null, "disposed")
@@ -131,7 +131,7 @@ func test_background_then_resume_shows_the_pause_menu_without_an_unpaused_moment
 			app.lifecycle.app_resumed, app.lifecycle.app_resumed, app.lifecycle.focus_gained]:
 		notify.call()
 	equal(changes, [true], "never unpaused in between")
-	check(app.pause_panel.visible, "pause menu shown")
+	check(app.router.holds(ScreenId.Value.PAUSE), "pause menu shown")
 	equal(app.pause.reasons(), [PauseReason.Value.USER_MENU] as Array[int], "only the menu holds")
 	equal(seen, [LifecycleState.Value.INTERRUPTED, LifecycleState.Value.BACKGROUND,
 		LifecycleState.Value.FOREGROUND], "duplicates reduced")
@@ -146,7 +146,7 @@ func test_other_order_of_notifications_releases_everything() -> void:
 	app.lifecycle.focus_gained()
 	app.lifecycle.app_resumed()
 	check(not tree.paused, "no hold left")
-	check(not app.pause_panel.visible, "no pause menu outside a run")
+	check(not app.router.holds(ScreenId.Value.PAUSE), "no pause menu outside a run")
 
 
 func test_background_while_loading_opens_the_run_paused() -> void:
@@ -159,7 +159,7 @@ func test_background_while_loading_opens_the_run_paused() -> void:
 	await _physics_frames(5)
 	equal(app.scenes.current_run.ticker.tick, tick, "no ticks while away")
 	app.lifecycle.app_resumed()
-	check(tree.paused and app.pause_panel.visible, "waits in the pause menu")
+	check(tree.paused and app.router.holds(ScreenId.Value.PAUSE), "waits in the pause menu")
 
 
 func test_returning_before_the_load_ends_still_opens_the_run_paused() -> void:
@@ -169,7 +169,7 @@ func test_returning_before_the_load_ends_still_opens_the_run_paused() -> void:
 	app.lifecycle.app_resumed()
 	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
-	check(tree.paused and app.pause_panel.visible, "waits in the pause menu")
+	check(tree.paused and app.router.holds(ScreenId.Value.PAUSE), "waits in the pause menu")
 
 
 func test_escape_cancels_a_load() -> void:
@@ -186,19 +186,19 @@ func test_escape_cancels_a_load() -> void:
 func test_back_gesture_opens_and_closes_the_pause_menu() -> void:
 	var app: AppRoot = await _start_in_menu()
 	app.lifecycle.back_requested()
-	check(not app.pause_panel.visible, "no pause menu outside a run")
+	check(not app.router.holds(ScreenId.Value.PAUSE), "no pause menu outside a run")
 	app.lifecycle.back_requested()  # answers the question about closing
 	await app.flow.play_level_async(FLAT)
 	app.lifecycle.back_requested()
-	check(app.pause_panel.visible, "opened")
+	check(app.router.holds(ScreenId.Value.PAUSE), "opened")
 	app.lifecycle.back_requested()
-	check(not app.pause_panel.visible and not tree.paused, "closed")
+	check(not app.router.holds(ScreenId.Value.PAUSE) and not tree.paused, "closed")
 
 
 func test_quit_in_the_middle_of_a_run_is_clean() -> void:
 	var app: AppRoot = await _start_in_run()
 	var run := app.scenes.current_run
-	app.controls.pause_button.pressed.emit()
+	app.hud.pause_button.pressed.emit()
 	app.queue_free()
 	await frames(3)
 	check(run.is_disposed(), "run disposed")

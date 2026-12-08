@@ -54,8 +54,17 @@ func tap_play(app: AppRoot) -> LevelTileView:
 	return tile
 
 
+## Leaves a run through the pause menu and its question.
+func leave_run(app: AppRoot) -> void:
+	app.pause_view.home_button.pressed.emit()
+	app.prompts.answer(true)
+
+
 ## Keeps an app that has not entered the tree away from this computer's own save files.
 func use_memory_saves(app: AppRoot) -> void:
+	# no waiting for what a test does not look at
+	app.resume_countdown_seconds = 0.0
+	app.result_delay_seconds = 0.0
 	app.dev.call(&"wrap", &"save_store", func(real: ISaveStore) -> ISaveStore:
 		return SaveDouble.new().welcomed() if real is FileSaveStore else real)
 	app.dev.call(&"wrap", &"settings_store", func(real: ISettingsStore) -> ISettingsStore:

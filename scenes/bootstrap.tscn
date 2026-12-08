@@ -1,15 +1,14 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/home_screen.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/loading_overlay.tscn" id="4"]
 [ext_resource type="Script" path="res://src/ui/screens/boot_error_panel.gd" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_pause.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/ui/temp_controls.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_screen.tscn" id="7"]
 [ext_resource type="Resource" path="res://data/catalogue/game_catalogue.tres" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_run_readout.tscn" id="11"]
-[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_result.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/ui/notice_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_screen.tscn" id="14"]
 
@@ -19,7 +18,7 @@
 background_mode = 1
 background_color = Color(0.12, 0.2, 0.28, 1)
 
-[node name="AppRoot" type="Node" node_paths=PackedStringArray("world", "shell_camera", "menu", "overlay", "error_panel", "pause_panel", "controls", "run_readout", "result_panel", "screens_layer", "popups_layer")]
+[node name="AppRoot" type="Node" node_paths=PackedStringArray("world", "shell_camera", "menu", "overlay", "error_panel", "hud", "screens_layer", "popups_layer")]
 script = ExtResource("1")
 build_config = ExtResource("2")
 world = NodePath("World")
@@ -27,15 +26,14 @@ shell_camera = NodePath("ShellCamera")
 menu = NodePath("ScreensLayer/HomeScreen")
 overlay = NodePath("OverlayLayer/LoadingOverlay")
 error_panel = NodePath("ErrorLayer/BootErrorPanel")
-pause_panel = NodePath("PopupsLayer/PlaceholderPause")
-controls = NodePath("HudLayer/TempControls")
-run_readout = NodePath("HudLayer/PlaceholderRunReadout")
-result_panel = NodePath("PopupsLayer/PlaceholderResult")
+hud = NodePath("HudLayer/HudScreen")
 screens_layer = NodePath("ScreensLayer")
 popups_layer = NodePath("PopupsLayer")
 notice_scene = ExtResource("13")
 confirm_scene = ExtResource("14")
 level_select_scene = ExtResource("15")
+pause_scene = ExtResource("6")
+result_scene = ExtResource("12")
 catalogue = ExtResource("8")
 
 [node name="ShellCamera" type="Camera3D" parent="."]
@@ -47,9 +45,7 @@ process_mode = 1
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 
-[node name="TempControls" parent="HudLayer" instance=ExtResource("7")]
-
-[node name="PlaceholderRunReadout" parent="HudLayer" instance=ExtResource("11")]
+[node name="HudScreen" parent="HudLayer" instance=ExtResource("7")]
 
 [node name="ScreensLayer" type="CanvasLayer" parent="."]
 layer = 10
@@ -58,10 +54,6 @@ layer = 10
 
 [node name="PopupsLayer" type="CanvasLayer" parent="."]
 layer = 20
-
-[node name="PlaceholderPause" parent="PopupsLayer" instance=ExtResource("6")]
-
-[node name="PlaceholderResult" parent="PopupsLayer" instance=ExtResource("12")]
 
 [node name="OverlayLayer" type="CanvasLayer" parent="."]
 layer = 30

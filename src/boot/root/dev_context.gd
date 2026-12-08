@@ -11,5 +11,7 @@ var profile: ProfileRepository
 var settings: ISettingsStore
 var router: ScreenRouter
 var policy_cap: int = PlatformPolicy.FRAME_CAP
+## For looking at a level without it.
+var hud: Control
 ## Where a tool may add its own nodes.
 var host: Node

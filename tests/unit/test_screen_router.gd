@@ -141,3 +141,12 @@ func test_safe_margins() -> void:
 	equal(SafeArea.margins_for(Rect2i(0, 0, 1200, 540), Vector2i(1200, 540), view), Vector4.ZERO, "no cut-out")
 	equal(SafeArea.margins_for(Rect2i(), Vector2i(2400, 1080), view), Vector4.ZERO, "no area given")
 	equal(SafeArea.margins_for(Rect2i(2000, 900, 100, 100), Vector2i(2400, 1080), view).x, 600.0, "at most a quarter")
+
+
+func test_a_popup_put_underneath_is_drawn_underneath() -> void:
+	_setup()
+	_router.push(ScreenId.Value.NOTICE)
+	_router.push_under(ScreenId.Value.CONFIRM)
+	equal(_router.top(), ScreenId.Value.NOTICE, "the message stays on top")
+	check(_router.view_of(ScreenId.Value.CONFIRM).get_index() < _router.view_of(ScreenId.Value.NOTICE).get_index(),
+		"and in front")

@@ -1,0 +1,160 @@
+class_name HudScreen
+extends Control
+## What is on screen during a run: pause button, energy, checkpoints, countdown and the
+## touch controls (scheme A: steer on the left, thrust on the right). It only shows and
+## reports; HudPresenter decides.
+
+signal pause_pressed
+
+const TOAST_SECONDS := 1.5
+const GO_SECONDS := 0.7
+const FLASH_SECONDS := 0.4
+
+## Seconds left to count, or a negative number when there is no countdown.
+var countdown_source := Callable()
+
+var _go_text := ""
+var _digit := -1
+var _go_left := 0.0
+var _toast_left := 0.0
+var _flash_left := 0.0
+var _low := false
+var _finished := false
+var _paused := false
+var _pulse := 0.0
+
+@onready var pause_button: Button = %PauseButton
+@onready var steer: SteeringControl = %Steer
+@onready var thrust: HoldButton = %Thrust
+@onready var thrust_label: Label = %ThrustLabel
+@onready var energy_bar: ProgressBar = %EnergyBar
+@onready var energy_label: Label = %EnergyLabel
+@onready var tries_label: Label = %TriesLabel
+@onready var pips: HBoxContainer = %Pips
+@onready var countdown_label: Label = %CountdownLabel
+@onready var toast_label: Label = %ToastLabel
+@onready var flash: ColorRect = %Flash
+@onready var _top: Control = %Top
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pause_button.pressed.connect(pause_pressed.emit)
+	visible = false
+
+
+## Shown during a run; the controls answer only while it is being played.
+func present(in_run: bool, paused: bool) -> void:
+	visible = in_run
+	_paused = paused
+	_apply()
+
+
+## Clears what the last run left behind.
+func reset(thrust_text: String, pause_text: String, go_text: String) -> void:
+	thrust_label.text = thrust_text
+	pause_button.text = pause_text
+	_go_text = go_text
+	_digit = -1
+	_go_left = 0.0
+	_toast_left = 0.0
+	_flash_left = 0.0
+	countdown_label.visible = false
+	toast_label.visible = false
+	flash.visible = false
+	set_finished(false)
+
+
+## A won or lost run has nothing left to control or watch.
+func set_finished(finished: bool) -> void:
+	_finished = finished
+	_apply()
+
+
+func show_energy(value: float, maximum: float, text: String, low: bool) -> void:
+	energy_bar.max_value = maximum
+	energy_bar.value = value
+	energy_label.text = text
+	_low = low
+	if not low:
+		energy_bar.modulate.a = 1.0
+
+
+func set_checkpoints(count: int) -> void:
+	for child in pips.get_children():
+		pips.remove_child(child)
+		child.queue_free()
+	for index in count:
+		pips.add_child(CheckpointPip.new())
+	pips.visible = count > 0
+
+
+func fill_checkpoints(passed: int) -> void:
+	for index in pips.get_child_count():
+		(pips.get_child(index) as CheckpointPip).filled = index < passed
+
+
+func filled_checkpoints() -> int:
+	return pips.get_children().filter(func(p: Node) -> bool: return (p as CheckpointPip).filled).size()
+
+
+## Empty hides it.
+func show_tries(text: String) -> void:
+	tries_label.text = text
+	tries_label.visible = not text.is_empty()
+
+
+func show_toast(text: String) -> void:
+	toast_label.text = text
+	toast_label.visible = true
+	_toast_left = TOAST_SECONDS
+
+
+func show_hit() -> void:
+	flash.visible = true
+	_flash_left = FLASH_SECONDS
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_count(delta)
+	if _toast_left > 0.0:
+		_toast_left -= delta
+		toast_label.visible = _toast_left > 0.0
+	if _flash_left > 0.0:
+		_flash_left -= delta
+		flash.visible = _flash_left > 0.0
+		flash.modulate.a = clampf(_flash_left / FLASH_SECONDS, 0.0, 1.0)
+	if _low:
+		_pulse += delta
+		energy_bar.modulate.a = 0.6 + 0.4 * absf(sin(_pulse * 5.0))
+
+
+## The text changes only when the number does.
+func _count(delta: float) -> void:
+	var left: float = countdown_source.call() if countdown_source.is_valid() else -1.0
+	var digit := ceili(left - 0.0001) if left >= 0.0 else -1
+	if digit > 0:
+		if digit != _digit:
+			countdown_label.text = str(digit)
+			countdown_label.visible = true
+	elif _digit > 0:
+		countdown_label.text = _go_text
+		_go_left = GO_SECONDS
+	elif countdown_label.visible:
+		_go_left -= delta
+		countdown_label.visible = _go_left > 0.0
+	_digit = digit
+
+
+func _apply() -> void:
+	if steer == null:
+		return
+	var active := visible and not _paused and not _finished
+	steer.set_active(active)
+	thrust.set_active(active)
+	steer.visible = not _finished
+	thrust.visible = not _finished
+	pause_button.visible = not _finished
+	_top.visible = not _finished

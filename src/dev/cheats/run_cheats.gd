@@ -44,6 +44,8 @@ func _ready() -> void:
 	_add("finish", func(run: RunScope) -> void: _report(run, ContactKind.Value.FINISH))
 	_add("energy 0", func(run: RunScope) -> void: run.energy.set_value(0.0))
 	_add("order probe", _place_probe)
+	_add("hide HUD", func(_run: RunScope) -> void:
+		_context.hud.modulate.a = 0.0 if _context.hud.modulate.a > 0.0 else 1.0)
 
 
 func _process(_delta: float) -> void:
