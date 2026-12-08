@@ -91,3 +91,15 @@ Tests: 79 of 79. In a focused window on the laptop, touch, mouse and keys all re
 No permissions. Build 15 **installed on the phone but not run** (screen locked). Handling, frame rate and everything listed for Phases 3 to 5 are unverified on a device.
 
 Tests: 96 of 96. On the laptop, from rest with full thrust: 5.2 m/s after 1 s, 7.0 after 2 s, 7.6 after 3 s. One second of full steer at speed turns 63 degrees. Three seconds of coasting covers 5.3 m.
+
+## Builds 18 to 20, Phase 7 (2026-12-08, commit 8fcdc02)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 18 | dev | 27.2 MB | yes | yes |
+| 19 | qa | 25.5 MB | yes | no |
+| 20 | release | 25.5 MB | no | no |
+
+No permissions. Build 18 **installed on the phone but not launched by the build step** (the phone was in use). A full run, both outcomes and interruption during the countdown and recovery are unverified on a device.
+
+Tests: 128 of 128. On the laptop, 3 s of thrust and one hit leave 54 energy; holding thrust at empty gives short bursts.
