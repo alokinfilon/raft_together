@@ -127,3 +127,7 @@ Tests: 146 of 146. On the laptop the order probe passed.
 No permissions. Both levels and the catalogue are packed; tests, tools and docs are not. Build 24 **installed on the phone but not launched by the build step** (the phone was in use). Level load, retry and home are unverified on a device, and the 20-cycle test has not been run.
 
 Tests: 164 of 164. On the laptop a level loaded in under 100 ms.
+
+## Build 27, audit fixes (2026-12-08, commit 50d1f31)
+
+Dev only. 167 of 167 tests. **Installed on the phone but not launched** (the phone was in use), so the screen sleeping on the menu is unverified on a device.
