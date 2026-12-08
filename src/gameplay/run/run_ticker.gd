@@ -12,7 +12,7 @@ var applied := RaftIntent.new()
 
 var _machine: RunStateMachine
 var _movers: Array[IRunMover]
-var _countdown: PlaceholderCountdown
+var _referee: RunReferee
 var _source: IIntentSource
 var _motor: RaftMotor
 var _post_due := false
@@ -20,12 +20,12 @@ var _stopped := true
 
 
 func construct(machine: RunStateMachine, source: IIntentSource, motor: RaftMotor,
-		movers: Array[IRunMover], countdown: PlaceholderCountdown) -> void:
+		movers: Array[IRunMover], referee: RunReferee) -> void:
 	_machine = machine
 	_source = source
 	_motor = motor
 	_movers = movers
-	_countdown = countdown
+	_referee = referee
 	_stopped = false
 
 
@@ -39,14 +39,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if _post_due:
 		_post_due = false
-		_countdown.step(_machine)
+		_referee.step(tick, delta, applied)
 	var phase := _machine.phase
 	if phase != RunPhase.Value.COUNTDOWN and phase != RunPhase.Value.ACTIVE and phase != RunPhase.Value.RECOVERING:
 		return
 	tick += 1
-	var wanted := _source.sample(tick)
-	# until the referee gates it (Phase 7), nothing moves during the countdown
-	applied = RaftIntent.new(0.0, false, wanted.action_serial) if phase == RunPhase.Value.COUNTDOWN else wanted
+	applied = _referee.gate(_source.sample(tick))
+	# every checkpoint is the start until Phase 9 gives levels their own
+	if _referee.take_respawn() != RunReferee.NO_RESPAWN:
+		_motor.respawn()
 	_motor.apply(applied)
 	var run_time := tick * delta
 	for mover in _movers:

@@ -16,9 +16,6 @@ extends Resource
 @export var adapter := 2.0
 @export var scene_load := 10.0
 
-@export_group("Run, until Phase 7 moves it into the rules")
-@export var countdown_ticks := 100
-
 const DEADLINES: Array[StringName] = [&"short_stage", &"profile_stage", &"content_stage",
 	&"shell_stage", &"consent_stage", &"adapter", &"scene_load"]
 

@@ -7,7 +7,10 @@ const LOAD_FAILED_KEY := "error.load_failed"
 var state: AppState.Value = AppState.Value.BOOTING
 ## Set when returning to the menu after a failure.
 var menu_message_key := ""
+## Set by boot: shows a finished run.
+var present_result := Callable()
 var _level_id := ""
+var _applied_run: RunId
 
 var _loading: PauseHold
 
@@ -45,6 +48,17 @@ func retry_async() -> OpStatus.Value:
 	_move(AppState.Value.UNLOADING)
 	_move(AppState.Value.LOADING_LEVEL)
 	return await _finish_load_async(await _scenes.reload_run_async())
+
+
+## A run's result is applied once. Phase 13 records it in the profile here.
+func apply_result(result: RunResult) -> void:
+	if result.run_id.equals(_applied_run):
+		return
+	_applied_run = result.run_id
+	_log.write(ILog.Category.FLOW, ILog.Level.INFO, "Run %s after %.1f s, %d hits"
+		% [RunOutcome.Value.keys()[result.outcome], result.seconds, result.hit_count])
+	if present_result.is_valid():
+		present_result.call(result)
 
 
 ## There is one level until Phase 9, so next plays it again.

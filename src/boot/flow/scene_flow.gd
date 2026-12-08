@@ -10,6 +10,9 @@ var intent: IIntentSource
 ## Temporary until Phase 9's level definitions.
 var level_prefab: PackedScene
 var raft: RaftDefinition
+var tuning: TuningProfile
+## Given to every run as the first listener for its result.
+var on_finished := Callable()
 
 var _loader: SceneLoader
 var _composer: RunComposer
@@ -122,6 +125,8 @@ func _compose(attempt: int) -> OpStatus.Value:
 		request.anchor = play.get_node_or_null(^"PlaySceneAnchor") as PlaySceneAnchor
 	request.level_prefab = level_prefab
 	request.raft = raft
+	request.tuning = tuning
+	request.on_finished = on_finished
 	var result: ComposeResult = await _composer.compose_async(request, play, _cancel)
 	if attempt != _attempt:
 		if result.scope != null:

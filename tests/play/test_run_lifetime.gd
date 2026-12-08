@@ -12,9 +12,9 @@ const TICKS := 10
 
 func _start_in_menu() -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
-	(app.dev as DevAccess).wrap(&"build_config", func(config: BuildConfig) -> BuildConfig:
-		var copy := config.duplicate() as BuildConfig
-		copy.countdown_ticks = TICKS
+	(app.dev as DevAccess).wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
+		var copy := tuning.duplicate() as TuningProfile
+		copy.countdown_seconds = TICKS / 60.0
 		return copy)
 	spawned.append(app)
 	tree.root.add_child(app)
@@ -191,6 +191,7 @@ func _request(play: Node) -> RunRequest:
 	request.anchor = play.get_node(^"PlaySceneAnchor") as PlaySceneAnchor
 	request.level_prefab = load("res://scenes/levels/test_water_flat.tscn")
 	request.raft = load("res://data/rafts/raft_basic_01.tres")
+	request.tuning = load("res://data/tuning/tuning_default.tres")
 	return request
 
 
@@ -200,7 +201,7 @@ func test_a_cancelled_compose_leaves_nothing() -> void:
 	tree.root.add_child(play)
 	var log := RecordingLog.new()
 	var app_events := AppEvents.new(log)
-	var composer := RunComposer.new(TICKS, app_events, tree.process_frame, log)
+	var composer := RunComposer.new(app_events, tree.process_frame, log)
 	var cancel := CancelFlag.new()
 	var children := play.get_child_count()
 	var results: Array = []

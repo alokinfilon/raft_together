@@ -13,9 +13,12 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var error_panel: BootErrorPanel
 @export var pause_panel: PlaceholderPausePanel
 @export var controls: TempControls
+@export var run_readout: PlaceholderRunReadout
+@export var result_panel: PlaceholderResultPanel
 ## Temporary until Phase 9.
 @export var test_level: PackedScene
 @export var raft: RaftDefinition
+@export var tuning: TuningProfile
 
 ## Development seam. In a release build it changes nothing.
 var dev: PortWrappers
@@ -79,13 +82,16 @@ func _compose() -> void:
 
 	var frame := get_tree().process_frame
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
-	var composer := RunComposer.new(_config.countdown_ticks, events, frame, _log)
+	var composer := RunComposer.new(events, frame, _log)
 	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
 	scenes.level_prefab = test_level
 	scenes.raft = raft
+	scenes.tuning = dev.apply(&"tuning", tuning)
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
-	_suspend = SuspendHandler.new(pause, _is_in_run, pause_panel.open, _release_input)
+	scenes.on_finished = flow.apply_result
+	flow.present_result = result_panel.show_result
+	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input)
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
 	_scope.bag.add(events.app_state_changed.subscribe(_on_app_state))
@@ -94,6 +100,8 @@ func _compose() -> void:
 	menu.pause_pressed.connect(pause_panel.open)
 	pause_panel.retry_pressed.connect(_on_retry)
 	pause_panel.home_pressed.connect(_on_home)
+	result_panel.retry_pressed.connect(_on_retry)
+	result_panel.home_pressed.connect(_on_home)
 	error_panel.retry_pressed.connect(_start_async)
 
 	var context := DevContext.new()
@@ -173,6 +181,8 @@ func _start_shell() -> OpStatus.Value:
 	overlay.bind(_texts)
 	pause_panel.bind(_texts, pause)
 	controls.bind(_texts)
+	run_readout.bind(_texts)
+	result_panel.bind(_texts, pause)
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -199,8 +209,12 @@ func _on_pause_changed(paused: bool) -> void:
 
 func _on_app_state(state: AppState.Value) -> void:
 	controls.present(state == AppState.Value.IN_RUN, pause.is_paused())
-	if state != AppState.Value.IN_RUN:
+	if state == AppState.Value.IN_RUN:
+		run_readout.show_run(scenes.current_run)
+	else:
 		pause_panel.close()
+		result_panel.close()
+		run_readout.show_run(null)
 	match state:
 		AppState.Value.MENU:
 			overlay.hide_cover()
@@ -214,16 +228,18 @@ func _on_app_state(state: AppState.Value) -> void:
 
 
 func _on_play() -> void:
-	flow.play_level_async("placeholder")
+	flow.play_level_async("level.test.flat")
 
 
 func _on_retry() -> void:
 	pause_panel.close()
+	result_panel.close()
 	flow.retry_async()
 
 
 func _on_home() -> void:
 	pause_panel.close()
+	result_panel.close()
 	flow.go_home_async()
 
 
@@ -231,9 +247,14 @@ func _is_in_run() -> bool:
 	return flow.state == AppState.Value.IN_RUN
 
 
+## A finished run has its own screen, so there is nothing to pause.
+func _can_open_pause_menu() -> bool:
+	return _is_in_run() and not result_panel.visible
+
+
 ## The system back gesture, and Escape on a computer. Temporary until Phase 15.
 func _on_back_requested() -> void:
-	if not _is_in_run():
+	if not _can_open_pause_menu():
 		return
 	if pause_panel.visible:
 		pause_panel.close()

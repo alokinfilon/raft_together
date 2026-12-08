@@ -9,6 +9,8 @@ var bag := SubscriptionBag.new()
 var ticker: RunTicker
 var intent: IIntentSource
 var motor: RaftMotor
+var energy: EnergyModel
+var referee: RunReferee
 var phase: RunPhase.Value:
 	get:
 		return _machine.phase

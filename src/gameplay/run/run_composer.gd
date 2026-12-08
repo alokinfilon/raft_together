@@ -2,14 +2,12 @@ class_name RunComposer
 extends RefCounted
 ## Builds one run inside the play scene. A cancelled or failed compose leaves nothing behind.
 
-var _countdown_ticks: int
 var _frame: Signal
 var _log: ILog
 var _app_events: AppEvents
 
 
-func _init(countdown_ticks: int, app_events: AppEvents, frame: Signal, log: ILog) -> void:
-	_countdown_ticks = countdown_ticks
+func _init(app_events: AppEvents, frame: Signal, log: ILog) -> void:
 	_app_events = app_events
 	_frame = frame
 	_log = log
@@ -28,6 +26,13 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	var events := RunEvents.new(_log)
 	var machine := RunStateMachine.new(events, _log)
 	var scope := RunScope.new(RunId.new(Crypto.new().generate_random_bytes(16)), events, machine)
+
+	# first, so that no one else reacts to a result before it is applied
+	if request.on_finished.is_valid():
+		scope.bag.add(events.run_finished.subscribe(request.on_finished))
+	var rules := request.tuning.to_rules()
+	scope.energy = EnergyModel.new(rules)
+	scope.referee = RunReferee.new(rules, scope.energy, machine, events, scope.run_id, request.level_id, _log)
 
 	# a new attempt starts with nothing held; so do a pause and the start of play
 	var source := request.intent
@@ -66,7 +71,7 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	var movers: Array[IRunMover] = []
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
-	ticker.construct(machine, source, motor, movers, PlaceholderCountdown.new(_countdown_ticks))
+	ticker.construct(machine, source, motor, movers, scope.referee)
 	run_root.add_child(ticker)
 	scope.ticker = ticker
 
@@ -87,7 +92,9 @@ func _missing(request: RunRequest) -> String:
 		return "no level"
 	if request.raft == null:
 		return "no raft"
-	return ", ".join(request.raft.problems())
+	if request.tuning == null:
+		return "no tuning"
+	return ", ".join(request.raft.problems() + request.tuning.problems())
 
 
 ## Deactivated at once; destroyed at the end of the frame.

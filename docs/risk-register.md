@@ -3,7 +3,7 @@
 | Risk or debt | Owner | Guard | Review |
 |---|---|---|---|
 | Study notes are inside the project folder and could be committed or packed | Dev A | `.gitignore`, `.gdignore`, check the APK file list | every release; better, move them out |
-| Core loop not fun: the playtest gate was skipped at Phase 6, not passed | both | run playtests on the grey-box raft; decision 0006 | before Phase 7 rules are tuned |
+| Core loop not fun: the playtest gate was skipped at Phase 6, not passed | both | run playtests on the grey-box raft; decision 0006 | before more content is built on it |
 | No build runner yet, so nothing blocks a bad merge | Dev A | run `tools\ci\run-checks.ps1` by hand; `runner.md` | as soon as a host is chosen |
 | Build variants are minimal: debug key, APK only | Dev A | completed in Phase 34 | Phase 34 |
 | No remote repository, so the work exists on one laptop | Dev A | choose a host and push | now |
@@ -14,8 +14,7 @@
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
-| `PlaceholderCountdown` stands in for the referee | Dev A | tick counted, tested | Phase 7 |
-| `RunRequest` takes the level and raft straight from `AppRoot`; no catalogue | Dev A | validated when the run is composed | Phase 9 |
+| `RunRequest` takes the level, raft and tuning straight from `AppRoot`; no catalogue | Dev A | validated when the run is composed | Phase 9 |
 | Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
 | Memory per frame and retry memory growth are not measured | Dev A | tests check node and subscriber counts only | Phase 30 |
@@ -23,6 +22,12 @@
 | Control scheme and thrust type are defaults, not playtest results; the raft is built on them | both | the scheme is one scene to swap | first playtest |
 | Pause button answers only the first finger | Dev B | replaced with the real HUD | Phase 17 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
+| Failure and refill rules are defaults nobody has played | both | one data file; decision 0007 | first playtest |
+| No finish or hazard in the world: only development buttons can end a run | Dev A | rules tested without a scene | Phase 10 |
+| Every checkpoint respawns at the start | Dev A | decision 0007 | Phase 9 |
+| Results are not saved | Dev A | applied once per run id | Phase 13 |
+| `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |
+| Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
 | `RaftDefinition`, `PlaySceneAnchor` and the test water are minimal | Dev A | tests check what each must contain | Phases 9, 14 |
 | Raft support model is provisional (height, pitch and roll locked; speed clamped) | Dev A | decision 0006 | Phase 8 |
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |

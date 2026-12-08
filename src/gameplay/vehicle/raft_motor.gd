@@ -65,6 +65,11 @@ func speed() -> float:
 	return linear_velocity.length()
 
 
+## Back to where it was constructed.
+func respawn() -> void:
+	teleport(_start)
+
+
 ## Places the raft and stops it. For the start and for recovery, never for ordinary movement.
 func teleport(to: RaftPose) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, to.yaw), to.position)

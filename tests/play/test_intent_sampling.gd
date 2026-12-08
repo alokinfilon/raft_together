@@ -11,9 +11,9 @@ const TICKS := 8
 func _start(source: IIntentSource = null) -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	var dev := app.dev as DevAccess
-	dev.wrap(&"build_config", func(config: BuildConfig) -> BuildConfig:
-		var copy := config.duplicate() as BuildConfig
-		copy.countdown_ticks = TICKS
+	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
+		var copy := tuning.duplicate() as TuningProfile
+		copy.countdown_seconds = TICKS / 60.0
 		return copy)
 	if source != null:
 		dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)
