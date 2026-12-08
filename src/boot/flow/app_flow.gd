@@ -1,5 +1,5 @@
 class_name AppFlow
-extends RefCounted
+extends AppCommands
 ## The only writer of the application state.
 
 const LOAD_FAILED_KEY := "error.load_failed"
@@ -27,6 +27,22 @@ func _init(scenes: SceneFlow, pause: IPauseService, events: AppEvents, log: ILog
 	_pause = pause
 	_events = events
 	_log = log
+
+
+func play_level(level_id: String) -> void:
+	play_level_async(level_id)
+
+
+func retry() -> void:
+	retry_async()
+
+
+func next() -> void:
+	next_async()
+
+
+func go_home() -> void:
+	go_home_async()
 
 
 func enter_menu() -> OpStatus.Value:

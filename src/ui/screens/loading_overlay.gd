@@ -2,7 +2,8 @@ class_name LoadingOverlay
 extends Control
 ## Covers the screen while loading: blocks touches and swallows the back action.
 
-@onready var _label: KeyLabel = %LoadingLabel
+@onready var progress_bar: ProgressBar = %ProgressBar
+@onready var _label: Label = %LoadingLabel
 
 
 func _ready() -> void:
@@ -11,7 +12,12 @@ func _ready() -> void:
 
 
 func bind(texts: ITextSource) -> void:
-	_label.bind(texts)
+	_label.text = texts.text_for("common.loading")
+
+
+## 0 to 1.
+func set_progress(fraction: float) -> void:
+	progress_bar.value = fraction
 
 
 func show_cover() -> void:

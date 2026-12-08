@@ -62,6 +62,10 @@ run_action={
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/text/text.en.translation")
+
 [layer_names]
 
 3d_physics/layer_1="raft"

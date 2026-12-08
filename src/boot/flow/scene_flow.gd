@@ -14,6 +14,8 @@ var catalogue: GameCatalogue
 var content: IContentProvider
 ## Given to every run as the first listener for its result.
 var on_finished := Callable()
+## Told how far a load has come, 0 to 1, after each real step.
+var on_progress := Callable()
 
 var _loader: SceneLoader
 var _composer: RunComposer
@@ -104,6 +106,7 @@ func dispose() -> void:
 func _guarded_async(work: Callable, what: String) -> OpStatus.Value:
 	_busy = true
 	_attempt += 1
+	_report(0.0)
 	_load_cancel = CancelFlag.new()
 	if _cancel.cancelled:
 		_load_cancel.cancel()
@@ -143,6 +146,7 @@ func _load_and_compose(attempt: int) -> OpStatus.Value:
 		return status
 	if status != OpStatus.Value.SUCCEEDED:
 		return status
+	_report(0.4)
 	if _lease == null:
 		var wanted := level_id
 		var lease: ContentLease = await content.load_async(wanted, _load_cancel)
@@ -154,6 +158,7 @@ func _load_and_compose(attempt: int) -> OpStatus.Value:
 			return OpStatus.Value.FAILED
 		_lease = lease
 		_lease_id = wanted
+	_report(0.7)
 	return await _compose(attempt)
 
 
@@ -179,6 +184,8 @@ func _compose(attempt: int) -> OpStatus.Value:
 			result.scope.dispose()
 		return OpStatus.Value.CANCELLED
 	current_run = result.scope
+	if result.status == OpStatus.Value.SUCCEEDED:
+		_report(1.0)
 	return result.status
 
 
@@ -188,6 +195,11 @@ func _discard_run_async() -> void:
 	_dispose_run()
 	await _frame
 	await _frame
+
+
+func _report(fraction: float) -> void:
+	if on_progress.is_valid():
+		on_progress.call(fraction)
 
 
 func _dispose_run() -> void:

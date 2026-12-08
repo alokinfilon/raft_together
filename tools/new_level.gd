@@ -6,6 +6,7 @@ extends SceneTree
 const Builder := preload("levels/level_builder.gd")
 const CATALOGUE := "res://data/catalogue/game_catalogue.tres"
 const REGISTER := "res://docs/asset-id-register.md"
+const TEXTS := "res://data/text/text.csv"
 
 
 func _initialize() -> void:
@@ -44,6 +45,12 @@ func _initialize() -> void:
 	var file := FileAccess.open(REGISTER, FileAccess.WRITE)
 	file.store_string("%s\n| %s | level | %s | live |\n" % [register, id, Time.get_date_string_from_system()])
 	file.close()
+	var texts := FileAccess.get_file_as_string(TEXTS).strip_edges(false, true)
+	var table := FileAccess.open(TEXTS, FileAccess.WRITE)
+	table.store_string("%s
+%s,%s
+" % [texts, definition.name_key, title.capitalize()])
+	table.close()
 	print("Created %s, %s and added %s to the catalogue" % [scene_path, data_path, id])
 	quit()
 

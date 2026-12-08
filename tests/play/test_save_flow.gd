@@ -81,7 +81,7 @@ func test_quitting_writes_what_is_waiting() -> void:
 
 func test_a_healthy_start_says_nothing() -> void:
 	var app: AppRoot = await _in_menu(MemorySaveStore.new())
-	check(not app.notice.visible, "no notice")
+	equal(app.prompts.showing(), "", "no notice")
 
 
 func test_each_loading_trouble_is_told_once() -> void:
@@ -97,12 +97,13 @@ func test_each_loading_trouble_is_told_once() -> void:
 		var store := MemorySaveStore.new()
 		store.files = cases[key].duplicate()
 		var app: AppRoot = await _in_menu(store)
-		equal([app.notice.visible, app.notice.message_label.text], [true, key], key)
-		app.notice.close_button.pressed.emit()
-		check(not app.notice.visible, "dismissed")
+		var view := app.router.view_of(ScreenId.Value.NOTICE) as NoticeScreen
+		equal([view.visible, view.message_label.text], [true, key], key)
+		view.ok_button.pressed.emit()
+		check(not view.visible and app.prompts.showing().is_empty(), "dismissed")
 		await app.flow.play_level_async(FLAT)
 		await app.flow.go_home_async()
-		check(not app.notice.visible, "not said again")
+		equal(app.prompts.showing(), "", "not said again")
 		app.queue_free()
 		await frames(2)
 
@@ -126,6 +127,6 @@ func test_repeated_failure_to_save_is_told() -> void:
 	var app: AppRoot = await _in_menu(store)
 	store.unwritable = true
 	for index in 3:
-		check(not app.notice.visible, "not yet")
+		equal(app.prompts.showing(), "", "not yet")
 		app.profile.mark_milestone("m%d" % index)
-	equal(app.notice.message_label.text, "save.failed", "told")
+	equal(app.prompts.showing(), "save.failed", "told")

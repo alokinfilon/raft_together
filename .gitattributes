@@ -29,3 +29,4 @@
 
 # stored sample saves are compared byte for byte
 *.sav binary
+*.translation binary

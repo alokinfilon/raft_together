@@ -18,6 +18,7 @@ const REQUIRED := {
 	"3d_physics/layer_6": "\"visual\"",
 	"window/handheld/orientation": "4",
 	"window/energy_saving/keep_screen_on": "false",
+	"locale/translations": "PackedStringArray(\"res://data/text/text.en.translation\")",
 	"scaling_3d/scale": "0.8",
 	"gdscript/warnings/untyped_declaration": "2",
 }

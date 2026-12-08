@@ -65,7 +65,7 @@ func test_one_sample_per_tick_and_none_while_paused() -> void:
 	var ticker := app.scenes.current_run.ticker
 	equal(source.ticks.size(), ticker.tick, "one sample per tick")
 	equal(source.ticks, range(1, ticker.tick + 1) as Array[int], "in order")
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	var count := source.ticks.size()
 	await _physics_frames(5)
 	equal(source.ticks.size(), count, "none while paused")
@@ -94,7 +94,7 @@ func test_the_source_is_reset_at_compose_go_pause_and_disposal() -> void:
 	check(at_compose >= 1, "compose")
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	equal(source.resets, at_compose + 1, "go")
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	equal(source.resets, at_compose + 2, "pause")
 	# disposed directly: going home also takes holds, which reset the source by themselves
 	app.scenes.current_run.dispose()
@@ -154,7 +154,7 @@ func test_a_thrust_held_through_a_retry_does_not_carry_over() -> void:
 	_touch(1, _centre(app.controls.thrust), true)
 	check((await _applied(app)).thrust, "held")
 	var old := app.scenes.current_run
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	app.pause_panel.retry_button.pressed.emit()
 	await until(func() -> bool:
 		var run := app.scenes.current_run

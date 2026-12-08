@@ -72,7 +72,7 @@ func test_play_composes_a_run_that_becomes_active() -> void:
 func test_pause_freezes_the_tick_and_resume_continues() -> void:
 	var app: AppRoot = await _start_in_run()
 	await _active(app)
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	check(app.pause_panel.visible and tree.paused, "paused")
 	check(not app.policy.keeps_screen_on, "screen may sleep")
 	var tick := app.scenes.current_run.ticker.tick
@@ -90,7 +90,7 @@ func test_ten_retries_leave_one_run_and_the_same_subscribers() -> void:
 	var subscribers := app.events.subscriber_count()
 	var previous := app.scenes.current_run
 	for index in 10:
-		app.menu.pause_button.pressed.emit()
+		app.controls.pause_button.pressed.emit()
 		app.pause_panel.retry_button.pressed.emit()
 		app.pause_panel.retry_button.pressed.emit()  # a double tap composes once
 		await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "retry %d" % index)
@@ -108,7 +108,7 @@ func test_ten_retries_leave_one_run_and_the_same_subscribers() -> void:
 func test_home_disposes_the_run() -> void:
 	var app: AppRoot = await _start_in_run()
 	var run := app.scenes.current_run
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	app.pause_panel.home_button.pressed.emit()
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
 	await frames(2)
@@ -165,7 +165,8 @@ func test_background_while_loading_opens_the_run_paused() -> void:
 func test_back_gesture_opens_and_closes_the_pause_menu() -> void:
 	var app: AppRoot = await _start_in_menu()
 	app.lifecycle.back_requested()
-	check(not app.pause_panel.visible, "nothing in the menu")
+	check(not app.pause_panel.visible, "no pause menu outside a run")
+	app.lifecycle.back_requested()  # answers the question about closing
 	await app.flow.play_level_async(FLAT)
 	app.lifecycle.back_requested()
 	check(app.pause_panel.visible, "opened")
@@ -176,7 +177,7 @@ func test_back_gesture_opens_and_closes_the_pause_menu() -> void:
 func test_quit_in_the_middle_of_a_run_is_clean() -> void:
 	var app: AppRoot = await _start_in_run()
 	var run := app.scenes.current_run
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	app.queue_free()
 	await frames(3)
 	check(run.is_disposed(), "run disposed")

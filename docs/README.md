@@ -20,6 +20,10 @@ In Godot's project list choose **Import**, pick `project.godot` in the repositor
 
 See `levels.md`. Changing values: `tuning-log.md`. Content ids: `asset-id-register.md`.
 
+## Text
+
+Every word a player sees is in `data/text/text.csv`. Add the key there, then open the project once (or run the checks) so the table is imported, and commit the `.translation` file with it. Run a development build with `--pseudo-text` to find text that is not from the table.
+
 ## Saved data
 
 See `save.md`. The kill test is `.\tools\ci\kill-during-commit.ps1`; the update test is `test-procedures/d-08.md`.

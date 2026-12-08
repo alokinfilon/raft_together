@@ -36,7 +36,7 @@ func test_g01_boot_reaches_the_menu() -> void:
 	check(app.boot.records.all(func(r: Dictionary) -> bool: return r.status == OpStatus.Value.SUCCEEDED), "all succeeded")
 	check(app.menu.is_menu_visible(), "menu visible")
 	check(not app.error_panel.visible, "no error panel")
-	equal(app.menu.play_button.text, "menu.play", "keys are shown")
+	equal(app.menu.play_button.text, "menu.play", "text is asked for by key")
 
 
 func test_g14_hanging_optional_service_falls_back() -> void:
@@ -107,7 +107,7 @@ func test_menu_to_play_and_back() -> void:
 	equal(app.world.get_child_count(), 1, "play loaded")
 	check(not app.shell_camera.current, "the play camera has the view")
 	check(not app.overlay.visible, "cover gone")
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	app.pause_panel.home_button.pressed.emit()
 	await _in_state(app, AppState.Value.MENU)
 	await frames(2)

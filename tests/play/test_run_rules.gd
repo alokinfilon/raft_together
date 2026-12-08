@@ -82,7 +82,7 @@ func test_a_pause_freezes_the_countdown_the_recovery_and_the_energy() -> void:
 	await app.flow.play_level_async(FLAT)
 	var run := app.scenes.current_run
 	await _ticks(5)
-	app.menu.pause_button.pressed.emit()
+	app.controls.pause_button.pressed.emit()
 	var left := run.referee.countdown_left_seconds()
 	await _ticks(60)
 	equal(run.referee.countdown_left_seconds(), left, "countdown frozen")

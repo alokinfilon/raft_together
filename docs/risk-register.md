@@ -11,7 +11,8 @@
 | Prebuilt export template fixes the API levels and cannot produce an app bundle | Dev A | switch to a Gradle build | Phase 34 |
 | Godot installed under a downloads folder | Dev A | move to a permanent folder and update `GODOT_PATH` | soon |
 | Boot stage for audio does nothing yet | Dev A | the order is fixed and logged | Phase 19 |
-| Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
+| Placeholder menu | Dev B | it is a routed screen | Phase 16 |
+| Safe area, cut-outs and readability are unchecked on a phone (D-06, D-07) | Dev B | margins are tested as arithmetic only | before any more screens |
 | Analytics types are minimal | Dev A | consent is denied by default, nothing is collected | Phase 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
 | The catalogue loads every level scene at boot | Dev A | content is reached through the provider | Phase 23 |
@@ -21,10 +22,10 @@
 | Retry memory growth and retry time are not measured on a phone | Dev A | G-08 counts nodes and listeners | before Phase 30 |
 | The bot wins level 1 with two hits of three, so a first player may often lose | both | one data file | first playtest |
 | Load, retry and home have not been timed or cycled on a phone | Dev A | load time is logged; leases and node counts are tested | before Phase 10 content, then Phase 30 |
-| Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
+| Pause and result panels are outside the router | Dev B | decision 0015 | Phase 17 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
 | Memory per frame and retry memory growth are not measured | Dev A | tests check node and subscriber counts only | Phase 30 |
-| Temporary controls; fixed dead zone and curve; no safe-area handling | Dev B | decision 0005 | Phases 15, 17, 18 |
+| Temporary controls; fixed dead zone and curve | Dev B | decision 0005 | Phases 17, 18 |
 | Control scheme and thrust type are defaults, not playtest results; the raft is built on them | both | the scheme is one scene to swap | first playtest |
 | Pause button answers only the first finger | Dev B | replaced with the real HUD | Phase 17 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
@@ -38,7 +39,7 @@
 | A save is flushed but not fsynced, so a power cut during a write is unproven | Dev A | the backup copy; decision 0013 | Phase 31 |
 | Android backup is off, so a new phone starts fresh | Owner | decision 0013 | Phase 31, with privacy review |
 | Save time and suspend time are not measured on a phone | Dev A | both are logged | at the Skeleton gate |
-| Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
+| Placeholder run readout and result screen | Dev B | decision 0007 | Phase 17 |
 | `PlaySceneAnchor` is minimal; levels are grey boxes | Dev A | tests check what each must contain | Phase 23 |
 | Flat support: no drops, ramps or jumps; handling values untuned | Dev A | decision 0008, physics-settings.md | before Phase 23 |
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |
@@ -56,7 +57,7 @@ The gate is judged with these. **Nothing listed as not yet proven may be claimed
 | HUD and controls | `PlaceholderRunReadout`, `TempControls` | 17 |
 | settings | no screen; only the store round trip is proven | 18 |
 | audio | none; "no stuck audio" is **not** claimed | 19 |
-| player text | raw text keys | 15 |
+| player text | English table, first wording | 33 |
 | level select | one Play button | 16 |
 | performance numbers | manual readings | 24, 30 |
 | memory report, debug menu | none | 23, 32 |

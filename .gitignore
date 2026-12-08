@@ -2,6 +2,8 @@
 .godot/
 /android/
 *.translation
+# the text tables are committed, so a fresh checkout has them before its first import
+!data/text/*.translation
 
 # build output
 /builds/

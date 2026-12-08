@@ -9,6 +9,7 @@ var scenes: SceneFlow
 var flow: AppFlow
 var profile: ProfileRepository
 var settings: ISettingsStore
+var router: ScreenRouter
 var policy_cap: int = PlatformPolicy.FRAME_CAP
 ## Where a tool may add its own nodes.
 var host: Node

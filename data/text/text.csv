@@ -1,0 +1,31 @@
+keys,en
+menu.title,Raft Together
+menu.play,Play
+hud.pause,Pause
+hud.thrust,Push
+hud.energy,Energy
+hud.hits,Hits
+hud.checkpoint,Checkpoint
+common.loading,Loading...
+common.retry,Try again
+common.ok,OK
+common.yes,Yes
+common.no,No
+confirm.quit,Close the game?
+pause.resume,Resume
+pause.retry,Start over
+pause.home,Menu
+result.won,You made it!
+result.lost,Wrecked!
+result.seconds,Seconds
+result.retry,Play again
+result.next,Next level
+result.home,Menu
+error.boot,Something went wrong while starting.
+error.load_failed,That level could not be loaded.
+save.recovered,"Your progress was restored from a backup. The latest change may be missing."
+save.started_fresh,"Your saved progress could not be read, so the game is starting fresh."
+save.newer_version,"This progress is from a newer version of the game. Please update. Nothing played now will be saved."
+save.failed,"Your progress could not be saved. Please free some space on the device."
+level.greybox_01.name,Practice River
+level.greybox_02.name,Practice River 2

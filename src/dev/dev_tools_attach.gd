@@ -19,6 +19,9 @@ func attach(context: DevContext) -> void:
 	signals.construct(context)
 	context.host.add_child(signals)
 	var arguments := OS.get_cmdline_user_args()
+	# accented, longer text, to find strings that are not from the table or do not fit
+	if arguments.has("--pseudo-text"):
+		TranslationServer.pseudolocalization_enabled = true
 	if arguments.has("--commit-stress") or arguments.has("--check-save"):
 		var stress := Stress.new()
 		stress.construct(context, arguments.has("--check-save"))

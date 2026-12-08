@@ -3,6 +3,7 @@ extends RefCounted
 
 const SaveDouble := preload("res://tests/support/memory_save_store.gd")
 const LogDouble := preload("res://tests/support/recording_log.gd")
+const EchoText := preload("res://tests/support/echo_text_source.gd")
 ## Levels made for tests, never shipped.
 const FIXTURES := "res://tests/fixtures/levels/test_catalogue.tres"
 const FLAT := "level.fixture.flat"
@@ -55,6 +56,8 @@ func use_memory_saves(app: AppRoot) -> void:
 ## Gives an app that has not entered the tree its own copy of the test levels.
 func use_fixtures(app: AppRoot, tuning_changes: Dictionary = {}) -> void:
 	use_memory_saves(app)
+	# tests read keys, so wording can change without them
+	app.dev.call(&"wrap", &"text_source", func(_real: ITextSource) -> ITextSource: return EchoText.new())
 	app.dev.call(&"wrap", &"catalogue", func(_real: GameCatalogue) -> GameCatalogue:
 		var catalogue := (load(FIXTURES) as GameCatalogue).duplicate() as GameCatalogue
 		var levels: Array[LevelDefinition] = []
