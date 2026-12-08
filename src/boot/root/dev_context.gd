@@ -7,6 +7,8 @@ var log: ILog
 var pause: IPauseService
 var scenes: SceneFlow
 var flow: AppFlow
+var profile: ProfileRepository
+var settings: ISettingsStore
 var policy_cap: int = PlatformPolicy.FRAME_CAP
 ## Where a tool may add its own nodes.
 var host: Node

@@ -21,6 +21,8 @@ func _start(bot: BotIntentSource, fixtures: bool) -> AppRoot:
 	var dev := app.dev as DevAccess
 	if fixtures:
 		use_fixtures(app)
+	else:
+		use_memory_saves(app)
 	dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return bot)
 	spawned.append(app)
 	tree.root.add_child(app)

@@ -16,8 +16,8 @@ An event states a past fact; any number of parties, including none, may react. A
 | `AppEvents.pause_changed` | `PauseService` | app, platform policy, composer | app, policy, run |
 | `AppEvents.lifecycle_changed` | `LifecycleRelay` | none | |
 | `AppEvents.low_memory` | `LifecycleRelay` | none | |
-| `AppEvents.profile_saved` | the profile repository (Phase 13) | none | |
-| `AppEvents.settings_changed` | the settings store (Phase 13) | none | |
+| `AppEvents.profile_saved` | `ProfileRepository`, after every write attempt | app (save failure notice) | app |
+| `AppEvents.settings_changed` | `ConfigSettingsStore`, on change only | none | |
 
 `ConsentService.changed` is a signal of that service, not of a hub; nobody listens yet.
 
@@ -39,7 +39,7 @@ An event states a past fact; any number of parties, including none, may react. A
 | Is a continuous value published that should be read instead? | No. Speed and pose are read; energy is published only when the number shown changes. |
 | Are engine signals declared outside views? | No; checked by `tools/checks/event_rules.gd`. |
 | Does a run object listen to `AppEvents` without the run's bag? | No. |
-| Does only the app act on `run_finished`? | Yes, and nothing is saved yet. |
+| Does only the app act on `run_finished`? | Yes. `AppFlow` saves by direct call before showing it (Phase 13). |
 
 Open findings: none.
 

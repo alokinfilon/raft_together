@@ -15,6 +15,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var controls: TempControls
 @export var run_readout: PlaceholderRunReadout
 @export var result_panel: PlaceholderResultPanel
+@export var notice: TempNoticeView
 @export var catalogue: GameCatalogue
 
 ## Development seam. In a release build it changes nothing.
@@ -30,6 +31,8 @@ var lifecycle: LifecycleRelay
 var policy: PlatformPolicy
 ## Null until the input stage has run.
 var intent: IIntentSource
+var profile: ProfileRepository
+var settings: ISettingsStore
 
 var _scope := AppScope.new()
 var _config: BuildConfig
@@ -40,6 +43,7 @@ var _consent: IConsentService
 var _analytics: IAnalytics
 var _crash_candidate: ICrashReporter
 var _suspend: SuspendHandler
+var _load_notice_given := false
 
 
 func _init() -> void:
@@ -56,6 +60,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_save_now(CommitReason.Value.QUIT)
 	_scope.dispose()
 	Diagnostics.reset()
 
@@ -72,7 +77,11 @@ func _compose() -> void:
 	pause = PauseService.new(get_tree(), events, _log)
 	_scope.own(pause.dispose)
 	_texts = dev.apply(&"text_source", KeyEchoTextSource.new())
-	_consent = dev.apply(&"consent", ConsentService.new())
+	_consent = dev.apply(&"consent", ConsentService.new("user://consent.dat"))
+	settings = dev.apply(&"settings_store", ConfigSettingsStore.new("user://settings.cfg", events, _log))
+	var store: ISaveStore = dev.apply(&"save_store", FileSaveStore.new("user://", _clock))
+	profile = ProfileRepository.new(store, JsonProfileSerializer.new(), ProfileMigrator.new(),
+		_clock, events, _log)
 	_analytics = ConsentGatedAnalytics.new(dev.apply(&"analytics", NullAnalytics.new()), _consent)
 	_crash_candidate = dev.apply(&"crash_reporter", NullCrashReporter.new())
 	crash_reporter = NullCrashReporter.new()
@@ -85,11 +94,14 @@ func _compose() -> void:
 	flow = AppFlow.new(scenes, pause, events, _log)
 	scenes.on_finished = flow.apply_result
 	flow.present_result = _present_result
-	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input)
+	flow.profile = profile
+	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input,
+		_save_now.bind(CommitReason.Value.SUSPEND))
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
 	_scope.bag.add(events.app_state_changed.subscribe(_on_app_state))
 	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
+	_scope.bag.add(events.profile_saved.subscribe(_on_profile_saved))
 	menu.play_pressed.connect(_on_play)
 	menu.pause_pressed.connect(pause_panel.open)
 	pause_panel.retry_pressed.connect(_on_retry)
@@ -105,6 +117,8 @@ func _compose() -> void:
 	context.pause = pause
 	context.scenes = scenes
 	context.flow = flow
+	context.profile = profile
+	context.settings = settings
 	context.host = self
 	dev.compose_finished(context)
 
@@ -115,8 +129,8 @@ func _stages() -> Array[BootStage]:
 	return [
 		BootStage.new("diagnostics", short, _start_diagnostics),
 		BootStage.new("platform", short, _start_platform),
-		BootStage.new("settings", short, _nothing),                          # Phase 13
-		BootStage.new("profile", _config.profile_stage, _nothing, true),     # Phase 13
+		BootStage.new("settings", short, _start_settings),
+		BootStage.new("profile", _config.profile_stage, _start_profile, true),
 		BootStage.new("audio and catalogue", _config.content_stage, _start_content),  # audio: Phase 19
 		BootStage.new("input", short, _start_input),
 		BootStage.new("shell UI", _config.shell_stage, _start_shell, true),
@@ -154,6 +168,20 @@ func _start_platform() -> OpStatus.Value:
 	policy = PlatformPolicy.new(events, pause)
 	_scope.own(policy.dispose)
 	return OpStatus.Value.SUCCEEDED
+
+
+## Optional: unreadable preferences mean defaults.
+func _start_settings() -> OpStatus.Value:
+	return OpStatus.Value.SUCCEEDED if settings.open() else OpStatus.Value.FAILED
+
+
+## Required, but only a file that cannot be read stops it: damaged data is not a failure.
+func _start_profile() -> OpStatus.Value:
+	for attempt in 3:
+		if profile.load_profile() != ProfileStatus.Value.UNAVAILABLE:
+			return OpStatus.Value.SUCCEEDED
+		await get_tree().process_frame
+	return OpStatus.Value.FAILED
 
 
 ## Optional: without it the menus work and starting a run reports a failure.
@@ -195,6 +223,7 @@ func _start_shell() -> OpStatus.Value:
 	controls.bind(_texts)
 	run_readout.bind(_texts)
 	result_panel.bind(_texts, pause)
+	notice.bind(_texts)
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -231,12 +260,43 @@ func _on_app_state(state: AppState.Value) -> void:
 		AppState.Value.MENU:
 			overlay.hide_cover()
 			menu.show_menu(flow.menu_message_key)
+			_tell_how_loading_went()
 		AppState.Value.LOADING_LEVEL, AppState.Value.UNLOADING:
 			overlay.show_cover()
 			menu.show_nothing()
 		AppState.Value.IN_RUN:
 			overlay.hide_cover()
 			menu.show_in_run()
+
+
+## Said once, the first time the menu appears.
+func _tell_how_loading_went() -> void:
+	if _load_notice_given:
+		return
+	_load_notice_given = true
+	match profile.status:
+		ProfileStatus.Value.RECOVERED_FROM_BACKUP:
+			notice.show_notice("save.recovered")
+		ProfileStatus.Value.STARTED_FRESH:
+			notice.show_notice("save.started_fresh")
+		ProfileStatus.Value.READ_ONLY:
+			notice.show_notice("save.newer_version")
+
+
+func _on_profile_saved(info: ProfileSavedInfo) -> void:
+	if not info.success and profile.failed_in_a_row == ProfileRepository.TELL_AFTER:
+		notice.show_notice("save.failed")
+
+
+## Synchronous: the process may die as soon as this returns.
+func _save_now(reason: CommitReason.Value) -> void:
+	if profile == null:
+		return
+	var started := _clock.since_start()
+	profile.commit(reason)
+	settings.flush()
+	_log.write(ILog.Category.SAVE, ILog.Level.INFO, "%s save handled in %.1f ms"
+		% [CommitReason.Value.keys()[reason], (_clock.since_start() - started) * 1000.0])
 
 
 func _on_play() -> void:

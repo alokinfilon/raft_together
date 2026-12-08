@@ -20,6 +20,10 @@ In Godot's project list choose **Import**, pick `project.godot` in the repositor
 
 See `levels.md`.
 
+## Saved data
+
+See `save.md`. The kill test is `.\tools\ci\kill-during-commit.ps1`; the update test is `test-procedures/d-08.md`.
+
 ## Check your work
 
 ```powershell

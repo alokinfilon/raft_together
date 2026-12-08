@@ -9,6 +9,8 @@ var state: AppState.Value = AppState.Value.BOOTING
 var menu_message_key := ""
 ## Set by boot: shows a finished run.
 var present_result := Callable()
+## Set by boot: where results are kept.
+var profile: ProfileRepository
 var _level_id := ""
 var _applied_run: RunId
 
@@ -50,11 +52,13 @@ func retry_async() -> OpStatus.Value:
 	return await _finish_load_async(await _scenes.reload_run_async())
 
 
-## A run's result is applied once. Phase 13 records it in the profile here.
+## A run's result is applied once, and written before anyone is shown it.
 func apply_result(result: RunResult) -> void:
 	if result.run_id.equals(_applied_run):
 		return
 	_applied_run = result.run_id
+	if profile != null and profile.apply_run_result(result):
+		profile.commit(CommitReason.Value.RUN_END)
 	_log.write(ILog.Category.FLOW, ILog.Level.INFO, "Run %s after %.1f s, %d hits"
 		% [RunOutcome.Value.keys()[result.outcome], result.seconds, result.hit_count])
 	if present_result.is_valid():

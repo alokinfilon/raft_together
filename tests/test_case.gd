@@ -1,6 +1,8 @@
 extends RefCounted
 ## Base of every test file. Methods whose names start with test_ are run, each on a new instance.
 
+const SaveDouble := preload("res://tests/support/memory_save_store.gd")
+const LogDouble := preload("res://tests/support/recording_log.gd")
 ## Levels made for tests, never shipped.
 const FIXTURES := "res://tests/fixtures/levels/test_catalogue.tres"
 const FLAT := "level.fixture.flat"
@@ -42,8 +44,17 @@ func until(condition: Callable, what: String) -> void:
 		await tree.process_frame
 
 
+## Keeps an app that has not entered the tree away from this computer's own save files.
+func use_memory_saves(app: AppRoot) -> void:
+	app.dev.call(&"wrap", &"save_store", func(real: ISaveStore) -> ISaveStore:
+		return SaveDouble.new() if real is FileSaveStore else real)
+	app.dev.call(&"wrap", &"settings_store", func(real: ISettingsStore) -> ISettingsStore:
+		return ConfigSettingsStore.new("", app.events, LogDouble.new()) if real is ConfigSettingsStore else real)
+
+
 ## Gives an app that has not entered the tree its own copy of the test levels.
 func use_fixtures(app: AppRoot, tuning_changes: Dictionary = {}) -> void:
+	use_memory_saves(app)
 	app.dev.call(&"wrap", &"catalogue", func(_real: GameCatalogue) -> GameCatalogue:
 		var catalogue := (load(FIXTURES) as GameCatalogue).duplicate() as GameCatalogue
 		var levels: Array[LevelDefinition] = []

@@ -1,22 +1,23 @@
 class_name SuspendHandler
 extends RefCounted
 ## What happens when the app leaves and returns. Synchronous: the process may die at once.
-## Phase 13 adds the profile commit.
 
 var _pause: IPauseService
 var _is_in_run: Callable
 var _open_pause_menu: Callable
 var _release_input: Callable
+var _save: Callable
 var _background: PauseHold
 var _interrupt: PauseHold
 
 
 func _init(pause: IPauseService, is_in_run: Callable, open_pause_menu: Callable,
-		release_input: Callable) -> void:
+		release_input: Callable, save: Callable) -> void:
 	_pause = pause
 	_is_in_run = is_in_run
 	_open_pause_menu = open_pause_menu
 	_release_input = release_input
+	_save = save
 
 
 func handle(state: LifecycleState.Value) -> void:
@@ -25,6 +26,7 @@ func handle(state: LifecycleState.Value) -> void:
 			if _background == null:
 				_background = _pause.acquire(PauseReason.Value.APP_BACKGROUND)
 			_release_input.call()
+			_save.call()
 		LifecycleState.Value.INTERRUPTED:
 			if _interrupt == null:
 				_interrupt = _pause.acquire(PauseReason.Value.SYSTEM_INTERRUPT)

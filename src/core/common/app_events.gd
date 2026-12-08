@@ -10,9 +10,9 @@ var lifecycle_changed: EventSignal
 var pause_changed: EventSignal
 ## Payload MemoryPressure.Value. Publisher: LifecycleRelay.
 var low_memory: EventSignal
-## Payload ProfileSavedInfo. Publisher: the profile repository, from Phase 13.
+## Payload ProfileSavedInfo. Publisher: ProfileRepository.
 var profile_saved: EventSignal
-## Payload SettingChange. Publisher: the settings store, from Phase 13.
+## Payload SettingChange. Publisher: the settings store.
 var settings_changed: EventSignal
 
 

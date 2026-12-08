@@ -10,9 +10,9 @@
 | Office firewall blocks large-file uploads to GitHub | Dev A | use another network when the first binary asset is added | first binary asset |
 | Prebuilt export template fixes the API levels and cannot produce an app bundle | Dev A | switch to a Gradle build | Phase 34 |
 | Godot installed under a downloads folder | Dev A | move to a permanent folder and update `GODOT_PATH` | soon |
-| Boot stages for settings, profile and audio do nothing yet | Dev A | the order is fixed and logged | Phases 13, 19 |
+| Boot stage for audio does nothing yet | Dev A | the order is fixed and logged | Phase 19 |
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
-| Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
+| Analytics types are minimal | Dev A | consent is denied by default, nothing is collected | Phase 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
 | `LevelDefinition` and the catalogue are minimal; the catalogue loads every level scene at boot | Dev A | `level_rules.gd` checks each level; content is reached through the provider | Phases 14, 23 |
 | Drifting logs appear and vanish in open water with no splash | Dev B | place the spawner out of sight, or add effects | Phases 20, 23 |
@@ -33,7 +33,9 @@
 | The checks take over two minutes, mostly the bot driving the levels | Dev A | move the bot to the runner when there is one | when a runner exists |
 | No sound or effect on a hit or pickup; the swinging log passes through the raft | both | decision 0010 | Phases 19, 21, 23 |
 | Energy limits average speed to about 3 m/s while thrust is held, which may feel slow | both | one data file; level length can follow | first playtest |
-| Results are not saved | Dev A | applied once per run id | Phase 13 |
+| A save is flushed but not fsynced, so a power cut during a write is unproven | Dev A | the backup copy; decision 0013 | Phase 31 |
+| Android backup is off, so a new phone starts fresh | Owner | decision 0013 | Phase 31, with privacy review |
+| Save time and suspend time are not measured on a phone | Dev A | both are logged | at the Skeleton gate |
 | `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |
 | Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
 | `RaftDefinition` and `PlaySceneAnchor` are minimal; levels are grey boxes | Dev A | tests check what each must contain | Phases 14, 23 |
@@ -41,6 +43,23 @@
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |
 | Handling values are untuned first targets | both | one data file | first playtest |
 | Draw calls and per-tick allocations with the raft are not measured | Dev A | none yet | Phase 30 |
+
+## Skeleton gate stand-ins
+
+The gate is judged with these. **Nothing listed as not yet proven may be claimed.**
+
+| Needed at the gate | Stand-in used | Replaced or proven in |
+|---|---|---|
+| pause | `PlaceholderPausePanel` | Phase 17 |
+| result | `PlaceholderResultPanel` | 17 |
+| HUD and controls | `PlaceholderRunReadout`, `TempControls` | 17 |
+| settings | no screen; only the store round trip is proven | 18 |
+| audio | none; "no stuck audio" is **not** claimed | 19 |
+| player text | raw text keys | 15 |
+| level select | one Play button | 16 |
+| performance numbers | manual readings | 24, 30 |
+| memory report, debug menu | none | 23, 32 |
+| pause hold across real screens | not claimed | 17 |
 
 ## Rules the tests do not enforce (check in review)
 

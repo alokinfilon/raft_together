@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
@@ -10,12 +10,13 @@
 [ext_resource type="Resource" path="res://data/catalogue/game_catalogue.tres" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_run_readout.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_result.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/temp_notice.tscn" id="13"]
 
 [sub_resource type="Environment" id="Environment_shell"]
 background_mode = 1
 background_color = Color(0.12, 0.2, 0.28, 1)
 
-[node name="AppRoot" type="Node" node_paths=PackedStringArray("world", "shell_camera", "menu", "overlay", "error_panel", "pause_panel", "controls", "run_readout", "result_panel")]
+[node name="AppRoot" type="Node" node_paths=PackedStringArray("world", "shell_camera", "menu", "overlay", "error_panel", "pause_panel", "controls", "run_readout", "result_panel", "notice")]
 script = ExtResource("1")
 build_config = ExtResource("2")
 world = NodePath("World")
@@ -27,6 +28,7 @@ pause_panel = NodePath("PopupsLayer/PlaceholderPause")
 controls = NodePath("HudLayer/TempControls")
 run_readout = NodePath("HudLayer/PlaceholderRunReadout")
 result_panel = NodePath("PopupsLayer/PlaceholderResult")
+notice = NodePath("PopupsLayer/TempNotice")
 catalogue = ExtResource("8")
 
 [node name="ShellCamera" type="Camera3D" parent="."]
@@ -53,6 +55,8 @@ layer = 20
 [node name="PlaceholderPause" parent="PopupsLayer" instance=ExtResource("6")]
 
 [node name="PlaceholderResult" parent="PopupsLayer" instance=ExtResource("12")]
+
+[node name="TempNotice" parent="PopupsLayer" instance=ExtResource("13")]
 
 [node name="OverlayLayer" type="CanvasLayer" parent="."]
 layer = 30

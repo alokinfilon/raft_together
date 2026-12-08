@@ -61,6 +61,8 @@ static func check(files: Dictionary) -> PackedStringArray:
 		if not options.contains("architectures/arm64-v8a=true") or options.contains("architectures/armeabi-v7a=true") \
 				or options.contains("architectures/x86=true") or options.contains("architectures/x86_64=true"):
 			problems.append("%s: arm64-v8a only" % name)
+		if not options.contains("user_data_backup/allow=false"):
+			problems.append("%s: Android backup stays off (decision 0013)" % name)
 		for line in options.split("\n"):
 			if line.begins_with("permissions/") and not (line.ends_with("=false") or line.ends_with("=PackedStringArray()")):
 				problems.append("%s: no permissions (%s)" % [name, line])
