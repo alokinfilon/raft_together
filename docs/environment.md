@@ -179,3 +179,19 @@ Tests: 208 of 208.
 No permissions. Android backup off. The release has no stress driver. Build 37 **installed on the phone but not launched** (the phone was in use).
 
 Tests: 239 of 239. On the laptop the game was killed 20 times while saving: 19 loaded the main file, one recovered from the backup, none lost an earlier result. **Not done on the phone:** the Skeleton gate, D-02 to D-05, D-08 dry run, D-09, and save timings.
+
+## Builds 43 to 45, Phase 15 (2026-12-08, commit a535359)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 43 | dev | 27.4 MB | yes | yes |
+| 44 | qa | 25.6 MB | yes | no |
+| 45 | release | 25.6 MB | no | no |
+
+No permissions. Android backup off. Build 43 **installed on the phone but not launched** (the phone was in use). Builds 40 to 42 are void: the laptop went into standby during them.
+
+Tests: 264 of 264. **Not done on the phone:** safe area, back gesture and readability of the screens.
+
+## Integration audit of Phases 0 to 15 (2026-12-08, commit ee5523f)
+
+Six small defects found and fixed. Tests: 268 of 268. On the laptop the game was played through both levels over three launches, including a damaged save, with no engine errors. Builds 43 to 45 do **not** contain these fixes.
