@@ -115,3 +115,15 @@ Tests: 128 of 128. On the laptop, 3 s of thrust and one hit leave 54 energy; hol
 No permissions. Build 21 **installed on the phone but not launched by the build step** (the phone was in use). Tick order (G-12), smoothness and frame rate are unverified on a device.
 
 Tests: 146 of 146. On the laptop the order probe passed.
+
+## Builds 24 to 26, Phase 9 (2026-12-08, commit 7cb4b92)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 24 | dev | 27.3 MB | yes | yes |
+| 25 | qa | 25.5 MB | yes | no |
+| 26 | release | 25.5 MB | no | no |
+
+No permissions. Both levels and the catalogue are packed; tests, tools and docs are not. Build 24 **installed on the phone but not launched by the build step** (the phone was in use). Level load, retry and home are unverified on a device, and the 20-cycle test has not been run.
+
+Tests: 164 of 164. On the laptop a level loaded in under 100 ms.
