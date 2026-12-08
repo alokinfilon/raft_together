@@ -167,3 +167,15 @@ Tests: 198 of 198.
 No permissions. Android backup is off in all three. The release has no signal diagnostics. Build 34 **installed on the phone but not launched** (the phone was in use). Ten retries on QA and a release with no event log lines are unverified on a device.
 
 Tests: 208 of 208.
+
+## Builds 37 to 39, Phase 13 (2026-12-08, commit 35c54b9)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 37 | dev | 27.3 MB | yes | yes |
+| 38 | qa | 25.6 MB | yes | no |
+| 39 | release | 25.6 MB | no | no |
+
+No permissions. Android backup off. The release has no stress driver. Build 37 **installed on the phone but not launched** (the phone was in use).
+
+Tests: 239 of 239. On the laptop the game was killed 20 times while saving: 19 loaded the main file, one recovered from the backup, none lost an earlier result. **Not done on the phone:** the Skeleton gate, D-02 to D-05, D-08 dry run, D-09, and save timings.
