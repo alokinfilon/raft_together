@@ -7,6 +7,9 @@ extends ISceneFlow
 var current_run: RunScope
 ## Set by the input boot stage. A run cannot start without it.
 var intent: IIntentSource
+## Temporary until Phase 9's level definitions.
+var level_prefab: PackedScene
+var raft: RaftDefinition
 
 var _loader: SceneLoader
 var _composer: RunComposer
@@ -113,8 +116,13 @@ func _recompose(attempt: int) -> OpStatus.Value:
 
 
 func _compose(attempt: int) -> OpStatus.Value:
-	var result: ComposeResult = await _composer.compose_async(
-		RunRequest.new(_level_id, intent), _loader.play_root(), _cancel)
+	var request := RunRequest.new(_level_id, intent)
+	var play := _loader.play_root()
+	if play != null:
+		request.anchor = play.get_node_or_null(^"PlaySceneAnchor") as PlaySceneAnchor
+	request.level_prefab = level_prefab
+	request.raft = raft
+	var result: ComposeResult = await _composer.compose_async(request, play, _cancel)
 	if attempt != _attempt:
 		if result.scope != null:
 			result.scope.dispose()

@@ -69,10 +69,7 @@ func test_play_composes_a_run_that_becomes_active() -> void:
 	await _active(app)
 	check(run.ticker.tick >= TICKS, "ticks counted")
 	check(app.policy.keeps_screen_on, "screen stays on while playing")
-	var raft := app.world.get_node(^"Play/LevelSlot/PlaceholderRaft") as Node3D
-	var height := raft.position.y
-	await _physics_frames(10)
-	check(raft.position.y != height, "the mover is stepped")
+	check(run.motor.is_constructed(), "the raft is ready")
 
 
 func test_pause_freezes_the_tick_and_resume_continues() -> void:
@@ -189,6 +186,14 @@ func test_quit_in_the_middle_of_a_run_is_clean() -> void:
 	check(not tree.paused, "not left paused")
 
 
+func _request(play: Node) -> RunRequest:
+	var request := RunRequest.new("test", ScriptedIntentSource.new())
+	request.anchor = play.get_node(^"PlaySceneAnchor") as PlaySceneAnchor
+	request.level_prefab = load("res://scenes/levels/test_water_flat.tscn")
+	request.raft = load("res://data/rafts/raft_basic_01.tres")
+	return request
+
+
 func test_a_cancelled_compose_leaves_nothing() -> void:
 	var play := PLAY.instantiate()
 	spawned.append(play)
@@ -200,7 +205,7 @@ func test_a_cancelled_compose_leaves_nothing() -> void:
 	var children := play.get_child_count()
 	var results: Array = []
 	var compose := func() -> void:
-		results.append(await composer.compose_async(RunRequest.new("test", ScriptedIntentSource.new()), play, cancel))
+		results.append(await composer.compose_async(_request(play), play, cancel))
 	compose.call()
 	cancel.cancel()
 	await until(func() -> bool: return results.size() == 1, "one result")
@@ -208,6 +213,8 @@ func test_a_cancelled_compose_leaves_nothing() -> void:
 	equal(results[0].status, OpStatus.Value.CANCELLED, "cancelled")
 	check(results[0].scope == null, "no scope")
 	equal(play.get_child_count(), children, "no objects left")
+	equal(play.get_node(^"LevelSlot").get_child_count(), 0, "no level or raft left")
+	check(not (play.get_node(^"PlayCamera") as FollowCamera).is_bound(), "camera released")
 	equal(app_events.subscriber_count(), 0, "no subscribers left")
 	app_events.dispose()
 

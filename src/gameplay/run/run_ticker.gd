@@ -14,14 +14,16 @@ var _machine: RunStateMachine
 var _movers: Array[IRunMover]
 var _countdown: PlaceholderCountdown
 var _source: IIntentSource
+var _motor: RaftMotor
 var _post_due := false
 var _stopped := true
 
 
-func construct(machine: RunStateMachine, source: IIntentSource, movers: Array[IRunMover],
-		countdown: PlaceholderCountdown) -> void:
+func construct(machine: RunStateMachine, source: IIntentSource, motor: RaftMotor,
+		movers: Array[IRunMover], countdown: PlaceholderCountdown) -> void:
 	_machine = machine
 	_source = source
+	_motor = motor
 	_movers = movers
 	_countdown = countdown
 	_stopped = false
@@ -45,6 +47,7 @@ func _physics_process(delta: float) -> void:
 	var wanted := _source.sample(tick)
 	# until the referee gates it (Phase 7), nothing moves during the countdown
 	applied = RaftIntent.new(0.0, false, wanted.action_serial) if phase == RunPhase.Value.COUNTDOWN else wanted
+	_motor.apply(applied)
 	var run_time := tick * delta
 	for mover in _movers:
 		mover.pose(run_time)

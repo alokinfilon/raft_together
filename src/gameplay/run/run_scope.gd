@@ -8,6 +8,7 @@ var events: RunEvents
 var bag := SubscriptionBag.new()
 var ticker: RunTicker
 var intent: IIntentSource
+var motor: RaftMotor
 var phase: RunPhase.Value:
 	get:
 		return _machine.phase

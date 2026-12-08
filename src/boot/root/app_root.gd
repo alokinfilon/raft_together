@@ -13,6 +13,9 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var error_panel: BootErrorPanel
 @export var pause_panel: PlaceholderPausePanel
 @export var controls: TempControls
+## Temporary until Phase 9.
+@export var test_level: PackedScene
+@export var raft: RaftDefinition
 
 ## Development seam. In a release build it changes nothing.
 var dev: PortWrappers
@@ -78,6 +81,8 @@ func _compose() -> void:
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
 	var composer := RunComposer.new(_config.countdown_ticks, events, frame, _log)
 	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
+	scenes.level_prefab = test_level
+	scenes.raft = raft
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
 	_suspend = SuspendHandler.new(pause, _is_in_run, pause_panel.open, _release_input)

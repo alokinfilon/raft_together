@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/boot/flow/play_any_scene_hook.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/placeholder_raft.tscn" id="2"]
+[ext_resource type="Script" path="res://src/gameplay/camera/follow_camera.gd" id="2"]
+[ext_resource type="Script" path="res://src/gameplay/level/play_scene_anchor.gd" id="3"]
 
 [sub_resource type="Environment" id="Environment_play"]
 background_mode = 1
@@ -10,13 +11,6 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.4
 
-[sub_resource type="StandardMaterial3D" id="Material_water"]
-albedo_color = Color(0.18, 0.5, 0.75, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
-material = SubResource("Material_water")
-size = Vector2(60, 60)
-
 [node name="Play" type="Node3D"]
 script = ExtResource("1")
 
@@ -24,14 +18,15 @@ script = ExtResource("1")
 environment = SubResource("Environment_play")
 
 [node name="PlayCamera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 4.2, 8)
+transform = Transform3D(1, 0, 0, 0, 0.9063, 0.4226, 0, -0.4226, 0.9063, 0, 4.5, 9)
+script = ExtResource("2")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8192, -0.4096, 0.4015, 0, 0.7002, 0.714, -0.5736, -0.5848, 0.5734, 0, 5, 0)
 
 [node name="LevelSlot" type="Node3D" parent="."]
 
-[node name="Water" type="MeshInstance3D" parent="LevelSlot"]
-mesh = SubResource("PlaneMesh_water")
-
-[node name="PlaceholderRaft" parent="LevelSlot" instance=ExtResource("2")]
+[node name="PlaySceneAnchor" type="Node" parent="." node_paths=PackedStringArray("camera", "level_slot")]
+script = ExtResource("3")
+camera = NodePath("../PlayCamera")
+level_slot = NodePath("../LevelSlot")

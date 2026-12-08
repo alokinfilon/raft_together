@@ -7,6 +7,8 @@ const REQUIRED := {
 	"renderer/rendering_method": "\"gl_compatibility\"",
 	"renderer/rendering_method.mobile": "\"gl_compatibility\"",
 	"common/physics_ticks_per_second": "50",
+	"common/physics_interpolation": "true",
+	"3d/physics_engine": "\"Jolt Physics\"",
 	"common/max_physics_steps_per_frame": "5",
 	"window/handheld/orientation": "4",
 	"scaling_3d/scale": "0.8",

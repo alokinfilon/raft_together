@@ -107,7 +107,7 @@ func test_the_source_is_reset_at_compose_go_pause_and_disposal() -> void:
 func test_without_a_source_a_run_does_not_start() -> void:
 	var app: AppRoot = await _start()
 	app.scenes.intent = null
-	expected_errors = 1  # the failed load is logged
+	expected_errors = 2  # the compose and the load each log it
 	equal(await app.flow.play_level_async("test"), OpStatus.Value.FAILED, "refused")
 	equal(app.flow.state, AppState.Value.MENU, "the menu still works")
 	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "with a message")

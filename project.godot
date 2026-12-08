@@ -65,6 +65,8 @@ pointing/emulate_touch_from_mouse=true
 
 common/physics_ticks_per_second=50
 common/max_physics_steps_per_frame=5
+common/physics_interpolation=true
+3d/physics_engine="Jolt Physics"
 
 [rendering]
 

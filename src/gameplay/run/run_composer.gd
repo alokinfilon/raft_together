@@ -20,8 +20,10 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 		return ComposeResult.new(OpStatus.Value.CANCELLED)
 	if not is_instance_valid(play_root):
 		return ComposeResult.new(OpStatus.Value.FAILED, null, "no play scene")
-	if request.intent == null:
-		return ComposeResult.new(OpStatus.Value.FAILED, null, "no intent source")
+	var missing := _missing(request)
+	if not missing.is_empty():
+		_log.failure(ILog.Category.RUN, "compose", missing)
+		return ComposeResult.new(OpStatus.Value.FAILED, null, missing)
 
 	var events := RunEvents.new(_log)
 	var machine := RunStateMachine.new(events, _log)
@@ -43,14 +45,28 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	play_root.add_child(run_root)
 	scope.own(_remove.bind(run_root))
 
-	var movers: Array[IRunMover] = []
-	var raft := play_root.get_node_or_null(^"LevelSlot/PlaceholderRaft") as Node3D
-	if raft != null:
-		movers.append(PlaceholderBob.new(raft))
+	var level := request.level_prefab.instantiate() as Node3D
+	request.anchor.level_slot.add_child(level)
+	scope.own(_remove.bind(level))
+	var start := level.get_node_or_null(^"Start") as Node3D
+	var motor := request.raft.prefab.instantiate() as RaftMotor
+	if start == null or motor == null:
+		if motor != null:
+			motor.free()
+		scope.dispose()
+		_log.failure(ILog.Category.RUN, "compose", "the level needs a Start and the raft a motor")
+		return ComposeResult.new(OpStatus.Value.FAILED, null, "bad content")
+	request.anchor.level_slot.add_child(motor)
+	scope.own(_remove.bind(motor))
+	motor.construct(request.raft, RaftPose.new(start.global_position, start.global_rotation.y), _log)
+	scope.motor = motor
+	request.anchor.camera.bind(motor)
+	scope.own(request.anchor.camera.unbind)
 
+	var movers: Array[IRunMover] = []
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
-	ticker.construct(machine, source, movers, PlaceholderCountdown.new(_countdown_ticks))
+	ticker.construct(machine, source, motor, movers, PlaceholderCountdown.new(_countdown_ticks))
 	run_root.add_child(ticker)
 	scope.ticker = ticker
 
@@ -61,9 +77,22 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	return ComposeResult.new(OpStatus.Value.SUCCEEDED, scope)
 
 
+## Empty when the request can be composed.
+func _missing(request: RunRequest) -> String:
+	if request.intent == null:
+		return "no intent source"
+	if request.anchor == null or not request.anchor.is_complete():
+		return "no play scene anchor"
+	if request.level_prefab == null:
+		return "no level"
+	if request.raft == null:
+		return "no raft"
+	return ", ".join(request.raft.problems())
+
+
 ## Deactivated at once; destroyed at the end of the frame.
-func _remove(run_root: Node) -> void:
-	if not is_instance_valid(run_root):
+func _remove(node: Node) -> void:
+	if not is_instance_valid(node):
 		return
-	run_root.process_mode = Node.PROCESS_MODE_DISABLED
-	run_root.queue_free()
+	node.process_mode = Node.PROCESS_MODE_DISABLED
+	node.queue_free()

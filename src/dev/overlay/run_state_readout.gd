@@ -49,4 +49,6 @@ func refresh() -> void:
 		if is_instance_valid(run.ticker):
 			var intent: RaftIntent = run.ticker.applied
 			text += "\nsteer %+.2f\nthrust %s\naction %d" % [intent.steer, "ON" if intent.thrust else "off", intent.action_serial]
+		if is_instance_valid(run.motor):
+			text += "\nspeed %.1f m/s\ngranted %s" % [run.motor.speed(), "ON" if run.motor.granted_thrust else "off"]
 	_label.text = text

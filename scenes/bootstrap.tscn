@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://src/ui/screens/boot_error_panel.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_pause.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/temp_controls.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/levels/test_water_flat.tscn" id="8"]
+[ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="9"]
 
 [sub_resource type="Environment" id="Environment_shell"]
 background_mode = 1
@@ -22,6 +24,8 @@ overlay = NodePath("OverlayLayer/LoadingOverlay")
 error_panel = NodePath("ErrorLayer/BootErrorPanel")
 pause_panel = NodePath("PopupsLayer/PlaceholderPause")
 controls = NodePath("HudLayer/TempControls")
+test_level = ExtResource("8")
+raft = ExtResource("9")
 
 [node name="ShellCamera" type="Camera3D" parent="."]
 environment = SubResource("Environment_shell")
