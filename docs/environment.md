@@ -195,3 +195,15 @@ Tests: 264 of 264. **Not done on the phone:** safe area, back gesture and readab
 ## Integration audit of Phases 0 to 15 (2026-12-08, commit ee5523f)
 
 Six small defects found and fixed. Tests: 268 of 268. On the laptop the game was played through both levels over three launches, including a damaged save, with no engine errors. Builds 43 to 45 do **not** contain these fixes.
+
+## Builds 46 to 48, Phase 16 (2026-12-08, commit d1c781d)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 46 | dev | 27.7 MB | yes | yes |
+| 47 | qa | 26.0 MB | yes | no |
+| 48 | release | 26.0 MB | no | no |
+
+No permissions. Android backup off. Build 46 **installed on the phone but not launched** (the phone was in use).
+
+Tests: 282 of 282. **Not done on the phone:** the menu loop in airplane mode, back on every menu screen and popup, both landscape directions, lock and unlock with a popup open.
