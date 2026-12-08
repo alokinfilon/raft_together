@@ -1,7 +1,6 @@
 extends RefCounted
 ## What every collision object in a scene must be: one layer with its mask, no scale, simple
-## shapes, and triggers deep enough that a raft at full speed cannot step over them.
-## The course runs along -Z.
+## shapes, and triggers thick enough that a raft at full speed cannot step over them.
 
 ## A trigger must be this many ticks of travel deep.
 const DEPTH_IN_TICKS := 2.0
@@ -52,7 +51,16 @@ static func _object(object: CollisionObject3D, at: Transform3D, found: PackedStr
 			found.append("%s/%s: needs a primitive or convex shape" % [name, holder.name])
 			continue
 		if layer in DEEP_LAYERS:
-			var bounds := at * holder.transform * holder.shape.get_debug_mesh().get_aabb()
-			if bounds.size.z + 0.0001 < depth:
-				found.append("%s/%s: %.2f m deep along the course, needs %.2f"
-					% [name, holder.name, bounds.size.z, depth])
+			var thick := _thickness(holder.shape, at * holder.transform)
+			if thick + 0.0001 < depth:
+				found.append("%s/%s: %.2f m thick, needs %.2f" % [name, holder.name, thick, depth])
+
+
+## The thinnest way across the shape, measured on its own horizontal axes.
+static func _thickness(shape: Shape3D, at: Transform3D) -> float:
+	var size := shape.get_debug_mesh().get_aabb().size
+	var thinnest := INF
+	for axis in 3:
+		if absf(at.basis[axis].normalized().y) < 0.7:
+			thinnest = minf(thinnest, size[axis])
+	return thinnest

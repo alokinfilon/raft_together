@@ -71,6 +71,10 @@ static func root_problems(instance: Node, max_speed: float, tick_seconds: float)
 						found.append("%s covers the start" % hazard.name)
 	if level.finish != null and not level.play_bounds.has_point(_relative(level.finish, level).origin):
 		found.append("the finish is outside the play bounds")
+	# a respawn outside the bounds would be sent back again every tick
+	for checkpoint: Node3D in actual.checkpoints:
+		if not level.play_bounds.has_point(_relative(checkpoint, level).origin):
+			found.append("%s is outside the play bounds" % checkpoint.name)
 	found.append_array(PhysicsRules.problems(level, max_speed, tick_seconds))
 	return found
 

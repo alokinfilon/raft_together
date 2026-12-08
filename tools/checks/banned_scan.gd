@@ -20,7 +20,8 @@ const RULES := [
 	["(?<![\\w.])(print|printerr|print_rich|push_error|push_warning)\\s*\\(", "use ILog", ["src/systems/platform/engine_log_sink.gd", "src/dev/"]],
 	["\\bget_camera_3d\\s*\\(", "inject the camera", []],
 	["\\b(change_scene_to_file|change_scene_to_packed|reload_current_scene|unload_current_scene)\\s*\\(", "only scene flow changes scenes", ["src/boot/flow/scene_flow.gd", "src/boot/flow/play_any_scene_hook.gd"]],
-	["\\.(call|call_deferred|connect|emit_signal)\\s*\\(\\s*[\"']|\\bcall_group\\s*\\(|(?<![\\w.])(call_deferred|emit_signal)\\s*\\(\\s*[\"']", "refer to methods and signals directly", []],
+	["\\.(call|call_deferred|connect|emit_signal)\\s*\\(\\s*[&^]?[\"']|\\bcall_group\\s*\\(|(?<![\\w.])(call_deferred|emit_signal)\\s*\\(\\s*[&^]?[\"']", "refer to methods and signals directly",
+		["src/core/common/subscription_bag.gd"]],  # holds anything with dispose(); GDScript has no interfaces
 	["\\b(randi|randf|randi_range|randf_range|randomize)\\s*\\(", "inject a seeded generator", ["src/systems/", "src/ui/", "src/dev/"]],
 	["^class_name\\s+\\w*(Manager|Helper|Utils)\\b", "name the one decision the class owns", []],
 	["\\bDiagnostics\\.assign\\s*\\(", "only boot assigns the sink", ["src/boot/"]],

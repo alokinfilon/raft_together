@@ -42,7 +42,7 @@ func test_each_kind_of_broken_level_fails() -> void:
 	_broken(func(l: LevelRoot) -> void: l.finish.collision_layer = PhysicsLayers.PICKUP, "wrong layer")
 	_broken(func(l: LevelRoot) -> void: l.finish.position.z = -900.0, "finish is outside")
 	_broken(func(l: LevelRoot) -> void:
-		((l.finish.get_node(^"Shape") as CollisionShape3D).shape as BoxShape3D).size.z = 0.1, "deep along the course")
+		((l.finish.get_node(^"Shape") as CollisionShape3D).shape as BoxShape3D).size.z = 0.1, "m thick, needs")
 	_broken(func(l: LevelRoot) -> void: l.add_child(Camera3D.new()), "does not belong")
 	_broken(func(l: LevelRoot) -> void:
 		var hazard := HazardComponent.new()
@@ -58,6 +58,14 @@ func test_each_kind_of_broken_level_fails() -> void:
 	var plain := Node3D.new()
 	equal(LevelRules.root_problems(plain, 12.0, TICK).size(), 1, "not a level")
 	plain.free()
+
+
+func test_a_checkpoint_outside_the_bounds_is_refused() -> void:
+	var level := (load(GAME) as GameCatalogue).levels[0].prefab.instantiate() as LevelRoot
+	level.checkpoints[0].position.x += 500.0
+	var found := LevelRules.root_problems(level, 12.0, TICK)
+	equal(found, PackedStringArray(["Checkpoint1 is outside the play bounds"]), "named")
+	level.free()
 
 
 func test_ids_and_the_catalogue_are_checked() -> void:

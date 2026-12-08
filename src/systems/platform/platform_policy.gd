@@ -16,6 +16,7 @@ var _paused := false
 func _init(events: AppEvents, pause: IPauseService) -> void:
 	_previous_cap = Engine.max_fps
 	Engine.max_fps = FRAME_CAP
+	DisplayServer.screen_set_keep_on(false)  # the engine keeps it on unless told
 	_paused = pause.is_paused()
 	_bag.add(events.app_state_changed.subscribe(_on_app_state))
 	_bag.add(events.pause_changed.subscribe(_on_pause))

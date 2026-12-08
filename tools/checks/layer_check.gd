@@ -17,7 +17,7 @@ const ALLOWED := {
 const PATH_EXCEPTIONS := ["src/boot/dev_seam/dev_access.gd"]
 
 ## Core holds rules only: no node, server, engine singleton, file, random or direct output.
-const CORE_FORBIDDEN := "\\b(Node|Node2D|Node3D|Control|SceneTree|Engine|OS|Time|Input|ProjectSettings|ResourceLoader|FileAccess|DirAccess|DisplayServer|AudioServer|RenderingServer|PhysicsServer2D|PhysicsServer3D|JSON)\\b|\\b(get_tree|print|printerr|push_error|push_warning|randi|randf|randi_range|randf_range|randomize|load)\\s*\\("
+const CORE_FORBIDDEN := "\\b(Node|Node2D|Node3D|Control|SceneTree|Engine|OS|Time|Input|ProjectSettings|ResourceLoader|ResourceSaver|FileAccess|DirAccess|DisplayServer|AudioServer|RenderingServer|PhysicsServer2D|PhysicsServer3D|JSON)\\b|\\b(get_tree|print|printerr|push_error|push_warning|randi|randf|randi_range|randf_range|randomize|load)\\s*\\("
 
 
 static func check(files: Dictionary) -> PackedStringArray:
@@ -27,6 +27,8 @@ static func check(files: Dictionary) -> PackedStringArray:
 	var extends_pattern := RegEx.create_from_string("^extends\\s+([A-Za-z0-9_]+)")
 	var forbidden := RegEx.create_from_string(CORE_FORBIDDEN)
 	var words := RegEx.create_from_string("\\b[A-Z][A-Za-z0-9]*\\b")
+	# a path that climbs or hides behind a uid would get past the layer paths above
+	var hidden := RegEx.create_from_string("\\b(?:pre)?load\\s*\\(\\s*[\"'](?:uid://|[^\"']*\\.\\./)")
 	for path: String in files:
 		if not path.begins_with("src/"):
 			continue
@@ -45,6 +47,8 @@ static func check(files: Dictionary) -> PackedStringArray:
 				_reference(problems, at, layer, found.get_string(1), found.get_string())
 			if not path.ends_with(".gd"):
 				continue
+			if hidden.search(with_strings) != null:
+				problems.append("%s: load by a res:// or same-folder path" % at)
 			for found in words.search_all(code):
 				var name := found.get_string()
 				if classes.has(name):
@@ -57,6 +61,12 @@ static func check(files: Dictionary) -> PackedStringArray:
 				var used := forbidden.search(code)
 				if used != null:
 					problems.append("%s: core may not use '%s'" % [at, used.get_string()])
+				else:
+					for found in words.search_all(code):
+						var name := found.get_string()
+						if Engine.has_singleton(name) or (ClassDB.class_exists(name)
+								and ClassDB.is_parent_class(name, &"Node")):
+							problems.append("%s: core may not use '%s'" % [at, name])
 	return problems
 
 

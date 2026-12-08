@@ -96,9 +96,9 @@ func test_the_source_is_reset_at_compose_go_pause_and_disposal() -> void:
 	equal(source.resets, at_compose + 1, "go")
 	app.menu.pause_button.pressed.emit()
 	equal(source.resets, at_compose + 2, "pause")
-	app.pause_panel.home_button.pressed.emit()
-	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
-	check(source.resets > at_compose + 2, "disposal")
+	# disposed directly: going home also takes holds, which reset the source by themselves
+	app.scenes.current_run.dispose()
+	equal(source.resets, at_compose + 3, "disposal")
 
 
 func test_without_a_source_a_run_does_not_start() -> void:
@@ -146,6 +146,22 @@ func test_background_releases_held_thrust_until_a_new_press() -> void:
 	_touch(1, _centre(app.controls.thrust), false)
 	_touch(1, _centre(app.controls.thrust), true)
 	check((await _applied(app)).thrust, "a new press works")
+	_touch(1, _centre(app.controls.thrust), false)
+
+
+func test_a_thrust_held_through_a_retry_does_not_carry_over() -> void:
+	var app: AppRoot = await _play()
+	_touch(1, _centre(app.controls.thrust), true)
+	check((await _applied(app)).thrust, "held")
+	var old := app.scenes.current_run
+	app.menu.pause_button.pressed.emit()
+	app.pause_panel.retry_button.pressed.emit()
+	await until(func() -> bool:
+		var run := app.scenes.current_run
+		return run != null and run != old and run.phase == RunPhase.Value.ACTIVE, "the new run")
+	var applied: RaftIntent = await _applied(app)
+	check(not applied.thrust, "off, with the finger still down")
+	check(app.scenes.current_run.motor.speed() < 0.05, "at rest")
 	_touch(1, _centre(app.controls.thrust), false)
 
 

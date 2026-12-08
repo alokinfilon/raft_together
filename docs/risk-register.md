@@ -10,7 +10,7 @@
 | Office firewall blocks large-file uploads to GitHub | Dev A | use another network when the first binary asset is added | first binary asset |
 | Prebuilt export template fixes the API levels and cannot produce an app bundle | Dev A | switch to a Gradle build | Phase 34 |
 | Godot installed under a downloads folder | Dev A | move to a permanent folder and update `GODOT_PATH` | soon |
-| Boot stages for platform, settings, profile, audio and input do nothing yet | Dev A | the order is fixed and logged | Phases 4, 5, 13, 19 |
+| Boot stages for settings, profile and audio do nothing yet | Dev A | the order is fixed and logged | Phases 13, 19 |
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |

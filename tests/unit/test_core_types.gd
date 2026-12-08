@@ -4,6 +4,33 @@ const ManualClock := preload("res://tests/support/manual_clock.gd")
 const RecordingLog := preload("res://tests/support/recording_log.gd")
 
 
+class Stepper extends RefCounted:
+	signal frame
+	signal release
+
+	func never() -> OpStatus.Value:
+		await release
+		return OpStatus.Value.SUCCEEDED
+
+
+func test_time_away_does_not_use_up_a_deadline() -> void:
+	var clock := ManualClock.new()
+	var stepper := Stepper.new()
+	var ended: Array = []
+	var wait := func() -> void:
+		ended.append(await Deadline.met_async(stepper.never, 1.0, clock, stepper.frame,
+			CancelFlag.new(), RecordingLog.new()))
+	wait.call()
+	clock.advance(60.0)
+	stepper.frame.emit()
+	equal(ended, [], "a minute away counts as one short frame")
+	for step in 4:
+		clock.advance(0.2)
+		stepper.frame.emit()
+	equal(ended, [OpStatus.Value.TIMED_OUT], "frames still add up")
+	stepper.release.emit()
+
+
 class Item extends RefCounted:
 	var order: Array
 	var name: String

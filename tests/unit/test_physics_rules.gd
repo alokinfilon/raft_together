@@ -82,11 +82,12 @@ func test_a_thin_trigger_fails() -> void:
 		area.free()
 
 
-func test_a_turned_trigger_is_measured_along_the_course() -> void:
-	var area := _trigger(0.1)
-	area.rotation.y = PI / 2.0  # its 4 m width now lies along the course
-	equal(PhysicsRules.problems(area, _fastest_raft(), _tick_seconds()), PackedStringArray(), "deep enough")
-	area.free()
+func test_turning_a_thin_trigger_does_not_hide_it() -> void:
+	for degrees: float in [0.0, 19.0, 45.0, 90.0]:
+		var area := _trigger(0.01)
+		area.rotation.y = deg_to_rad(degrees)
+		equal(PhysicsRules.problems(area, _fastest_raft(), _tick_seconds()).size(), 1, "%s degrees" % degrees)
+		area.free()
 
 
 func test_wrong_layers_masks_kinds_and_scale_are_named() -> void:

@@ -20,7 +20,7 @@ Phase 3 builds the composition root, the boot order and the scene flow. The scre
 | editor hook for any scene, with a start request | only F6 on `play.tscn` is redirected to `bootstrap.tscn` | there is no other playable scene yet; extend with the first one |
 | one event system, one audio listener | neither node exists | Godot provides both |
 
-The system back gesture does nothing: `quit_on_go_back` is off and handling it belongs to Phase 15.
+`quit_on_go_back` is off. At Phase 3 the back gesture did nothing; since Phase 4 it pauses a run, and since Phase 9 it also cancels a load. Menu navigation belongs to Phase 15.
 
 ## Consequences
 "Any scene is playable in the editor" holds for `bootstrap.tscn` and `play.tscn` only.

@@ -52,6 +52,10 @@ func test_engine_use_in_core_is_caught() -> void:
 	_caught(LayerCheck.check({"src/core/run/a.gd": "extends Node\n"}), "may not extend Node", "extends")
 	_caught(LayerCheck.check({"src/core/run/a.gd": "var t := Time.get_ticks_msec()\n"}), "Time", "singleton")
 	_caught(LayerCheck.check({"src/core/run/a.gd": "var r := randf()\n"}), "randf", "random")
+	for type: String in ["Timer", "Area3D", "RigidBody3D", "ResourceSaver"]:
+		_caught(LayerCheck.check({"src/core/run/a.gd": "var t: %s\n" % type}), type, type)
+	for path: String in ["../ui/b.gd", "uid://abc"]:
+		_caught(LayerCheck.check({"src/core/run/a.gd": "const T := preload(\"%s\")\n" % path}), "same-folder", path)
 	_clean(LayerCheck.check({"src/core/run/a.gd": "extends RefCounted\n# Time.get_ticks_msec()\nvar s := \"print(\"\n"}),
 		"comments and strings")
 
@@ -68,6 +72,7 @@ func test_banned_calls_are_caught() -> void:
 		"change_scene": "get_tree().change_scene_to_file(\"res://a.tscn\")",
 		"call_deferred": "call_deferred(\"go\")",
 		"connect": "button.connect(\"pressed\", go)",
+		"call(": "thing.call(&\"go\")",
 		"Manager": "class_name SaveManager",
 		"Diagnostics.assign": "Diagnostics.assign(sink)",
 	}

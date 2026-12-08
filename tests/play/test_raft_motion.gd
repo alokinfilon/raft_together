@@ -87,9 +87,14 @@ func test_the_raft_is_held_during_the_countdown_and_while_paused_in_it() -> void
 	var app: AppRoot = await _start(source, 500)
 	await app.flow.play_level_async(FLAT)
 	var before := _motor(app).pose()
+	var referee := app.scenes.current_run.referee
+	var at_start := referee.countdown_left_seconds()
 	await _ticks(30)
+	check(referee.countdown_left_seconds() < at_start, "counting")
 	app.menu.pause_button.pressed.emit()
+	var left := referee.countdown_left_seconds()
 	await _ticks(10)
+	equal(referee.countdown_left_seconds(), left, "the countdown stops with the game")
 	check(_motor(app).pose().position.distance_to(before.position) < 0.05, "held")
 
 

@@ -17,6 +17,7 @@ const REQUIRED := {
 	"3d_physics/layer_5": "\"environment\"",
 	"3d_physics/layer_6": "\"visual\"",
 	"window/handheld/orientation": "4",
+	"window/energy_saving/keep_screen_on": "false",
 	"scaling_3d/scale": "0.8",
 	"gdscript/warnings/untyped_declaration": "2",
 }
@@ -55,7 +56,7 @@ static func check(files: Dictionary) -> PackedStringArray:
 		found[name] = true
 		if _value(options, "package/unique_name") != expected[name][0]:
 			problems.append("%s: application id must be %s" % [name, expected[name][0]])
-		if (_value(section, "custom_features") == "game_dev") != expected[name][1]:
+		if ("game_dev" in _value(section, "custom_features").split(",")) != expected[name][1]:
 			problems.append("%s: wrong custom_features" % name)
 		if not options.contains("architectures/arm64-v8a=true") or options.contains("architectures/armeabi-v7a=true") \
 				or options.contains("architectures/x86=true") or options.contains("architectures/x86_64=true"):

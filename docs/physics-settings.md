@@ -44,13 +44,13 @@ The raft is a rigid body moved only by forces, with height, pitch and roll locke
 - One unit is one metre; collision objects are not scaled.
 - Moving obstacles are posed from run time through `IRunMover`, never by animation or tween.
 - Collision matches what the player sees.
-- The course runs along -Z.
+- A new level's course runs towards -Z.
 - To see shapes while playing: editor menu Debug, Visible Collision Shapes.
 
 ## Speed and tunnelling
 
 - The raft's planar speed is capped at `max_speed` (12 m/s), including pushes from outside.
-- Every run trigger and hazard is at least **2 x fastest speed x tick** deep along the course: 0.48 m now. A moving hazard needs the closing speed; the check knows only raft speeds so far.
+- Every run trigger and hazard is at least **2 x fastest speed x tick** thick across its thinnest horizontal side, however it is turned: 0.48 m now. A moving hazard needs the closing speed; the check knows only raft speeds so far.
 - `tools/checks/physics_rules.gd` checks every scene under `scenes/`.
 
 ## Order of a tick
