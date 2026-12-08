@@ -63,7 +63,7 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 		return ComposeResult.new(OpStatus.Value.FAILED, null, "bad content")
 	request.anchor.level_slot.add_child(motor)
 	scope.own(_remove.bind(motor))
-	motor.construct(request.raft, RaftPose.new(start.global_position, start.global_rotation.y), _log)
+	motor.construct(request.raft, RaftPose.new(start.global_position, start.global_rotation.y), _log, scope.contacts)
 	scope.motor = motor
 	request.anchor.camera.bind(motor)
 	scope.own(request.anchor.camera.unbind)
@@ -71,7 +71,7 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	var movers: Array[IRunMover] = []
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
-	ticker.construct(machine, source, motor, movers, scope.referee)
+	ticker.construct(machine, source, motor, movers, scope.referee, scope.contacts, _log)
 	run_root.add_child(ticker)
 	scope.ticker = ticker
 

@@ -41,6 +41,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80)
 mesh = SubResource("WaterMesh")
 
 [node name="Banks" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
 
 [node name="LeftShape" type="CollisionShape3D" parent="Banks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 1, -80)

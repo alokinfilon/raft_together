@@ -14,7 +14,7 @@ func _start_in_menu() -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	(app.dev as DevAccess).wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
 		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = TICKS / 60.0
+		copy.countdown_seconds = TICKS / 50.0
 		return copy)
 	spawned.append(app)
 	tree.root.add_child(app)

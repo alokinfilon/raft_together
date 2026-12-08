@@ -11,6 +11,8 @@ var intent: IIntentSource
 var motor: RaftMotor
 var energy: EnergyModel
 var referee: RunReferee
+## Where contact components of this run report.
+var contacts := ContactResolver.new()
 var phase: RunPhase.Value:
 	get:
 		return _machine.phase

@@ -13,7 +13,7 @@ func _start(source: IIntentSource = null) -> AppRoot:
 	var dev := app.dev as DevAccess
 	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
 		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = TICKS / 60.0
+		copy.countdown_seconds = TICKS / 50.0
 		return copy)
 	if source != null:
 		dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)

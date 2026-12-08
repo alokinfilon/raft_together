@@ -22,6 +22,9 @@
 | Control scheme and thrust type are defaults, not playtest results; the raft is built on them | both | the scheme is one scene to swap | first playtest |
 | Pause button answers only the first finger | Dev B | replaced with the real HUD | Phase 17 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
+| `ContactResolver` does not remove duplicates; no finish zone to prove G-06 | Dev A | the referee counts each pickup once | Phase 10 |
+| Trigger depth rule uses raft speed only, not moving hazards | Dev A | physics-settings.md | Phase 10 |
+| 50 Hz, the speed cap and physics time are unmeasured on a phone | Dev A | order probe button; device checks | Phase 30 |
 | Failure and refill rules are defaults nobody has played | both | one data file; decision 0007 | first playtest |
 | No finish or hazard in the world: only development buttons can end a run | Dev A | rules tested without a scene | Phase 10 |
 | Every checkpoint respawns at the start | Dev A | decision 0007 | Phase 9 |
@@ -29,7 +32,7 @@
 | `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |
 | Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
 | `RaftDefinition`, `PlaySceneAnchor` and the test water are minimal | Dev A | tests check what each must contain | Phases 9, 14 |
-| Raft support model is provisional (height, pitch and roll locked; speed clamped) | Dev A | decision 0006 | Phase 8 |
+| Flat support: no drops, ramps or jumps; handling values untuned | Dev A | decision 0008, physics-settings.md | before Phase 23 |
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |
 | Handling values are untuned first targets | both | one data file | first playtest |
 | Draw calls and per-tick allocations with the raft are not measured | Dev A | none yet | Phase 30 |

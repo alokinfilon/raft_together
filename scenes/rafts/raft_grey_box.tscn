@@ -1,6 +1,7 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/vehicle/raft_motor.gd" id="1"]
+[ext_resource type="Script" path="res://src/gameplay/vehicle/raft_bob.gd" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
 albedo_color = Color(0.55, 0.36, 0.19, 1)
@@ -56,6 +57,8 @@ size = Vector3(3.08, 0.6, 4)
 friction = 0.1
 
 [node name="RaftGreyBox" type="RigidBody3D"]
+collision_layer = 1
+collision_mask = 18
 physics_material_override = SubResource("Slippery")
 script = ExtResource("1")
 
@@ -64,6 +67,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("Hull")
 
 [node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
 
 [node name="LogFarLeft" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.24, 0.2, 0)

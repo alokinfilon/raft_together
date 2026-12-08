@@ -7,12 +7,19 @@ extends Node
 
 ## The run clock: ticks stepped so far. Wall time is never used for rules.
 var tick := 0
+## The last tick whose post step has run.
+var stepped_tick := 0
 ## The intent in force for the current tick.
 var applied := RaftIntent.new()
 
 var _machine: RunStateMachine
 var _movers: Array[IRunMover]
 var _referee: RunReferee
+var _contacts: ContactResolver
+var _log: ILog
+## The rendered frame being caught up, and the ticks run in it.
+var _frame := -1
+var _in_frame := 0
 var _source: IIntentSource
 var _motor: RaftMotor
 var _post_due := false
@@ -20,13 +27,21 @@ var _stopped := true
 
 
 func construct(machine: RunStateMachine, source: IIntentSource, motor: RaftMotor,
-		movers: Array[IRunMover], referee: RunReferee) -> void:
+		movers: Array[IRunMover], referee: RunReferee,
+		contacts: ContactResolver, log: ILog) -> void:
 	_machine = machine
 	_source = source
 	_motor = motor
 	_movers = movers
 	_referee = referee
+	_contacts = contacts
+	_log = log
 	_stopped = false
+
+
+## A mover is posed from run time, in the pre step of every tick.
+func add_mover(mover: IRunMover) -> void:
+	_movers.append(mover)
 
 
 func stop() -> void:
@@ -39,11 +54,14 @@ func _physics_process(delta: float) -> void:
 		return
 	if _post_due:
 		_post_due = false
+		_contacts.flush(_referee)
 		_referee.step(tick, delta, applied)
+		stepped_tick = tick
 	var phase := _machine.phase
 	if phase != RunPhase.Value.COUNTDOWN and phase != RunPhase.Value.ACTIVE and phase != RunPhase.Value.RECOVERING:
 		return
 	tick += 1
+	_watch_catch_up()
 	applied = _referee.gate(_source.sample(tick))
 	# every checkpoint is the start until Phase 9 gives levels their own
 	if _referee.take_respawn() != RunReferee.NO_RESPAWN:
@@ -53,3 +71,15 @@ func _physics_process(delta: float) -> void:
 	for mover in _movers:
 		mover.pose(run_time)
 	_post_due = true
+
+
+## The engine runs at most this many ticks for one frame and drops the rest of the time.
+func _watch_catch_up() -> void:
+	var frame := Engine.get_process_frames()
+	if frame != _frame:
+		_frame = frame
+		_in_frame = 0
+	_in_frame += 1
+	if _in_frame == Engine.max_physics_steps_per_frame:
+		_log.write(ILog.Category.PERF, ILog.Level.WARNING,
+			"Frame hitch: catch-up stopped at %d ticks" % _in_frame)

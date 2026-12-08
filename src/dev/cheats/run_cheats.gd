@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Buttons that feed the run what the world cannot yet (contacts arrive in Phase 10).
 ## Everything goes through the owners' public methods. Absent from release builds.
 
+const OrderProbe := preload("order_probe.gd")
+
 const HIT_ENERGY := -10.0
 const PICKUP_ENERGY := 25.0
 
@@ -43,6 +45,7 @@ func _ready() -> void:
 		_next_checkpoint += 1)
 	_add("finish", func(run: RunScope) -> void: _report(run, ContactKind.Value.FINISH))
 	_add("energy 0", func(run: RunScope) -> void: run.energy.set_value(0.0))
+	_add("order probe", _place_probe)
 
 
 func _process(_delta: float) -> void:
@@ -65,6 +68,17 @@ func _add(label: String, action: Callable) -> void:
 	button.add_theme_font_size_override(&"font_size", 28)
 	button.pressed.connect(press.bind(label))
 	grid.add_child(button)
+
+
+## 6 m ahead of the raft, under the level so that it leaves with the run.
+func _place_probe(run: RunScope) -> void:
+	var probe := OrderProbe.new()
+	probe.construct(run.ticker, _context.log)
+	var ahead := -run.motor.global_transform.basis.z
+	run.motor.get_parent().add_child(probe)
+	probe.global_position = run.motor.global_position + ahead * 6.0
+	probe.global_rotation.y = run.motor.global_rotation.y
+	run.own(probe.queue_free)
 
 
 func _report(run: RunScope, kind: ContactKind.Value, energy: float = 0.0) -> void:

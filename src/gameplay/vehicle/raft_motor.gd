@@ -13,12 +13,15 @@ var granted_thrust := false
 var _definition: RaftDefinition
 var _start: RaftPose
 var _log: ILog
+var _contacts: IContactSink
 
 
-func construct(definition: RaftDefinition, start: RaftPose, log: ILog) -> void:
+func construct(definition: RaftDefinition, start: RaftPose, log: ILog,
+		contacts: IContactSink = null) -> void:
 	_definition = definition
 	_start = start
 	_log = log
+	_contacts = contacts
 	mass = definition.mass
 	gravity_scale = 0.0
 	axis_lock_linear_y = true
@@ -41,20 +44,29 @@ func apply(gated: RaftIntent) -> void:
 	if _definition == null:
 		return
 	if not (global_position.is_finite() and linear_velocity.is_finite() and BOUNDS.has_point(global_position)):
+		# made safe at once; what leaving the world costs is the referee's business
 		_log.failure(ILog.Category.PHYSICS, "raft", "left the world, returned to the start")
 		teleport(_start)
+		if _contacts != null:
+			_contacts.report(ContactReport.new(ContactKind.Value.OUT_OF_BOUNDS))
 		return
+	# a push from anywhere else is held to the cap too
+	linear_velocity = linear_velocity.limit_length(_definition.max_speed)
 	var ahead := -global_transform.basis.z
-	granted_thrust = gated.thrust
-	if granted_thrust:
-		apply_central_force(ahead * _definition.thrust_force)
-
 	var along := ahead * linear_velocity.dot(ahead)
 	var across := linear_velocity - along
-	apply_central_force(-(along * _definition.drag + across * _definition.lateral_drag))
+	var force := -(along * _definition.drag + across * _definition.lateral_drag)
+	granted_thrust = gated.thrust
+	if granted_thrust:
+		force += ahead * _definition.thrust_force
+	# trimmed so that this step cannot carry the raft past the cap
+	var step := get_physics_process_delta_time()
+	var next := linear_velocity + force / mass * step
+	if next.length() > _definition.max_speed:
+		force = (next.limit_length(_definition.max_speed) - linear_velocity) * mass / step
+	apply_central_force(force)
 	apply_torque(Vector3.UP * (-gated.steer * _definition.steering_torque
 		- angular_velocity.y * _definition.angular_drag))
-	linear_velocity = linear_velocity.limit_length(_definition.max_speed)
 
 
 func pose() -> RaftPose:
