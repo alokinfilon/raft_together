@@ -131,3 +131,15 @@ Tests: 164 of 164. On the laptop a level loaded in under 100 ms.
 ## Build 27, audit fixes (2026-12-08, commit 50d1f31)
 
 Dev only. 167 of 167 tests. **Installed on the phone but not launched** (the phone was in use), so the screen sleeping on the menu is unverified on a device.
+
+## Builds 28 to 30, Phase 10 (2026-12-08, commit 2848850)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 28 | dev | 27.3 MB | yes | yes |
+| 29 | qa | 25.6 MB | yes | no |
+| 30 | release | 25.6 MB | no | no |
+
+No permissions. Hazards and pickups are packed; tests, tools and docs are not. Build 28 **installed on the phone but not launched by the build step** (the phone was in use). Winning, losing, retry and how touches match what is seen are unverified on a device.
+
+Tests: 184 of 184, in nine of ten further runs. The other run is void: the laptop went into standby during it and tests timed out.
