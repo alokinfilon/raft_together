@@ -1,0 +1,63 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/level_select/level_tile_view.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/ui/thumbnail_placeholder.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/ui/mark_done.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/ui/mark_locked.png" id="4"]
+
+[node name="LevelTile" type="Button"]
+custom_minimum_size = Vector2(420, 400)
+mouse_filter = 1
+script = ExtResource("1")
+placeholder = ExtResource("2")
+done_mark = ExtResource("3")
+locked_mark = ExtResource("4")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Picture" type="TextureRect" parent="Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="State" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Mark" type="TextureRect" parent="Box/State"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="Box/State"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3

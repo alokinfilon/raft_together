@@ -37,7 +37,7 @@ func _clean(app: AppRoot, what: String) -> void:
 	equal(_content.open_leases(), 0, what + ": no lease left")
 	check(not app.scenes.holds_content() and app.scenes.current_run == null, what + ": nothing held")
 	check(not tree.paused and not app.overlay.visible, what + ": no cover, not paused")
-	check(app.menu.is_menu_visible(), what + ": the menu")
+	check(app.router.holds(ScreenId.Value.HOME), what + ": the menu")
 
 
 func _slot(app: AppRoot) -> Node:
@@ -53,12 +53,12 @@ func _win(app: AppRoot) -> void:
 func test_g09_quitting_while_the_content_loads() -> void:
 	var app: AppRoot = await _start()
 	_content.mode = Fake.Mode.HANGS
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	await frames(5)
 	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "loading")
 	app.lifecycle.back_requested()
 	await _in_menu(app)
-	equal(app.menu.message_key(), "", "quitting is not a failure")
+	equal(app.prompts.showing(), "", "quitting is not a failure")
 	_content.released.emit()  # the load lands late
 	await frames(3)
 	equal(_content.leases.size(), 1, "a lease arrived")
@@ -80,7 +80,7 @@ func test_g10_content_that_fails_shows_a_message() -> void:
 	expected_errors = 1
 	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "failed")
 	await _in_menu(app)
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "message")
 	_clean(app, "failed load")
 	_content.mode = Fake.Mode.WORKS
 	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "and works next time")
@@ -92,7 +92,7 @@ func test_g10_content_that_never_comes_times_out() -> void:
 	expected_errors = 1
 	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.TIMED_OUT, "timed out")
 	await _in_menu(app)
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "message")
 	_content.released.emit()
 	await frames(3)
 	_clean(app, "late lease")
@@ -103,14 +103,13 @@ func test_an_unknown_level_shows_a_message() -> void:
 	expected_errors = 2  # the id, then the load
 	equal(await app.flow.play_level_async("level.nowhere"), OpStatus.Value.FAILED, "failed")
 	await _in_menu(app)
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "message")
 	_clean(app, "unknown id")
 
 
 func test_one_load_at_a_time() -> void:
 	var app: AppRoot = await _start()
-	app.menu.play_button.pressed.emit()
-	app.menu.play_button.pressed.emit()
+	tap_play(app).pressed.emit()
 	equal(await app.scenes.load_run_async(FLAT), OpStatus.Value.UNAVAILABLE, "busy")
 	equal(await app.flow.retry_async(), OpStatus.Value.UNAVAILABLE, "no retry while loading")
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")

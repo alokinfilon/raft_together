@@ -20,8 +20,9 @@ func _init(router: ScreenRouter) -> void:
 	_router = router
 
 
-func notice(key: String) -> void:
-	_ask(ScreenId.Value.NOTICE, key, Callable())
+## on_closed is called when the player has seen it.
+func notice(key: String, on_closed := Callable()) -> void:
+	_ask(ScreenId.Value.NOTICE, key, on_closed)
 
 
 func confirm(key: String, on_yes: Callable) -> void:

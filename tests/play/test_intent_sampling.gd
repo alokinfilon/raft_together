@@ -107,7 +107,7 @@ func test_without_a_source_a_run_does_not_start() -> void:
 	expected_errors = 2  # the compose and the load each log it
 	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "refused")
 	equal(app.flow.state, AppState.Value.MENU, "the menu still works")
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "with a message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "with a message")
 
 
 func test_two_fingers_steer_and_thrust_and_a_third_is_ignored() -> void:

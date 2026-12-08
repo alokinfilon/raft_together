@@ -34,7 +34,7 @@ func test_g01_boot_reaches_the_menu() -> void:
 	equal(names, ["diagnostics", "platform", "settings", "profile", "audio and catalogue",
 		"input", "shell UI", "consent", "optional services"], "stage order")
 	check(app.boot.records.all(func(r: Dictionary) -> bool: return r.status == OpStatus.Value.SUCCEEDED), "all succeeded")
-	check(app.menu.is_menu_visible(), "menu visible")
+	check(app.router.holds(ScreenId.Value.HOME), "menu visible")
 	check(not app.error_panel.visible, "no error panel")
 	equal(app.menu.play_button.text, "menu.play", "text is asked for by key")
 
@@ -101,7 +101,7 @@ func test_required_stage_failure_shows_the_panel_and_retry_works() -> void:
 func test_menu_to_play_and_back() -> void:
 	var app := _start()
 	await _in_state(app, AppState.Value.MENU)
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	check(app.overlay.visible, "cover shown at once")
 	await _in_state(app, AppState.Value.IN_RUN)
 	equal(app.world.get_child_count(), 1, "play loaded")
@@ -113,7 +113,7 @@ func test_menu_to_play_and_back() -> void:
 	await frames(2)
 	equal(app.world.get_child_count(), 0, "play unloaded")
 	check(app.shell_camera.current, "shell camera back")
-	equal(app.menu.message_key(), "", "no message")
+	equal(app.prompts.showing(), "", "no message")
 
 
 func test_double_tap_starts_one_load() -> void:
@@ -123,8 +123,7 @@ func test_double_tap_starts_one_load() -> void:
 			counting.append(Doubles.CountingLoader.new(real))
 			return counting[0]))
 	await _in_state(app, AppState.Value.MENU)
-	app.menu.play_button.pressed.emit()
-	app.menu.play_button.pressed.emit()
+	tap_play(app).pressed.emit()
 	await _in_state(app, AppState.Value.IN_RUN)
 	equal(counting[0].loads, 1, "one load")
 
@@ -136,9 +135,9 @@ func test_load_that_never_finishes_returns_to_the_menu_and_is_discarded() -> voi
 		dev.wrap(&"build_config", _quick.bind("scene_load")))
 	await _in_state(app, AppState.Value.MENU)
 	expected_errors = 1  # the failed load is logged as an error
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	await _in_state(app, AppState.Value.MENU)
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "message")
 	var unloads := loader.unloads
 	loader.finish.emit()
 	await frames(2)

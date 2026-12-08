@@ -151,7 +151,7 @@ func test_other_order_of_notifications_releases_everything() -> void:
 
 func test_background_while_loading_opens_the_run_paused() -> void:
 	var app: AppRoot = await _start_in_menu()
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	app.lifecycle.app_paused()
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
 	check(tree.paused, "paused")
@@ -164,7 +164,7 @@ func test_background_while_loading_opens_the_run_paused() -> void:
 
 func test_returning_before_the_load_ends_still_opens_the_run_paused() -> void:
 	var app: AppRoot = await _start_in_menu()
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	app.lifecycle.app_paused()
 	app.lifecycle.app_resumed()
 	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
@@ -174,7 +174,7 @@ func test_returning_before_the_load_ends_still_opens_the_run_paused() -> void:
 
 func test_escape_cancels_a_load() -> void:
 	var app: AppRoot = await _start_in_menu()
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	var escape := InputEventAction.new()
 	escape.action = &"ui_cancel"
 	escape.pressed = true

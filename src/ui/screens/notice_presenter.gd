@@ -29,5 +29,6 @@ func exit() -> void:
 	_view.ok_pressed.disconnect(handle_back)
 
 
+## OK and back both mean it has been seen.
 func handle_back() -> void:
-	_prompts.answer(false)
+	_prompts.answer(true)

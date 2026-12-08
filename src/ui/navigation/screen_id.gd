@@ -1,5 +1,5 @@
 class_name ScreenId
 extends RefCounted
-## Every screen the router knows. Phases 16 to 18 add the rest.
+## Every screen the router knows. Phases 17 and 18 add the rest.
 
-enum Value { MENU, CONFIRM, NOTICE }
+enum Value { HOME, LEVEL_SELECT, CONFIRM, NOTICE }

@@ -24,6 +24,11 @@ func test_the_shipped_definitions_pass() -> void:
 	equal(ContentRules.definition_problems(all, load(GAME), _register()), PackedStringArray(), "clean")
 
 
+func test_every_level_has_a_picture_for_the_list() -> void:
+	equal(ContentRules.menu_problems(load(GAME)), PackedStringArray(), "clean")
+	_caught(ContentRules.menu_problems(load(FIXTURES)), "needs a picture")
+
+
 func test_the_project_references_licences_and_images_pass() -> void:
 	var files := ProjectFiles.read()
 	check(files.has(ContentRules.PLAY_SCENE), "the project was read")

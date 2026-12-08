@@ -75,6 +75,15 @@ static func definition_problems(all: Array[ContentDefinition], catalogue: GameCa
 	return problems
 
 
+## What the level list needs from every level of the game.
+static func menu_problems(catalogue: GameCatalogue) -> PackedStringArray:
+	var problems := PackedStringArray()
+	for level in catalogue.levels:
+		if level != null and level.thumbnail == null:
+			problems.append("%s: needs a picture for the level list" % level.id)
+	return problems
+
+
 ## {id: status} from the register's table.
 static func register_rows(register: String) -> Dictionary:
 	var rows := {}

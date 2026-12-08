@@ -1,8 +1,8 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_menu.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home_screen.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/loading_overlay.tscn" id="4"]
 [ext_resource type="Script" path="res://src/ui/screens/boot_error_panel.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_pause.tscn" id="6"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/notice_screen.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_screen.tscn" id="14"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/level_select_screen.tscn" id="15"]
+
 [sub_resource type="Environment" id="Environment_shell"]
 background_mode = 1
 background_color = Color(0.12, 0.2, 0.28, 1)
@@ -22,7 +24,7 @@ script = ExtResource("1")
 build_config = ExtResource("2")
 world = NodePath("World")
 shell_camera = NodePath("ShellCamera")
-menu = NodePath("ScreensLayer/PlaceholderMenu")
+menu = NodePath("ScreensLayer/HomeScreen")
 overlay = NodePath("OverlayLayer/LoadingOverlay")
 error_panel = NodePath("ErrorLayer/BootErrorPanel")
 pause_panel = NodePath("PopupsLayer/PlaceholderPause")
@@ -33,6 +35,7 @@ screens_layer = NodePath("ScreensLayer")
 popups_layer = NodePath("PopupsLayer")
 notice_scene = ExtResource("13")
 confirm_scene = ExtResource("14")
+level_select_scene = ExtResource("15")
 catalogue = ExtResource("8")
 
 [node name="ShellCamera" type="Camera3D" parent="."]
@@ -51,7 +54,7 @@ process_mode = 1
 [node name="ScreensLayer" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="PlaceholderMenu" parent="ScreensLayer" instance=ExtResource("3")]
+[node name="HomeScreen" parent="ScreensLayer" instance=ExtResource("3")]
 
 [node name="PopupsLayer" type="CanvasLayer" parent="."]
 layer = 20

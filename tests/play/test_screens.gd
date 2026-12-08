@@ -39,7 +39,7 @@ func test_back_on_the_menu_asks_before_closing() -> void:
 	equal(app.prompts.showing(), "confirm.quit", "asked")
 	app.lifecycle.back_requested()
 	equal([app.prompts.showing(), _quits[0]], ["", 0], "back means no")
-	check(app.menu.is_menu_visible(), "the menu again")
+	check(app.router.holds(ScreenId.Value.HOME), "the menu again")
 	app.lifecycle.back_requested()
 	_confirm(app).yes_button.pressed.emit()
 	equal(_quits[0], 1, "yes closes")
@@ -79,7 +79,7 @@ func test_a_popup_during_a_run_releases_and_stills_the_controls() -> void:
 
 func test_a_popup_raised_while_loading_pauses_the_run() -> void:
 	var app: AppRoot = await _start()
-	app.menu.play_button.pressed.emit()
+	tap_play(app)
 	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
 	app.prompts.notice("save.failed")
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
@@ -97,11 +97,10 @@ func test_a_load_reports_progress_and_double_tap_loads_once() -> void:
 	var app: AppRoot = await _start()
 	var steps: Array = []
 	app.scenes.on_progress = func(fraction: float) -> void: steps.append(fraction)
-	app.menu.play_button.pressed.emit()
-	app.menu.play_button.pressed.emit()
+	tap_play(app).pressed.emit()
 	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
 	equal(steps, [0.0, 0.4, 0.7, 1.0], "one load, in steps")
-	check(not app.router.holds(ScreenId.Value.MENU), "the menu left the stack")
+	check(not app.router.holds(ScreenId.Value.HOME), "the menu left the stack")
 
 
 func test_the_screens_show_words() -> void:

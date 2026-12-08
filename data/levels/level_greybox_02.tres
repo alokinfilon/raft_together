@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="2_0yb8m"]
 [ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="3_tl2lf"]
 [ext_resource type="Resource" path="res://data/tuning/tuning_default.tres" id="4_w1xvi"]
+[ext_resource type="Texture2D" path="res://art/ui/thumbnail_greybox_02.png" id="thumb"]
 
 [resource]
 script = ExtResource("3_tl2lf")
@@ -12,3 +13,4 @@ tuning = ExtResource("4_w1xvi")
 raft = ExtResource("2_0yb8m")
 prefab = ExtResource("1_71g58")
 id = "level.greybox.02"
+thumbnail = ExtResource("thumb")

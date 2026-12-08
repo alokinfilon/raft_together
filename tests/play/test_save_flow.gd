@@ -7,6 +7,8 @@ const MemorySaveStore := preload("res://tests/support/memory_save_store.gd")
 
 
 func _start(store: MemorySaveStore) -> AppRoot:
+	if store.files.is_empty():
+		store.welcomed()
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	(app.dev as DevAccess).wrap(&"save_store", func(_real: ISaveStore) -> ISaveStore: return store)
 	use_fixtures(app, {&"countdown_seconds": 0.1})

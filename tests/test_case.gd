@@ -45,10 +45,19 @@ func until(condition: Callable, what: String) -> void:
 		await tree.process_frame
 
 
+## As a player does from Home: Play, then the first level. Returns its tile.
+func tap_play(app: AppRoot) -> LevelTileView:
+	app.menu.play_button.pressed.emit()
+	var list := app.router.view_of(ScreenId.Value.LEVEL_SELECT) as LevelSelectScreen
+	var tile := list.tiles[0]
+	tile.pressed.emit()
+	return tile
+
+
 ## Keeps an app that has not entered the tree away from this computer's own save files.
 func use_memory_saves(app: AppRoot) -> void:
 	app.dev.call(&"wrap", &"save_store", func(real: ISaveStore) -> ISaveStore:
-		return SaveDouble.new() if real is FileSaveStore else real)
+		return SaveDouble.new().welcomed() if real is FileSaveStore else real)
 	app.dev.call(&"wrap", &"settings_store", func(real: ISettingsStore) -> ISettingsStore:
 		return ConfigSettingsStore.new("", app.events, LogDouble.new()) if real is ConfigSettingsStore else real)
 

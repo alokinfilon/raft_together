@@ -1,6 +1,20 @@
 keys,en
 menu.title,Raft Together
 menu.play,Play
+home.reset,Erase progress
+home.read_only,Update the game to keep your progress
+levels.title,Choose a river
+levels.back,Back
+levels.none,There are no levels to play.
+levels.done,Finished
+levels.not_done,Not finished yet
+levels.locked,Locked
+levels.best,Best
+levels.seconds,s
+welcome.message,"Welcome aboard! Steer your raft down the river and reach the finish."
+reset.first,Erase your progress and start again?
+reset.second,"This removes every finished level and best time. It cannot be undone. Erase now?"
+reset.failed,Your progress could not be erased. Please try again.
 hud.pause,Pause
 hud.thrust,Push
 hud.energy,Energy

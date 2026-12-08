@@ -24,7 +24,7 @@ func _caught(problems: PackedStringArray, words: String) -> void:
 
 func test_every_text_used_is_in_the_table() -> void:
 	var files := ProjectFiles.read()
-	check(files.has("scenes/ui/placeholder_menu.tscn"), "the project was read")
+	check(files.has("scenes/ui/home_screen.tscn"), "the project was read")
 	equal(UiRules.check(files, _table(), _level_names()), PackedStringArray(), "clean")
 
 

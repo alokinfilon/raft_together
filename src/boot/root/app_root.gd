@@ -8,7 +8,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var build_config: BuildConfig
 @export var world: Node3D
 @export var shell_camera: Camera3D
-@export var menu: PlaceholderMenuView
+@export var menu: HomeScreen
 @export var overlay: LoadingOverlay
 @export var error_panel: BootErrorPanel
 @export var pause_panel: PlaceholderPausePanel
@@ -19,6 +19,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var popups_layer: CanvasLayer
 @export var notice_scene: PackedScene
 @export var confirm_scene: PackedScene
+@export var level_select_scene: PackedScene
 @export var catalogue: GameCatalogue
 
 ## Development seam. In a release build it changes nothing.
@@ -38,6 +39,8 @@ var profile: ProfileRepository
 var settings: ISettingsStore
 var router: ScreenRouter
 var prompts: ScreenPrompts
+## Replaceable until the level list is first opened.
+var availability := LevelAvailability.new()
 
 var _scope := AppScope.new()
 var _config: BuildConfig
@@ -48,7 +51,9 @@ var _consent: IConsentService
 var _analytics: IAnalytics
 var _crash_candidate: ICrashReporter
 var _suspend: SuspendHandler
-var _load_notice_given := false
+var _notices: ProfileNotices
+var _reset: ResetProgressFlow
+var _return_to_levels := false
 var _left_while_loading := false
 var _quit := Callable()
 
@@ -108,6 +113,8 @@ func _compose() -> void:
 	router = ScreenRouter.new({ScreenLayer.Value.SCREENS: screens_layer,
 		ScreenLayer.Value.POPUPS: popups_layer}, _log)
 	prompts = ScreenPrompts.new(router)
+	_notices = ProfileNotices.new(profile, prompts)
+	_reset = ResetProgressFlow.new(profile, prompts)
 	_scope.own(router.dispose)
 	flow.profile = profile
 	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input,
@@ -118,7 +125,6 @@ func _compose() -> void:
 	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
 	_scope.bag.add(events.lifecycle_changed.subscribe(_on_lifecycle))
 	_scope.bag.add(events.profile_saved.subscribe(_on_profile_saved))
-	menu.play_pressed.connect(_on_play)
 	controls.pause_pressed.connect(pause_panel.open)
 	pause_panel.retry_pressed.connect(_on_retry)
 	pause_panel.home_pressed.connect(_on_home)
@@ -234,7 +240,6 @@ func _start_shell() -> OpStatus.Value:
 	# reading a text first means a broken text source fails this required stage
 	if _texts.text_for("menu.title").is_empty():
 		return OpStatus.Value.FAILED
-	menu.bind(_texts)
 	overlay.bind(_texts)
 	pause_panel.bind(_texts, pause)
 	controls.bind(_texts)
@@ -245,16 +250,25 @@ func _start_shell() -> OpStatus.Value:
 
 
 func _register_screens() -> void:
-	router.register(ScreenId.Value.MENU, func() -> ScreenView: return menu,
-		func(_view: ScreenView) -> ScreenPresenter: return MenuPresenter.new())
+	router.register(ScreenId.Value.HOME, func() -> ScreenView: return menu,
+		func(view: ScreenView) -> ScreenPresenter: return HomePresenter.new(view, _texts, router, _reset))
+	router.register(ScreenId.Value.LEVEL_SELECT,
+		func() -> ScreenView: return level_select_scene.instantiate() if level_select_scene != null else null,
+		func(view: ScreenView) -> ScreenPresenter: return LevelSelectPresenter.new(view, _texts,
+			scenes.catalogue, profile, availability, flow, router, events, _log))
 	router.register(ScreenId.Value.NOTICE,
 		func() -> ScreenView: return notice_scene.instantiate() if notice_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return NoticePresenter.new(view, _texts, prompts))
 	router.register(ScreenId.Value.CONFIRM,
 		func() -> ScreenView: return confirm_scene.instantiate() if confirm_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return ConfirmPresenter.new(view, _texts, prompts))
-	router.confirm_quit = prompts.confirm.bind("confirm.quit", _quit)
+	router.confirm_quit = prompts.confirm.bind("confirm.quit", _save_and_quit)
 	router.modal_changed = _on_modal_changed
+
+
+func _save_and_quit() -> void:
+	_save_now(CommitReason.Value.QUIT)
+	_quit.call()
 
 
 ## While a popup is up the run's controls let go and stop answering.
@@ -303,12 +317,10 @@ func _on_app_state(state: AppState.Value) -> void:
 		AppState.Value.MENU:
 			_left_while_loading = false
 			overlay.hide_cover()
-			router.push_under(ScreenId.Value.MENU)
-			menu.show_message(flow.menu_message_key)
-			_tell_how_loading_went()
+			_show_menu()
 		AppState.Value.LOADING_LEVEL, AppState.Value.UNLOADING:
 			overlay.show_cover()
-			router.remove(ScreenId.Value.MENU)
+			_leave_menu()
 		AppState.Value.IN_RUN:
 			overlay.hide_cover()
 			# a run must not go on behind a popup, or start for a player who looked away
@@ -317,18 +329,21 @@ func _on_app_state(state: AppState.Value) -> void:
 				pause_panel.open()
 
 
-## Said once, the first time the menu appears.
-func _tell_how_loading_went() -> void:
-	if _load_notice_given:
-		return
-	_load_notice_given = true
-	match profile.status:
-		ProfileStatus.Value.RECOVERED_FROM_BACKUP:
-			prompts.notice("save.recovered")
-		ProfileStatus.Value.STARTED_FRESH:
-			prompts.notice("save.started_fresh")
-		ProfileStatus.Value.READ_ONLY:
-			prompts.notice("save.newer_version")
+## Under any popup already up. A run started from the level list returns to it.
+func _show_menu() -> void:
+	if _return_to_levels:
+		router.push_under(ScreenId.Value.LEVEL_SELECT)
+	router.push_under(ScreenId.Value.HOME)
+	if not flow.menu_message_key.is_empty():
+		prompts.notice(flow.menu_message_key)
+	_notices.show_due()
+
+
+func _leave_menu() -> void:
+	if router.holds(ScreenId.Value.HOME):
+		_return_to_levels = router.holds(ScreenId.Value.LEVEL_SELECT)
+	router.remove(ScreenId.Value.LEVEL_SELECT)
+	router.remove(ScreenId.Value.HOME)
 
 
 func _on_profile_saved(info: ProfileSavedInfo) -> void:
@@ -346,10 +361,6 @@ func _save_now(reason: CommitReason.Value) -> void:
 	settings.flush()
 	_log.write(ILog.Category.SAVE, ILog.Level.INFO, "%s save handled in %.1f ms"
 		% [CommitReason.Value.keys()[reason], (_clock.since_start() - started) * 1000.0])
-
-
-func _on_play() -> void:
-	flow.play_level(scenes.catalogue.first_id() if scenes.catalogue != null else "")
 
 
 func _on_retry() -> void:

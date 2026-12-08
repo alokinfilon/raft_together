@@ -33,6 +33,7 @@ func _initialize() -> void:
 	definition.name_key = "level.%s.name" % title
 	definition.tuning = load("res://data/tuning/tuning_default.tres")
 	definition.raft = load("res://data/rafts/raft_basic_01.tres")
+	definition.thumbnail = load("res://art/ui/thumbnail_placeholder.png")
 	definition.prefab = Builder.save(root, scene_path)
 	root.free()
 	if definition.prefab == null or ResourceSaver.save(definition, data_path) != OK:

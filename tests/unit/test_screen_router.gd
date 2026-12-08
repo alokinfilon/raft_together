@@ -42,7 +42,7 @@ func _setup() -> void:
 	for id: int in ScreenId.Value.values():
 		var presenter := Presenter.new()
 		_made[id] = presenter
-		var layer := ScreenLayer.Value.SCREENS if id == ScreenId.Value.MENU else ScreenLayer.Value.POPUPS
+		var layer := ScreenLayer.Value.SCREENS if id == ScreenId.Value.HOME else ScreenLayer.Value.POPUPS
 		_router.register(id, func() -> ScreenView:
 			var view := ScreenView.new()
 			view.layer = layer
@@ -58,25 +58,25 @@ func test_push_enters_once_and_pop_reveals_what_was_covered() -> void:
 	_setup()
 	var seen: Array = []
 	var watch := _router.changed.subscribe(func(top: int) -> void: seen.append(top))
-	check(_router.push(ScreenId.Value.MENU), "pushed")
-	check(not _router.push(ScreenId.Value.MENU), "the same again is ignored")
+	check(_router.push(ScreenId.Value.HOME), "pushed")
+	check(not _router.push(ScreenId.Value.HOME), "the same again is ignored")
 	_router.push(ScreenId.Value.NOTICE)
-	var menu: Presenter = _made[ScreenId.Value.MENU]
+	var menu: Presenter = _made[ScreenId.Value.HOME]
 	equal([menu.entered, menu.exited], [1, 0], "covered, not ended")
-	equal(_shown(), [ScreenId.Value.MENU, ScreenId.Value.NOTICE], "a popup leaves it visible")
+	equal(_shown(), [ScreenId.Value.HOME, ScreenId.Value.NOTICE], "a popup leaves it visible")
 	_router.pop()
 	equal(_made[ScreenId.Value.NOTICE].exited, 1, "the popup ended")
-	equal(_shown(), [ScreenId.Value.MENU], "revealed")
-	equal(seen, [ScreenId.Value.MENU, ScreenId.Value.NOTICE, ScreenId.Value.MENU], "each change told")
+	equal(_shown(), [ScreenId.Value.HOME], "revealed")
+	equal(seen, [ScreenId.Value.HOME, ScreenId.Value.NOTICE, ScreenId.Value.HOME], "each change told")
 	watch.dispose()
 
 
 func test_a_screen_pushed_under_stays_behind_the_popup() -> void:
 	_setup()
 	_router.push(ScreenId.Value.NOTICE)
-	_router.push_under(ScreenId.Value.MENU)
+	_router.push_under(ScreenId.Value.HOME)
 	equal(_router.top(), ScreenId.Value.NOTICE, "still on top")
-	check(_router.view_of(ScreenId.Value.MENU).get_parent() == _screens, "on its own canvas")
+	check(_router.view_of(ScreenId.Value.HOME).get_parent() == _screens, "on its own canvas")
 
 
 func test_back_does_what_the_top_screen_declares() -> void:
@@ -98,12 +98,12 @@ func test_back_does_what_the_top_screen_declares() -> void:
 
 func test_a_screen_that_cannot_be_shown_leaves_the_stack_as_it_was() -> void:
 	_setup()
-	_router.push(ScreenId.Value.MENU)
+	_router.push(ScreenId.Value.HOME)
 	_made[ScreenId.Value.NOTICE].works = false
 	check(not _router.push(ScreenId.Value.NOTICE), "refused")
-	equal([_router.top(), _shown()], [ScreenId.Value.MENU, [ScreenId.Value.MENU]], "unchanged")
+	equal([_router.top(), _shown()], [ScreenId.Value.HOME, [ScreenId.Value.HOME]], "unchanged")
 	var bare := ScreenRouter.new({}, _log)
-	check(not bare.push(ScreenId.Value.MENU), "no screen registered")
+	check(not bare.push(ScreenId.Value.HOME), "no screen registered")
 	equal(_log.levels.count(ILog.Level.ERROR), 2, "both logged")
 
 
@@ -111,13 +111,13 @@ func test_modal_is_told_when_it_starts_and_ends() -> void:
 	_setup()
 	var told: Array = []
 	_router.modal_changed = func(modal: bool) -> void: told.append(modal)
-	_router.push(ScreenId.Value.MENU)
+	_router.push(ScreenId.Value.HOME)
 	_router.push(ScreenId.Value.NOTICE)
 	_router.push(ScreenId.Value.CONFIRM)
 	_router.dispose()
 	equal(told, [true, false], "once each")
-	for presenter: Presenter in _made.values():
-		equal(presenter.exited, 1, "all ended on quit")
+	for id: int in [ScreenId.Value.HOME, ScreenId.Value.NOTICE, ScreenId.Value.CONFIRM]:
+		equal((_made[id] as Presenter).exited, 1, "all ended on quit")
 
 
 func test_two_requests_show_one_then_the_other() -> void:

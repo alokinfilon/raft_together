@@ -8,6 +8,14 @@ var unreadable := false
 var unwritable := false
 
 
+## As on a device where the game has been opened before.
+func welcomed() -> ISaveStore:
+	var profile := PlayerProfile.new()
+	profile.mark_milestone(Milestones.WELCOME_SEEN)
+	files[ISaveStore.File.PRIMARY] = JsonProfileSerializer.new().encode(1, 0.0, profile.snapshot())
+	return self
+
+
 func discard_unfinished() -> void:
 	pass
 

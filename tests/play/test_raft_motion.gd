@@ -196,7 +196,7 @@ func test_a_bad_raft_gives_a_message_instead_of_a_run() -> void:
 	app.scenes.catalogue.level(FLAT).raft.mass = 0.0
 	expected_errors = 2  # the compose and the load each log it
 	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "refused")
-	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
+	equal(app.prompts.showing(), AppFlow.LOAD_FAILED_KEY, "message")
 
 
 func test_a_run_does_not_change_the_definition() -> void:
