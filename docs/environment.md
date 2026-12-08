@@ -143,3 +143,15 @@ Dev only. 167 of 167 tests. **Installed on the phone but not launched** (the pho
 No permissions. Hazards and pickups are packed; tests, tools and docs are not. Build 28 **installed on the phone but not launched by the build step** (the phone was in use). Winning, losing, retry and how touches match what is seen are unverified on a device.
 
 Tests: 184 of 184, in nine of ten further runs. The other run is void: the laptop went into standby during it and tests timed out.
+
+## Builds 31 to 33, Phase 11 (2026-12-08, commit 1b910bd)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 31 | dev | 27.3 MB | yes | yes |
+| 32 | qa | 25.6 MB | yes | no |
+| 33 | release | 25.6 MB | no | no |
+
+No permissions. Retry time and memory growth over ten retries are not measured on a device.
+
+Tests: 198 of 198.
