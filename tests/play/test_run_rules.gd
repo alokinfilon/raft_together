@@ -19,13 +19,9 @@ class Steady extends IIntentSource:
 func _start(source: IIntentSource, changes: Dictionary = {}) -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	var dev := app.dev as DevAccess
-	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
-		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = 0.1
-		copy.recovery_seconds = 0.5
-		for property: StringName in changes:
-			copy.set(property, changes[property])
-		return copy)
+	var wanted := {&"countdown_seconds": 0.1, &"recovery_seconds": 0.5}
+	wanted.merge(changes, true)
+	use_fixtures(app, wanted)
 	dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)
 	spawned.append(app)
 	tree.root.add_child(app)
@@ -35,7 +31,7 @@ func _start(source: IIntentSource, changes: Dictionary = {}) -> AppRoot:
 
 func _drive(source: IIntentSource, changes: Dictionary = {}) -> AppRoot:
 	var app: AppRoot = await _start(source, changes)
-	equal(await app.flow.play_level_async("level.test.flat"), OpStatus.Value.SUCCEEDED, "play")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "play")
 	await _until_phase(app, RunPhase.Value.ACTIVE)
 	return app
 
@@ -83,7 +79,7 @@ func test_an_empty_raft_stops_being_pushed_and_the_run_goes_on() -> void:
 func test_a_pause_freezes_the_countdown_the_recovery_and_the_energy() -> void:
 	var source := Steady.new()
 	var app: AppRoot = await _start(source, {&"countdown_seconds": 0.5})
-	await app.flow.play_level_async("level.test.flat")
+	await app.flow.play_level_async(FLAT)
 	var run := app.scenes.current_run
 	await _ticks(5)
 	app.menu.pause_button.pressed.emit()
@@ -187,14 +183,14 @@ func test_out_of_bounds_puts_the_raft_back_at_the_start() -> void:
 func test_invalid_tuning_gives_a_message_instead_of_a_run() -> void:
 	var app: AppRoot = await _start(Steady.new(), {&"energy_max": 0.0})
 	expected_errors = 2  # the compose and the load each log it
-	equal(await app.flow.play_level_async("level.test.flat"), OpStatus.Value.FAILED, "refused")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "refused")
 	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
 
 
 func test_a_run_does_not_change_the_tuning() -> void:
 	var source := Steady.new()
 	var app: AppRoot = await _drive(source)
-	var before := app.scenes.tuning.energy_start
+	var before := app.scenes.catalogue.level(FLAT).tuning.energy_start
 	source.intent = RaftIntent.new(0.0, true)
 	await _ticks(20)
-	equal(app.scenes.tuning.energy_start, before, "unchanged")
+	equal(app.scenes.catalogue.level(FLAT).tuning.energy_start, before, "unchanged")

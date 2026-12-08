@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## The raft definition, and what the content scenes must contain.
 
 const RAFT := "res://data/rafts/raft_basic_01.tres"
-const LEVEL := "res://scenes/levels/test_water_flat.tscn"
+const LEVEL := "res://tests/fixtures/levels/test_flat.tscn"
 
 
 func test_the_shipped_raft_is_usable() -> void:

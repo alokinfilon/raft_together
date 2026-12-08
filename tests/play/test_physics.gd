@@ -61,15 +61,12 @@ func _drive(source: IIntentSource) -> AppRoot:
 	_log = RecordingLog.new()
 	var log := _log
 	dev.wrap(&"log", func(_real: ILog) -> ILog: return log)
-	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
-		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = 0.1
-		return copy)
+	use_fixtures(app, {&"countdown_seconds": 0.1})
 	dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)
 	spawned.append(app)
 	tree.root.add_child(app)
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
-	await app.flow.play_level_async("level.test.flat")
+	await app.flow.play_level_async(FLAT)
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	return app
 

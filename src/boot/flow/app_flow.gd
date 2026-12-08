@@ -61,9 +61,22 @@ func apply_result(result: RunResult) -> void:
 		present_result.call(result)
 
 
-## There is one level until Phase 9, so next plays it again.
+## The level after this one in the catalogue; after the last, the menu.
 func next_async() -> OpStatus.Value:
-	return await retry_async()
+	if state != AppState.Value.IN_RUN:
+		return _refuse("next")
+	var following := _scenes.catalogue.next_id(_level_id)
+	if following.is_empty():
+		return await go_home_async()
+	_level_id = following
+	_move(AppState.Value.UNLOADING)
+	return await _load_async()
+
+
+## Gives up on a level that is still loading.
+func cancel_load() -> void:
+	if state == AppState.Value.LOADING_LEVEL:
+		_scenes.cancel_load()
 
 
 func go_home_async() -> OpStatus.Value:
@@ -87,7 +100,7 @@ func _finish_load_async(status: OpStatus.Value) -> OpStatus.Value:
 		_move(AppState.Value.IN_RUN)
 	else:
 		await _scenes.unload_run_async()
-		menu_message_key = LOAD_FAILED_KEY
+		menu_message_key = "" if status == OpStatus.Value.CANCELLED else LOAD_FAILED_KEY
 		_move(AppState.Value.MENU)
 	return status
 

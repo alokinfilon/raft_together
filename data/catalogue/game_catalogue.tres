@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GameCatalogue" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="1_yf71f"]
+[ext_resource type="Resource" path="res://data/levels/level_greybox_01.tres" id="2_27xyd"]
+[ext_resource type="Resource" path="res://data/levels/level_greybox_02.tres" id="3_ryegs"]
+[ext_resource type="Script" path="res://src/gameplay/content/game_catalogue.gd" id="4_a4veu"]
+
+[resource]
+script = ExtResource("4_a4veu")
+levels = Array[ExtResource("1_yf71f")]([ExtResource("2_27xyd"), ExtResource("3_ryegs")])
+reserved_ids = PackedStringArray()

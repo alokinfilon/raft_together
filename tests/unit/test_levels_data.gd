@@ -1,0 +1,102 @@
+extends "res://tests/test_case.gd"
+## The catalogue, the content provider and the level validator.
+
+const LevelRules := preload("res://tools/checks/level_rules.gd")
+const RecordingLog := preload("res://tests/support/recording_log.gd")
+const GAME := "res://data/catalogue/game_catalogue.tres"
+const TICK := 0.02
+
+
+func test_every_listed_level_is_valid() -> void:
+	for path: String in [GAME, FIXTURES]:
+		var catalogue := load(path) as GameCatalogue
+		check(catalogue.levels.size() >= 2, "two levels in " + path)
+		equal(LevelRules.catalogue_problems(catalogue, TICK), PackedStringArray(), path)
+
+
+func test_the_game_lists_every_level_file_and_no_fixture() -> void:
+	var catalogue := load(GAME) as GameCatalogue
+	var listed := catalogue.levels.map(func(l: LevelDefinition) -> String: return l.resource_path)
+	for file in DirAccess.get_files_at("res://data/levels"):
+		if file.ends_with(".tres"):
+			check(listed.has("res://data/levels/" + file), file + " is not in the catalogue")
+	for level in catalogue.levels:
+		check(not level.id.contains("fixture") and not level.resource_path.contains("tests/"), level.id)
+		check(not level.prefab.resource_path.contains("tests/"), level.prefab.resource_path)
+
+
+func _broken(change: Callable, expected: String) -> void:
+	var level := (load(GAME) as GameCatalogue).levels[0].prefab.instantiate() as LevelRoot
+	change.call(level)
+	var found := LevelRules.root_problems(level, 12.0, TICK)
+	check(", ".join(found).contains(expected), "expected '%s', got %s" % [expected, found])
+	level.free()
+
+
+func test_each_kind_of_broken_level_fails() -> void:
+	_broken(func(l: LevelRoot) -> void: l.start = null, "no start")
+	_broken(func(l: LevelRoot) -> void: l.finish = null, "no finish")
+	_broken(func(l: LevelRoot) -> void: l.checkpoints[0] = null, "has a hole")
+	_broken(func(l: LevelRoot) -> void: l.checkpoints.remove_at(0), "press Collect")
+	_broken(func(l: LevelRoot) -> void: l.checkpoints.reverse(), "is numbered")
+	_broken(func(l: LevelRoot) -> void: l.finish.collision_layer = PhysicsLayers.PICKUP, "wrong layer")
+	_broken(func(l: LevelRoot) -> void: l.finish.position.z = -900.0, "finish is outside")
+	_broken(func(l: LevelRoot) -> void:
+		((l.finish.get_node(^"Shape") as CollisionShape3D).shape as BoxShape3D).size.z = 0.1, "deep along the course")
+	_broken(func(l: LevelRoot) -> void: l.add_child(Camera3D.new()), "does not belong")
+	_broken(func(l: LevelRoot) -> void:
+		var hazard := HazardComponent.new()
+		hazard.collision_layer = PhysicsLayers.HAZARD
+		hazard.collision_mask = PhysicsLayers.RAFT
+		var holder := CollisionShape3D.new()
+		holder.shape = BoxShape3D.new()
+		hazard.add_child(holder)
+		l.add_child(hazard)
+		l.hazards.append(hazard), "covers the start")
+	# the validator changed nothing in the shared prefab
+	equal(LevelRules.catalogue_problems(load(GAME), TICK), PackedStringArray(), "still valid")
+	var plain := Node3D.new()
+	equal(LevelRules.root_problems(plain, 12.0, TICK).size(), 1, "not a level")
+	plain.free()
+
+
+func test_ids_and_the_catalogue_are_checked() -> void:
+	var catalogue := GameCatalogue.new()
+	var a := LevelDefinition.new()
+	a.id = "Level One"
+	var b := LevelDefinition.new()
+	b.id = "level.old"
+	catalogue.levels = [a, b, b]
+	catalogue.reserved_ids = PackedStringArray(["level.old"])
+	equal(a.id_problems().size(), 1, "format")
+	check(catalogue.problems().size() >= 2, str(catalogue.problems()))
+	equal(catalogue.next_id("Level One"), "level.old", "next")
+	equal(catalogue.next_id("level.missing"), "", "unknown")
+
+
+func test_collect_finds_what_the_level_holds() -> void:
+	var level := (load(GAME) as GameCatalogue).levels[0].prefab.instantiate() as LevelRoot
+	level.checkpoints.clear()
+	level.finish = null
+	level.collect()
+	equal(level.checkpoints.size(), 2, "checkpoints")
+	check(level.finish != null and level.start != null and not level.waypoints.is_empty(), "the rest")
+	level.free()
+
+
+func test_the_provider_keeps_its_contract() -> void:
+	var log := RecordingLog.new()
+	var provider := DirectContentProvider.new(tree.process_frame, log)
+	var thing := Resource.new()
+	provider.register("a.b", thing)
+	provider.register("a.b", Resource.new())
+	equal(log.levels.count(ILog.Level.ERROR), 1, "the second registration is logged")
+	var lease: ContentLease = await provider.load_async("a.b", CancelFlag.new())
+	check(lease.content() == thing, "the first is kept")
+	lease.dispose()
+	lease.dispose()
+	check(lease.content() == null, "gone after dispose")
+	check(await provider.load_async("a.missing", CancelFlag.new()) == null, "unknown id")
+	var cancelled := CancelFlag.new()
+	cancelled.cancel()
+	check(await provider.load_async("a.b", cancelled) == null, "cancelled")

@@ -20,8 +20,7 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 		return ComposeResult.new(OpStatus.Value.FAILED, null, "no play scene")
 	var missing := _missing(request)
 	if not missing.is_empty():
-		_log.failure(ILog.Category.RUN, "compose", missing)
-		return ComposeResult.new(OpStatus.Value.FAILED, null, missing)
+		return _failed(request, missing)
 
 	var events := RunEvents.new(_log)
 	var machine := RunStateMachine.new(events, _log)
@@ -30,9 +29,9 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	# first, so that no one else reacts to a result before it is applied
 	if request.on_finished.is_valid():
 		scope.bag.add(events.run_finished.subscribe(request.on_finished))
-	var rules := request.tuning.to_rules()
+	var rules := request.level.tuning.to_rules()
 	scope.energy = EnergyModel.new(rules)
-	scope.referee = RunReferee.new(rules, scope.energy, machine, events, scope.run_id, request.level_id, _log)
+	scope.referee = RunReferee.new(rules, scope.energy, machine, events, scope.run_id, request.level.id, _log)
 
 	# a new attempt starts with nothing held; so do a pause and the start of play
 	var source := request.intent
@@ -50,28 +49,41 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	play_root.add_child(run_root)
 	scope.own(_remove.bind(run_root))
 
-	var level := request.level_prefab.instantiate() as Node3D
+	var instance := request.level_prefab.instantiate()
+	var level := instance as LevelRoot
+	var wrong := "the level's root is not a LevelRoot" if level == null else ", ".join(level.problems())
+	if not wrong.is_empty():
+		instance.free()
+		scope.dispose()
+		return _failed(request, wrong)
+	var definition := request.level.raft
+	var raft := definition.prefab.instantiate()
+	var motor := raft as RaftMotor
+	if motor == null:
+		raft.free()
+		instance.free()
+		scope.dispose()
+		return _failed(request, "the raft needs a motor")
+
 	request.anchor.level_slot.add_child(level)
 	scope.own(_remove.bind(level))
-	var start := level.get_node_or_null(^"Start") as Node3D
-	var motor := request.raft.prefab.instantiate() as RaftMotor
-	if start == null or motor == null:
-		if motor != null:
-			motor.free()
-		scope.dispose()
-		_log.failure(ILog.Category.RUN, "compose", "the level needs a Start and the raft a motor")
-		return ComposeResult.new(OpStatus.Value.FAILED, null, "bad content")
+	scope.level = level
+	_number(level)
 	request.anchor.level_slot.add_child(motor)
 	scope.own(_remove.bind(motor))
-	motor.construct(request.raft, RaftPose.new(start.global_position, start.global_rotation.y), _log, scope.contacts)
+	motor.construct(definition, _pose(level.start), _log, scope.contacts,
+		level.global_transform * level.play_bounds)
 	scope.motor = motor
 	request.anchor.camera.bind(motor)
 	scope.own(request.anchor.camera.unbind)
 
+	var checkpoints: Array[RaftPose] = []
+	for marker in level.checkpoints:
+		checkpoints.append(_pose(marker))
 	var movers: Array[IRunMover] = []
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
-	ticker.construct(machine, source, motor, movers, scope.referee, scope.contacts, _log)
+	ticker.construct(machine, source, motor, movers, scope.referee, scope.contacts, _log, checkpoints)
 	run_root.add_child(ticker)
 	scope.ticker = ticker
 
@@ -88,13 +100,31 @@ func _missing(request: RunRequest) -> String:
 		return "no intent source"
 	if request.anchor == null or not request.anchor.is_complete():
 		return "no play scene anchor"
+	if request.level == null:
+		return "no level definition"
 	if request.level_prefab == null:
-		return "no level"
-	if request.raft == null:
-		return "no raft"
-	if request.tuning == null:
-		return "no tuning"
-	return ", ".join(request.raft.problems() + request.tuning.problems())
+		return "no level prefab"
+	return ", ".join(request.level.problems())
+
+
+func _failed(request: RunRequest, why: String) -> ComposeResult:
+	var id := request.level.id if request.level != null else "?"
+	_log.failure(ILog.Category.RUN, "compose " + id, why)
+	return ComposeResult.new(OpStatus.Value.FAILED, null, why)
+
+
+## Ids in the order of the level's own lists, so they are the same every time.
+func _number(level: LevelRoot) -> void:
+	var next := 1
+	level.finish.entity_id = next
+	for list: Array in [level.checkpoints, level.hazards, level.pickups]:
+		for component: Area3D in list:
+			next += 1
+			component.set(&"entity_id", next)
+
+
+func _pose(node: Node3D) -> RaftPose:
+	return RaftPose.new(node.global_position, node.global_rotation.y)
 
 
 ## Deactivated at once; destroyed at the end of the frame.

@@ -53,7 +53,7 @@ func test_only_the_listed_layer_pairs_touch() -> void:
 
 func test_every_scene_follows_the_collider_rules() -> void:
 	var checked := 0
-	for path in _scenes("res://scenes"):
+	for path in _scenes("res://scenes") + _scenes("res://tests/fixtures"):
 		var instance := (load(path) as PackedScene).instantiate()
 		equal(PhysicsRules.problems(instance, _fastest_raft(), _tick_seconds()), PackedStringArray(), path)
 		instance.free()

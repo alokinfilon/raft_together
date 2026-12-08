@@ -1,0 +1,332 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/level_root.gd" id="1_rcufo"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/checkpoint_marker.gd" id="2_s0a3x"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/finish_zone.gd" id="3_do5ph"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8noov"]
+albedo_color = Color(0.18, 0.5, 0.75, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_s7vfj"]
+material = SubResource("StandardMaterial3D_8noov")
+size = Vector2(80, 164)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a36ty"]
+size = Vector3(2, 4, 44.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a2c3q"]
+albedo_color = Color(0.86, 0.74, 0.47, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0dkt3"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 44.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0nygt"]
+size = Vector3(2, 4, 39.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jg4l1"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 39.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_843t1"]
+size = Vector3(2, 4, 36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_le4sy"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dar04"]
+size = Vector3(2, 4, 36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_moppt"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ixxc8"]
+size = Vector3(2, 4, 29.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8dq3p"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 29.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rlaj7"]
+size = Vector3(2, 4, 34.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pj86g"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 34.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qkjc7"]
+size = Vector3(2, 4, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lkb0h"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8g4fl"]
+size = Vector3(2, 4, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cqlbh"]
+material = SubResource("StandardMaterial3D_a2c3q")
+size = Vector3(2, 1.6, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0smi1"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v0vt4"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2daw"]
+albedo_color = Color(0.9, 0.3, 0.25, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_ghske"]
+material = SubResource("StandardMaterial3D_k2daw")
+radius = 0.4
+height = 0.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ce80v"]
+size = Vector3(20, 2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lj6tu"]
+albedo_color = Color(0.98, 0.8, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_42icu"]
+material = SubResource("StandardMaterial3D_lj6tu")
+size = Vector3(0.6, 7.5, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kki2b"]
+material = SubResource("StandardMaterial3D_lj6tu")
+size = Vector3(19, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sa4yj"]
+size = Vector3(20, 2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n6xdt"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f68aw"]
+material = SubResource("StandardMaterial3D_n6xdt")
+size = Vector3(0.6, 7.5, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hlgfy"]
+material = SubResource("StandardMaterial3D_n6xdt")
+size = Vector3(19, 0.5, 0.3)
+
+[node name="TestObstacle" type="Node3D" unique_id=1721180953 node_paths=PackedStringArray("start", "finish", "checkpoints", "waypoints")]
+script = ExtResource("1_rcufo")
+start = NodePath("Start")
+finish = NodePath("Markers/Finish")
+checkpoints = [NodePath("Markers/Checkpoint1")]
+waypoints = [NodePath("Waypoints/W0"), NodePath("Waypoints/W1"), NodePath("Waypoints/W2"), NodePath("Waypoints/W3")]
+play_bounds = AABB(-12, -2, -102, 40, 4, 124)
+
+[node name="Start" type="Marker3D" parent="." unique_id=1357597358]
+
+[node name="Course" type="Node3D" parent="." unique_id=561870695]
+
+[node name="Water" type="MeshInstance3D" parent="Course" unique_id=1743214641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -40)
+mesh = SubResource("PlaneMesh_s7vfj")
+
+[node name="Banks" type="StaticBody3D" parent="Course" unique_id=219587732]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Left0" type="CollisionShape3D" parent="Course/Banks" unique_id=1365050604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 1, -11.375)
+shape = SubResource("BoxShape3D_a36ty")
+
+[node name="Left0Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=1241473651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.4, -11.375)
+mesh = SubResource("BoxMesh_0dkt3")
+
+[node name="Right0" type="CollisionShape3D" parent="Course/Banks" unique_id=1307805779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1, -8.625)
+shape = SubResource("BoxShape3D_0nygt")
+
+[node name="Right0Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=520262373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.4, -8.625)
+mesh = SubResource("BoxMesh_jg4l1")
+
+[node name="Left1" type="CollisionShape3D" parent="Course/Banks" unique_id=1902478747]
+transform = Transform3D(0.88235295, 0, -0.47058824, 0, 1, 0, 0.47058824, 0, 0.88235295, -3, 1, -47.75)
+shape = SubResource("BoxShape3D_843t1")
+
+[node name="Left1Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=976958452]
+transform = Transform3D(0.88235295, 0, -0.47058824, 0, 1, 0, 0.47058824, 0, 0.88235295, -3, 0.4, -47.75)
+mesh = SubResource("BoxMesh_le4sy")
+
+[node name="Right1" type="CollisionShape3D" parent="Course/Banks" unique_id=1242608680]
+transform = Transform3D(0.88235295, 0, -0.47058824, 0, 1, 0, 0.47058824, 0, 0.88235295, 19, 1, -42.25)
+shape = SubResource("BoxShape3D_dar04")
+
+[node name="Right1Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=1527411234]
+transform = Transform3D(0.88235295, 0, -0.47058824, 0, 1, 0, 0.47058824, 0, 0.88235295, 19, 0.4, -42.25)
+mesh = SubResource("BoxMesh_moppt")
+
+[node name="Left2" type="CollisionShape3D" parent="Course/Banks" unique_id=785762210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, -76.375)
+shape = SubResource("BoxShape3D_ixxc8")
+
+[node name="Left2Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=368610355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.4, -76.375)
+mesh = SubResource("BoxMesh_8dq3p")
+
+[node name="Right2" type="CollisionShape3D" parent="Course/Banks" unique_id=1627488242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1, -73.625)
+shape = SubResource("BoxShape3D_rlaj7")
+
+[node name="Right2Mesh" type="MeshInstance3D" parent="Course/Banks" unique_id=1090308066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0.4, -73.625)
+mesh = SubResource("BoxMesh_pj86g")
+
+[node name="Back" type="CollisionShape3D" parent="Course/Banks" unique_id=1533804156]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1, 10)
+shape = SubResource("BoxShape3D_qkjc7")
+
+[node name="BackMesh" type="MeshInstance3D" parent="Course/Banks" unique_id=614131222]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.4, 10)
+mesh = SubResource("BoxMesh_lkb0h")
+
+[node name="Far" type="CollisionShape3D" parent="Course/Banks" unique_id=1336391741]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 16, 1, -90)
+shape = SubResource("BoxShape3D_8g4fl")
+
+[node name="FarMesh" type="MeshInstance3D" parent="Course/Banks" unique_id=672613920]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 16, 0.4, -90)
+mesh = SubResource("BoxMesh_cqlbh")
+
+[node name="Rock" type="StaticBody3D" parent="Course" unique_id=592166150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, -18)
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Course/Rock" unique_id=179998459]
+shape = SubResource("BoxShape3D_0smi1")
+
+[node name="Mesh" type="MeshInstance3D" parent="Course/Rock" unique_id=763180483]
+mesh = SubResource("BoxMesh_v0vt4")
+
+[node name="Decoration" type="Node3D" parent="." unique_id=541890847]
+
+[node name="BuoyL0" type="MeshInstance3D" parent="Decoration" unique_id=1374239061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -10)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR0" type="MeshInstance3D" parent="Decoration" unique_id=617118793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -10)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL1" type="MeshInstance3D" parent="Decoration" unique_id=942274942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -20)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR1" type="MeshInstance3D" parent="Decoration" unique_id=60392227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -20)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL2" type="MeshInstance3D" parent="Decoration" unique_id=2055778370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -30)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR2" type="MeshInstance3D" parent="Decoration" unique_id=1962584554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -30)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL3" type="MeshInstance3D" parent="Decoration" unique_id=1574798407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5882354, 0.2, -41.647057)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR3" type="MeshInstance3D" parent="Decoration" unique_id=688409855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.2, -36)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL4" type="MeshInstance3D" parent="Decoration" unique_id=550158481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.117647, 0.2, -50.470585)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR4" type="MeshInstance3D" parent="Decoration" unique_id=1475326444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.705883, 0.2, -44.82353)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL5" type="MeshInstance3D" parent="Decoration" unique_id=950606987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.823529, 0.2, -59.294117)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR5" type="MeshInstance3D" parent="Decoration" unique_id=1940308617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.411766, 0.2, -53.64706)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL6" type="MeshInstance3D" parent="Decoration" unique_id=465921765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.2, -66)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR6" type="MeshInstance3D" parent="Decoration" unique_id=1200486921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.2, -66)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyL7" type="MeshInstance3D" parent="Decoration" unique_id=1582156900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.2, -76)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="BuoyR7" type="MeshInstance3D" parent="Decoration" unique_id=1641733820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.2, -76)
+mesh = SubResource("SphereMesh_ghske")
+
+[node name="Markers" type="Node3D" parent="." unique_id=714108270]
+
+[node name="Checkpoint1" type="Area3D" parent="Markers" unique_id=1689101858]
+transform = Transform3D(0.88235295, 0, -0.47058824, 0, 1, 0, 0.47058824, 0, 0.88235295, 2.3529413, 0, -34.411766)
+collision_layer = 8
+script = ExtResource("2_s0a3x")
+
+[node name="Shape" type="CollisionShape3D" parent="Markers/Checkpoint1" unique_id=311899499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_ce80v")
+
+[node name="PostLeft" type="MeshInstance3D" parent="Markers/Checkpoint1" unique_id=521602961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 3.75, 0)
+mesh = SubResource("BoxMesh_42icu")
+
+[node name="PostRight" type="MeshInstance3D" parent="Markers/Checkpoint1" unique_id=840419244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.75, 0)
+mesh = SubResource("BoxMesh_42icu")
+
+[node name="Bar" type="MeshInstance3D" parent="Markers/Checkpoint1" unique_id=308604944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+mesh = SubResource("BoxMesh_kki2b")
+
+[node name="Finish" type="Area3D" parent="Markers" unique_id=1057990115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -91)
+collision_layer = 8
+script = ExtResource("3_do5ph")
+
+[node name="Shape" type="CollisionShape3D" parent="Markers/Finish" unique_id=910248909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_sa4yj")
+
+[node name="PostLeft" type="MeshInstance3D" parent="Markers/Finish" unique_id=1083137615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 3.75, 0)
+mesh = SubResource("BoxMesh_f68aw")
+
+[node name="PostRight" type="MeshInstance3D" parent="Markers/Finish" unique_id=33070053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.75, 0)
+mesh = SubResource("BoxMesh_f68aw")
+
+[node name="Bar" type="MeshInstance3D" parent="Markers/Finish" unique_id=113198043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+mesh = SubResource("BoxMesh_hlgfy")
+
+[node name="Waypoints" type="Node3D" parent="." unique_id=1425919276]
+
+[node name="W0" type="Marker3D" parent="Waypoints" unique_id=1009235992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="W1" type="Marker3D" parent="Waypoints" unique_id=280765383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+
+[node name="W2" type="Marker3D" parent="Waypoints" unique_id=1670167547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -60)
+
+[node name="W3" type="Marker3D" parent="Waypoints" unique_id=745909836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -90)

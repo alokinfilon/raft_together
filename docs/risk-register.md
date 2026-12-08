@@ -10,11 +10,13 @@
 | Office firewall blocks large-file uploads to GitHub | Dev A | use another network when the first binary asset is added | first binary asset |
 | Prebuilt export template fixes the API levels and cannot produce an app bundle | Dev A | switch to a Gradle build | Phase 34 |
 | Godot installed under a downloads folder | Dev A | move to a permanent folder and update `GODOT_PATH` | soon |
-| Boot stages for platform, settings, profile, audio, catalogue and input do nothing yet | Dev A | the order is fixed and logged | Phases 4, 5, 9, 13, 19 |
+| Boot stages for platform, settings, profile, audio and input do nothing yet | Dev A | the order is fixed and logged | Phases 4, 5, 13, 19 |
 | Placeholder menu, and screen text shows raw keys | Dev B | decision 0003 | Phase 15 |
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
-| `RunRequest` takes the level, raft and tuning straight from `AppRoot`; no catalogue | Dev A | validated when the run is composed | Phase 9 |
+| `LevelDefinition` and the catalogue are minimal; the catalogue loads every level scene at boot | Dev A | `level_rules.gd` checks each level; content is reached through the provider | Phases 14, 23 |
+| Hazard, pickup, finish, checkpoint and spawner nodes are empty shells | Dev A | layers and shapes are validated | Phases 10, 11 |
+| Load, retry and home have not been timed or cycled on a phone | Dev A | load time is logged; leases and node counts are tested | before Phase 10 content, then Phase 30 |
 | Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
 | Memory per frame and retry memory growth are not measured | Dev A | tests check node and subscriber counts only | Phase 30 |
@@ -26,12 +28,12 @@
 | Trigger depth rule uses raft speed only, not moving hazards | Dev A | physics-settings.md | Phase 10 |
 | 50 Hz, the speed cap and physics time are unmeasured on a phone | Dev A | order probe button; device checks | Phase 30 |
 | Failure and refill rules are defaults nobody has played | both | one data file; decision 0007 | first playtest |
-| No finish or hazard in the world: only development buttons can end a run | Dev A | rules tested without a scene | Phase 10 |
-| Every checkpoint respawns at the start | Dev A | decision 0007 | Phase 9 |
+| The finish is in the world but does nothing yet: only development buttons can end a run | Dev A | rules tested without a scene | Phase 10 |
+| Energy limits average speed to about 3 m/s while thrust is held, which may feel slow | both | one data file; level length can follow | first playtest |
 | Results are not saved | Dev A | applied once per run id | Phase 13 |
 | `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |
 | Placeholder run readout and result screen | Dev B | decision 0007 | Phases 15, 17 |
-| `RaftDefinition`, `PlaySceneAnchor` and the test water are minimal | Dev A | tests check what each must contain | Phases 9, 14 |
+| `RaftDefinition` and `PlaySceneAnchor` are minimal; levels are grey boxes | Dev A | tests check what each must contain | Phases 14, 23 |
 | Flat support: no drops, ramps or jumps; handling values untuned | Dev A | decision 0008, physics-settings.md | before Phase 23 |
 | Follow camera has no collision, shake or settings | Dev B | decision 0006 | Phase 21 |
 | Handling values are untuned first targets | both | one data file | first playtest |

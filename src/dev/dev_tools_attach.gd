@@ -3,6 +3,7 @@ extends RefCounted
 
 const Readout := preload("res://src/dev/overlay/run_state_readout.gd")
 const Cheats := preload("res://src/dev/cheats/run_cheats.gd")
+const Hook := preload("res://src/boot/flow/play_any_scene_hook.gd")
 
 
 func attach(context: DevContext) -> void:
@@ -12,3 +13,20 @@ func attach(context: DevContext) -> void:
 	var cheats := Cheats.new()
 	cheats.construct(context)
 	context.host.add_child(cheats)
+	_open_editor_level(context)
+
+
+## After F6 on the play scene: one level, once the menu is up.
+func _open_editor_level(context: DevContext) -> void:
+	var window := context.host.get_tree().root
+	if not window.has_meta(Hook.START_LEVEL):
+		return
+	var wanted: String = window.get_meta(Hook.START_LEVEL)
+	window.remove_meta(Hook.START_LEVEL)
+	var once: Array[Subscription] = []
+	once.append(context.events.app_state_changed.subscribe(func(state: AppState.Value) -> void:
+		if state == AppState.Value.MENU:
+			once[0].dispose()
+			once.clear()  # the handler holds this list: break the cycle
+			var id := wanted if not wanted.is_empty() else context.scenes.catalogue.first_id()
+			context.flow.play_level_async.call_deferred(id)))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
@@ -7,9 +7,7 @@
 [ext_resource type="Script" path="res://src/ui/screens/boot_error_panel.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_pause.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/temp_controls.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/levels/test_water_flat.tscn" id="8"]
-[ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="9"]
-[ext_resource type="Resource" path="res://data/tuning/tuning_default.tres" id="10"]
+[ext_resource type="Resource" path="res://data/catalogue/game_catalogue.tres" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_run_readout.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_result.tscn" id="12"]
 
@@ -29,9 +27,7 @@ pause_panel = NodePath("PopupsLayer/PlaceholderPause")
 controls = NodePath("HudLayer/TempControls")
 run_readout = NodePath("HudLayer/PlaceholderRunReadout")
 result_panel = NodePath("PopupsLayer/PlaceholderResult")
-test_level = ExtResource("8")
-raft = ExtResource("9")
-tuning = ExtResource("10")
+catalogue = ExtResource("8")
 
 [node name="ShellCamera" type="Camera3D" parent="."]
 environment = SubResource("Environment_shell")

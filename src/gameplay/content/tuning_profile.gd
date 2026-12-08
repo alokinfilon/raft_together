@@ -1,9 +1,8 @@
 class_name TuningProfile
-extends Resource
+extends ContentDefinition
 ## The rule values of a run, as data. Read only: a run works on its own copy.
 ## Minimal until Phases 9 and 14.
 
-@export var id := ""
 @export_group("Timers in seconds")
 @export var countdown_seconds := 3.0
 @export var recovery_seconds := 1.5

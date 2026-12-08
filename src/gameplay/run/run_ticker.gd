@@ -22,13 +22,15 @@ var _frame := -1
 var _in_frame := 0
 var _source: IIntentSource
 var _motor: RaftMotor
+## Where each checkpoint puts the raft.
+var _checkpoints: Array[RaftPose] = []
 var _post_due := false
 var _stopped := true
 
 
 func construct(machine: RunStateMachine, source: IIntentSource, motor: RaftMotor,
 		movers: Array[IRunMover], referee: RunReferee,
-		contacts: ContactResolver, log: ILog) -> void:
+		contacts: ContactResolver, log: ILog, checkpoints: Array[RaftPose] = []) -> void:
 	_machine = machine
 	_source = source
 	_motor = motor
@@ -36,6 +38,7 @@ func construct(machine: RunStateMachine, source: IIntentSource, motor: RaftMotor
 	_referee = referee
 	_contacts = contacts
 	_log = log
+	_checkpoints = checkpoints
 	_stopped = false
 
 
@@ -63,9 +66,12 @@ func _physics_process(delta: float) -> void:
 	tick += 1
 	_watch_catch_up()
 	applied = _referee.gate(_source.sample(tick))
-	# every checkpoint is the start until Phase 9 gives levels their own
-	if _referee.take_respawn() != RunReferee.NO_RESPAWN:
-		_motor.respawn()
+	var checkpoint := _referee.take_respawn()
+	if checkpoint != RunReferee.NO_RESPAWN:
+		if checkpoint >= 0 and checkpoint < _checkpoints.size():
+			_motor.teleport(_checkpoints[checkpoint])
+		else:
+			_motor.respawn()
 	_motor.apply(applied)
 	var run_time := tick * delta
 	for mover in _movers:

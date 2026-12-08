@@ -11,10 +11,7 @@ const TICKS := 8
 func _start(source: IIntentSource = null) -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	var dev := app.dev as DevAccess
-	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
-		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = TICKS / 50.0
-		return copy)
+	use_fixtures(app, {&"countdown_seconds": TICKS / 50.0})
 	if source != null:
 		dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)
 	spawned.append(app)
@@ -25,7 +22,7 @@ func _start(source: IIntentSource = null) -> AppRoot:
 
 func _play(source: IIntentSource = null) -> AppRoot:
 	var app: AppRoot = await _start(source)
-	equal(await app.flow.play_level_async("test"), OpStatus.Value.SUCCEEDED, "play")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "play")
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	return app
 
@@ -79,7 +76,7 @@ func test_the_countdown_is_neutral_and_the_table_applies_after_it() -> void:
 	for tick in 200:
 		source.table[tick] = RaftIntent.new(0.5, true, 3)
 	var app: AppRoot = await _start(source)
-	await app.flow.play_level_async("test")
+	await app.flow.play_level_async(FLAT)
 	await _physics_frames(2)
 	var ticker := app.scenes.current_run.ticker
 	equal(app.scenes.current_run.phase, RunPhase.Value.COUNTDOWN, "counting")
@@ -92,7 +89,7 @@ func test_the_countdown_is_neutral_and_the_table_applies_after_it() -> void:
 func test_the_source_is_reset_at_compose_go_pause_and_disposal() -> void:
 	var source := ScriptedIntentSource.new()
 	var app: AppRoot = await _start(source)
-	await app.flow.play_level_async("test")
+	await app.flow.play_level_async(FLAT)
 	var at_compose := source.resets
 	check(at_compose >= 1, "compose")
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
@@ -108,7 +105,7 @@ func test_without_a_source_a_run_does_not_start() -> void:
 	var app: AppRoot = await _start()
 	app.scenes.intent = null
 	expected_errors = 2  # the compose and the load each log it
-	equal(await app.flow.play_level_async("test"), OpStatus.Value.FAILED, "refused")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "refused")
 	equal(app.flow.state, AppState.Value.MENU, "the menu still works")
 	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "with a message")
 
@@ -155,7 +152,7 @@ func test_background_releases_held_thrust_until_a_new_press() -> void:
 func test_controls_are_hidden_outside_a_run() -> void:
 	var app: AppRoot = await _start()
 	check(not app.controls.visible, "menu")
-	await app.flow.play_level_async("test")
+	await app.flow.play_level_async(FLAT)
 	check(app.controls.visible, "run")
 	await app.flow.go_home_async()
 	check(not app.controls.visible, "home again")

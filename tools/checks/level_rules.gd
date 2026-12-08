@@ -1,0 +1,103 @@
+extends RefCounted
+## Level validator v1. Works on a level that is not in the tree.
+
+const PhysicsRules := preload("physics_rules.gd")
+
+## How far from a hazard the start must be, about half a raft.
+const START_CLEARANCE := 2.0
+
+
+static func catalogue_problems(catalogue: GameCatalogue, tick_seconds: float) -> PackedStringArray:
+	var found := catalogue.problems()
+	for level in catalogue.levels:
+		if level != null:
+			for problem in level_problems(level, tick_seconds):
+				found.append("%s: %s" % [level.id, problem])
+	return found
+
+
+static func level_problems(definition: LevelDefinition, tick_seconds: float) -> PackedStringArray:
+	var found := definition.problems()
+	if definition.prefab == null:
+		return found
+	var instance := definition.prefab.instantiate()
+	var max_speed := definition.raft.max_speed if definition.raft != null else 0.0
+	found.append_array(root_problems(instance, max_speed, tick_seconds))
+	instance.free()
+	return found
+
+
+static func root_problems(instance: Node, max_speed: float, tick_seconds: float) -> PackedStringArray:
+	var level := instance as LevelRoot
+	if level == null:
+		return PackedStringArray(["the root is not a LevelRoot"])
+	var found := level.problems()
+	var actual := {"finish": [], "checkpoints": [], "hazards": [], "pickups": [], "spawners": []}
+	_gather(level, actual, found)
+	if actual.finish.size() != 1 or actual.finish[0] != level.finish:
+		found.append("there must be one finish zone, and the level must list it")
+	var listed := {"checkpoints": level.checkpoints, "hazards": level.hazards,
+		"pickups": level.pickups, "spawners": level.spawners}
+	for name: String in listed:
+		var list: Array = listed[name]
+		var matches := list.size() == (actual[name] as Array).size()
+		for node: Node in actual[name]:
+			matches = matches and list.has(node)
+		if not matches:
+			found.append("%s does not match the level's nodes: press Collect" % name)
+	for index in level.checkpoints.size():
+		if level.checkpoints[index] != null and level.checkpoints[index].index != index:
+			found.append("checkpoint %d is numbered %d" % [index, level.checkpoints[index].index])
+
+	var layers := [[actual.finish + actual.checkpoints, PhysicsLayers.RUN_TRIGGER],
+		[actual.hazards, PhysicsLayers.HAZARD], [actual.pickups, PhysicsLayers.PICKUP]]
+	for pair: Array in layers:
+		for area: Area3D in pair[0]:
+			if area.collision_layer != pair[1]:
+				found.append("%s is on the wrong layer" % area.name)
+			if not area.get_children().any(func(n: Node) -> bool: return n is CollisionShape3D):
+				found.append("%s has no shape" % area.name)
+
+	if level.start != null:
+		var start := _relative(level.start, level).origin
+		if not level.play_bounds.has_point(start):
+			found.append("the start is outside the play bounds")
+		for hazard: Area3D in actual.hazards:
+			for child in hazard.get_children():
+				var holder := child as CollisionShape3D
+				if holder != null and holder.shape != null:
+					var area := _relative(holder, level) * holder.shape.get_debug_mesh().get_aabb()
+					if area.grow(START_CLEARANCE).has_point(start):
+						found.append("%s covers the start" % hazard.name)
+	if level.finish != null and not level.play_bounds.has_point(_relative(level.finish, level).origin):
+		found.append("the finish is outside the play bounds")
+	found.append_array(PhysicsRules.problems(level, max_speed, tick_seconds))
+	return found
+
+
+static func _gather(node: Node, into: Dictionary, found: PackedStringArray) -> void:
+	for child in node.get_children():
+		if child is FinishZone:
+			into.finish.append(child)
+		elif child is CheckpointMarker:
+			into.checkpoints.append(child)
+		elif child is HazardComponent:
+			into.hazards.append(child)
+		elif child is PickupComponent:
+			into.pickups.append(child)
+		elif child is SpawnerComponent:
+			into.spawners.append(child)
+		if child is Camera3D or child is CanvasLayer or child is Control \
+				or child is AudioListener3D or child is WorldEnvironment:
+			found.append("%s does not belong in a level" % child.name)
+		_gather(child, into, found)
+
+
+static func _relative(node: Node, root: Node) -> Transform3D:
+	var total := Transform3D.IDENTITY
+	var current := node
+	while current != null and current != root:
+		if current is Node3D:
+			total = (current as Node3D).transform * total
+		current = current.get_parent()
+	return total

@@ -4,7 +4,7 @@ extends RigidBody3D
 ## step. The raft cannot sink, climb or flip: height, pitch and roll are locked (Phase 8 owns
 ## the real water model). Until construct is called it does nothing.
 
-## The test water's limits; leaving them is a fault, not a place to be.
+## Used when no level gives its own; leaving the bounds is a fault, not a place to be.
 const BOUNDS := AABB(Vector3(-20, -2, -200), Vector3(40, 4, 230))
 
 ## Whether thrust was applied this tick. Effects read this, not the touch.
@@ -14,14 +14,16 @@ var _definition: RaftDefinition
 var _start: RaftPose
 var _log: ILog
 var _contacts: IContactSink
+var _bounds := BOUNDS
 
 
 func construct(definition: RaftDefinition, start: RaftPose, log: ILog,
-		contacts: IContactSink = null) -> void:
+		contacts: IContactSink = null, bounds: AABB = BOUNDS) -> void:
 	_definition = definition
 	_start = start
 	_log = log
 	_contacts = contacts
+	_bounds = bounds
 	mass = definition.mass
 	gravity_scale = 0.0
 	axis_lock_linear_y = true
@@ -43,7 +45,7 @@ func is_constructed() -> bool:
 func apply(gated: RaftIntent) -> void:
 	if _definition == null:
 		return
-	if not (global_position.is_finite() and linear_velocity.is_finite() and BOUNDS.has_point(global_position)):
+	if not (global_position.is_finite() and linear_velocity.is_finite() and _bounds.has_point(global_position)):
 		# made safe at once; what leaving the world costs is the referee's business
 		_log.failure(ILog.Category.PHYSICS, "raft", "left the world, returned to the start")
 		teleport(_start)

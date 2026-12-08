@@ -15,10 +15,7 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var controls: TempControls
 @export var run_readout: PlaceholderRunReadout
 @export var result_panel: PlaceholderResultPanel
-## Temporary until Phase 9.
-@export var test_level: PackedScene
-@export var raft: RaftDefinition
-@export var tuning: TuningProfile
+@export var catalogue: GameCatalogue
 
 ## Development seam. In a release build it changes nothing.
 var dev: PortWrappers
@@ -84,13 +81,10 @@ func _compose() -> void:
 	var loader: SceneLoader = dev.apply(&"scene_loader", PlaySceneLoader.new(world, shell_camera, frame))
 	var composer := RunComposer.new(events, frame, _log)
 	scenes = SceneFlow.new(loader, composer, _config.scene_load, _clock, frame, _scope.cancel, _log)
-	scenes.level_prefab = test_level
-	scenes.raft = raft
-	scenes.tuning = dev.apply(&"tuning", tuning)
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
 	scenes.on_finished = flow.apply_result
-	flow.present_result = result_panel.show_result
+	flow.present_result = _present_result
 	_suspend = SuspendHandler.new(pause, _can_open_pause_menu, pause_panel.open, _release_input)
 	boot = BootSequence.new(_stages(), _clock, frame, _scope.cancel, _log)
 
@@ -102,6 +96,7 @@ func _compose() -> void:
 	pause_panel.home_pressed.connect(_on_home)
 	result_panel.retry_pressed.connect(_on_retry)
 	result_panel.home_pressed.connect(_on_home)
+	result_panel.next_pressed.connect(_on_next)
 	error_panel.retry_pressed.connect(_start_async)
 
 	var context := DevContext.new()
@@ -109,6 +104,7 @@ func _compose() -> void:
 	context.log = _log
 	context.pause = pause
 	context.scenes = scenes
+	context.flow = flow
 	context.host = self
 	dev.compose_finished(context)
 
@@ -121,7 +117,7 @@ func _stages() -> Array[BootStage]:
 		BootStage.new("platform", short, _start_platform),
 		BootStage.new("settings", short, _nothing),                          # Phase 13
 		BootStage.new("profile", _config.profile_stage, _nothing, true),     # Phase 13
-		BootStage.new("audio and catalogue", _config.content_stage, _nothing),  # Phases 9, 19
+		BootStage.new("audio and catalogue", _config.content_stage, _start_content),  # audio: Phase 19
 		BootStage.new("input", short, _start_input),
 		BootStage.new("shell UI", _config.shell_stage, _start_shell, true),
 		BootStage.new("consent", _config.consent_stage, _nothing),           # denied until Phase 29
@@ -157,6 +153,22 @@ func _start_platform() -> OpStatus.Value:
 	add_child(lifecycle)
 	policy = PlatformPolicy.new(events, pause)
 	_scope.own(policy.dispose)
+	return OpStatus.Value.SUCCEEDED
+
+
+## Optional: without it the menus work and starting a run reports a failure.
+func _start_content() -> OpStatus.Value:
+	var listed: GameCatalogue = dev.apply(&"catalogue", catalogue)
+	if listed == null or listed.levels.is_empty():
+		return OpStatus.Value.FAILED
+	for problem in listed.problems():
+		_log.failure(ILog.Category.CONTENT, "catalogue", problem)
+	var provider := DirectContentProvider.new(get_tree().process_frame, _log)
+	for level in listed.levels:
+		if level != null:
+			provider.register(level.id, level.prefab)
+	scenes.catalogue = listed
+	scenes.content = dev.apply(&"content_provider", provider)
 	return OpStatus.Value.SUCCEEDED
 
 
@@ -228,13 +240,23 @@ func _on_app_state(state: AppState.Value) -> void:
 
 
 func _on_play() -> void:
-	flow.play_level_async("level.test.flat")
+	flow.play_level_async(scenes.catalogue.first_id() if scenes.catalogue != null else "")
 
 
 func _on_retry() -> void:
 	pause_panel.close()
 	result_panel.close()
 	flow.retry_async()
+
+
+func _on_next() -> void:
+	result_panel.close()
+	flow.next_async()
+
+
+func _present_result(result: RunResult) -> void:
+	var more := result.outcome == RunOutcome.Value.WON and not scenes.catalogue.next_id(result.level_id).is_empty()
+	result_panel.show_result(result, more)
 
 
 func _on_home() -> void:
@@ -254,6 +276,9 @@ func _can_open_pause_menu() -> bool:
 
 ## The system back gesture, and Escape on a computer. Temporary until Phase 15.
 func _on_back_requested() -> void:
+	if flow.state == AppState.Value.LOADING_LEVEL:
+		flow.cancel_load()
+		return
 	if not _can_open_pause_menu():
 		return
 	if pause_panel.visible:

@@ -9,6 +9,7 @@ const DevAccess := preload("res://src/boot/dev_seam/dev_access.gd")
 
 func _start(prepare: Callable = Callable()) -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
+	use_fixtures(app)
 	if prepare.is_valid():
 		prepare.call(app.dev)
 	spawned.append(app)
@@ -148,7 +149,7 @@ func test_retry_next_and_wrong_requests() -> void:
 	var app := _start()
 	await _in_state(app, AppState.Value.MENU)
 	equal(await app.flow.go_home_async(), OpStatus.Value.UNAVAILABLE, "home from menu")
-	equal(await app.flow.play_level_async("any"), OpStatus.Value.SUCCEEDED, "play")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "play")
 	equal(await app.flow.retry_async(), OpStatus.Value.SUCCEEDED, "retry")
 	equal(await app.flow.next_async(), OpStatus.Value.SUCCEEDED, "next")
 	equal(app.flow.state, AppState.Value.IN_RUN, "in run")

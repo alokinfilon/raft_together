@@ -9,6 +9,7 @@ var bag := SubscriptionBag.new()
 var ticker: RunTicker
 var intent: IIntentSource
 var motor: RaftMotor
+var level: LevelRoot
 var energy: EnergyModel
 var referee: RunReferee
 ## Where contact components of this run report.

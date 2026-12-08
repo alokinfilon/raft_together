@@ -22,10 +22,7 @@ class Steady extends IIntentSource:
 func _start(source: IIntentSource, countdown: int = TICKS) -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
 	var dev := app.dev as DevAccess
-	dev.wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
-		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = countdown / 50.0
-		return copy)
+	use_fixtures(app, {&"countdown_seconds": countdown / 50.0})
 	if source != null:
 		dev.wrap(&"intent_source", func(_real: IIntentSource) -> IIntentSource: return source)
 	spawned.append(app)
@@ -36,7 +33,7 @@ func _start(source: IIntentSource, countdown: int = TICKS) -> AppRoot:
 
 func _drive(source: IIntentSource) -> AppRoot:
 	var app: AppRoot = await _start(source)
-	equal(await app.flow.play_level_async("test"), OpStatus.Value.SUCCEEDED, "play")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "play")
 	await until(func() -> bool: return app.scenes.current_run.phase == RunPhase.Value.ACTIVE, "active")
 	return app
 
@@ -88,7 +85,7 @@ func test_the_raft_is_held_during_the_countdown_and_while_paused_in_it() -> void
 	var source := Steady.new()
 	source.intent = RaftIntent.new(1.0, true)
 	var app: AppRoot = await _start(source, 500)
-	await app.flow.play_level_async("test")
+	await app.flow.play_level_async(FLAT)
 	var before := _motor(app).pose()
 	await _ticks(30)
 	app.menu.pause_button.pressed.emit()
@@ -191,18 +188,17 @@ func test_the_camera_follows_and_lets_go() -> void:
 
 func test_a_bad_raft_gives_a_message_instead_of_a_run() -> void:
 	var app: AppRoot = await _start(Steady.new())
-	var bad := app.raft.duplicate() as RaftDefinition
-	bad.mass = 0.0
-	app.scenes.raft = bad
+	app.scenes.catalogue.level(FLAT).raft.mass = 0.0
 	expected_errors = 2  # the compose and the load each log it
-	equal(await app.flow.play_level_async("test"), OpStatus.Value.FAILED, "refused")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.FAILED, "refused")
 	equal(app.menu.message_key(), AppFlow.LOAD_FAILED_KEY, "message")
 
 
 func test_a_run_does_not_change_the_definition() -> void:
 	var source := Steady.new()
 	var app: AppRoot = await _drive(source)
-	var before := [app.raft.mass, app.raft.thrust_force, app.raft.drag, app.raft.max_speed]
+	var raft := app.scenes.catalogue.level(FLAT).raft
+	var before := [raft.mass, raft.thrust_force, raft.drag, raft.max_speed]
 	source.intent = RaftIntent.new(1.0, true)
 	await _ticks(20)
-	equal([app.raft.mass, app.raft.thrust_force, app.raft.drag, app.raft.max_speed], before, "unchanged")
+	equal([raft.mass, raft.thrust_force, raft.drag, raft.max_speed], before, "unchanged")

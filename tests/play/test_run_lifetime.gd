@@ -12,10 +12,7 @@ const TICKS := 10
 
 func _start_in_menu() -> AppRoot:
 	var app := BOOTSTRAP.instantiate() as AppRoot
-	(app.dev as DevAccess).wrap(&"tuning", func(tuning: TuningProfile) -> TuningProfile:
-		var copy := tuning.duplicate() as TuningProfile
-		copy.countdown_seconds = TICKS / 50.0
-		return copy)
+	use_fixtures(app, {&"countdown_seconds": TICKS / 50.0})
 	spawned.append(app)
 	tree.root.add_child(app)
 	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
@@ -24,7 +21,7 @@ func _start_in_menu() -> AppRoot:
 
 func _start_in_run() -> AppRoot:
 	var app: AppRoot = await _start_in_menu()
-	equal(await app.flow.play_level_async("test"), OpStatus.Value.SUCCEEDED, "play")
+	equal(await app.flow.play_level_async(FLAT), OpStatus.Value.SUCCEEDED, "play")
 	return app
 
 
@@ -169,7 +166,7 @@ func test_back_gesture_opens_and_closes_the_pause_menu() -> void:
 	var app: AppRoot = await _start_in_menu()
 	app.lifecycle.back_requested()
 	check(not app.pause_panel.visible, "nothing in the menu")
-	await app.flow.play_level_async("test")
+	await app.flow.play_level_async(FLAT)
 	app.lifecycle.back_requested()
 	check(app.pause_panel.visible, "opened")
 	app.lifecycle.back_requested()
@@ -187,11 +184,10 @@ func test_quit_in_the_middle_of_a_run_is_clean() -> void:
 
 
 func _request(play: Node) -> RunRequest:
-	var request := RunRequest.new("test", ScriptedIntentSource.new())
+	var level := (load(FIXTURES) as GameCatalogue).level(FLAT)
+	var request := RunRequest.new(level, ScriptedIntentSource.new())
 	request.anchor = play.get_node(^"PlaySceneAnchor") as PlaySceneAnchor
-	request.level_prefab = load("res://scenes/levels/test_water_flat.tscn")
-	request.raft = load("res://data/rafts/raft_basic_01.tres")
-	request.tuning = load("res://data/tuning/tuning_default.tres")
+	request.level_prefab = level.prefab
 	return request
 
 

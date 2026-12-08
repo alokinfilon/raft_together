@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://tests/fixtures/levels/test_flat.tscn" id="1_588vf"]
+[ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="2_caxdj"]
+[ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="3_26d5c"]
+[ext_resource type="Resource" path="res://data/tuning/tuning_default.tres" id="4_gjnn5"]
+
+[resource]
+script = ExtResource("3_26d5c")
+name_key = "level.fixture_flat.name"
+tuning = ExtResource("4_gjnn5")
+raft = ExtResource("2_caxdj")
+prefab = ExtResource("1_588vf")
+id = "level.fixture.flat"

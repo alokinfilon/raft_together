@@ -1,18 +1,17 @@
 class_name RunRequest
 extends RefCounted
-## Phase 9 replaces the temporary level, raft and tuning with a level definition.
+## What composing a run needs.
 
-var level_id: String
+var level: LevelDefinition
+## From the level's content lease.
+var level_prefab: PackedScene
+var anchor: PlaySceneAnchor
 ## Chosen by boot.
 var intent: IIntentSource
-var anchor: PlaySceneAnchor
-var level_prefab: PackedScene
-var raft: RaftDefinition
-var tuning: TuningProfile
 ## Subscribed to run_finished before anything else. May be empty.
 var on_finished := Callable()
 
 
-func _init(level: String, source: IIntentSource) -> void:
-	level_id = level
+func _init(definition: LevelDefinition, source: IIntentSource) -> void:
+	level = definition
 	intent = source

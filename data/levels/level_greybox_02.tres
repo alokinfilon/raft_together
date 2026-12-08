@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_greybox_02.tscn" id="1_71g58"]
+[ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="2_0yb8m"]
+[ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="3_tl2lf"]
+[ext_resource type="Resource" path="res://data/tuning/tuning_default.tres" id="4_w1xvi"]
+
+[resource]
+script = ExtResource("3_tl2lf")
+name_key = "level.greybox_02.name"
+tuning = ExtResource("4_w1xvi")
+raft = ExtResource("2_0yb8m")
+prefab = ExtResource("1_71g58")
+id = "level.greybox.02"

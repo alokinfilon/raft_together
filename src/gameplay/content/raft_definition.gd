@@ -1,9 +1,8 @@
 class_name RaftDefinition
-extends Resource
+extends ContentDefinition
 ## How one raft handles. Read at composition, never written. All numbers are first targets
-## that need checking on a phone. Moves onto the content base in Phase 9.
+## that need checking on a phone.
 
-@export var id := ""
 @export var prefab: PackedScene
 ## Kilograms.
 @export var mass := 10.0
@@ -17,7 +16,7 @@ extends Resource
 @export var steering_torque := 96.0
 ## Resistance to turning. With steering_torque it sets the turn rate in radians per second.
 @export var angular_drag := 60.0
-## A safety limit in metres per second, until Phase 8 sets the real one.
+## The most it may ever move, in metres per second.
 @export var max_speed := 12.0
 
 
