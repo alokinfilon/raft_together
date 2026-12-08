@@ -115,6 +115,13 @@ func show_hit() -> void:
 	_flash_left = FLASH_SECONDS
 
 
+## A button follows only the first finger; pause must work while another holds a control.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null and touch.pressed and not _paused and pause_button.is_visible_in_tree() 			and pause_button.get_global_rect().has_point(touch.position):
+		pause_pressed.emit()
+
+
 func _process(delta: float) -> void:
 	if not visible:
 		return

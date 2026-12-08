@@ -53,6 +53,21 @@ func test_the_countdown_ends_with_go() -> void:
 	await until(func() -> bool: return not app.hud.countdown_label.visible, "gone")
 
 
+func test_a_second_finger_can_pause_while_the_first_holds_thrust() -> void:
+	var app: AppRoot = await _start()
+	await _active(app)
+	await frames(2)
+	for press: Array in [[0, app.hud.thrust], [1, app.hud.pause_button]]:
+		var event := InputEventScreenTouch.new()
+		event.index = press[0]
+		event.position = (press[1] as Control).get_global_rect().get_center()
+		event.pressed = true
+		tree.root.push_input(event, true)
+		Input.flush_buffered_events()
+	check(app.router.holds(ScreenId.Value.PAUSE) and tree.paused, "paused")
+	check(not app.hud.thrust.is_held(), "and thrust let go")
+
+
 func test_low_and_empty_energy_are_said_in_words() -> void:
 	var app: AppRoot = await _start()
 	var run: RunScope = await _active(app)
