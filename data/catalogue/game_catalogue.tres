@@ -1,11 +1,19 @@
 [gd_resource type="Resource" script_class="GameCatalogue" format=3]
 
+[ext_resource type="Script" path="res://src/gameplay/content/hazard_definition.gd" id="1_vanva"]
 [ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="1_yf71f"]
 [ext_resource type="Resource" path="res://data/levels/level_greybox_01.tres" id="2_27xyd"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_block.tres" id="2_ib2pu"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_sweeper.tres" id="3_ea8u2"]
 [ext_resource type="Resource" path="res://data/levels/level_greybox_02.tres" id="3_ryegs"]
 [ext_resource type="Script" path="res://src/gameplay/content/game_catalogue.gd" id="4_a4veu"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_outofbounds.tres" id="4_kqqg2"]
+[ext_resource type="Script" path="res://src/gameplay/content/pickup_definition.gd" id="8_sru27"]
+[ext_resource type="Resource" path="res://data/pickups/pickup_greybox_energy.tres" id="9_cw2v0"]
 
 [resource]
 script = ExtResource("4_a4veu")
 levels = Array[ExtResource("1_yf71f")]([ExtResource("2_27xyd"), ExtResource("3_ryegs")])
+hazards = Array[ExtResource("1_vanva")]([ExtResource("2_ib2pu"), ExtResource("3_ea8u2"), ExtResource("4_kqqg2")])
+pickups = Array[ExtResource("8_sru27")]([ExtResource("9_cw2v0")])
 reserved_ids = PackedStringArray()

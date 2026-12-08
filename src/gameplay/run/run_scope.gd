@@ -20,6 +20,8 @@ var phase: RunPhase.Value:
 
 var _machine: RunStateMachine
 var _releases: Array[Callable] = []
+## The level's contact zones by entity id; id 0 is no entity.
+var _entities: Array[ContactZone] = [null]
 var _disposed := false
 
 
@@ -36,6 +38,17 @@ func begin() -> void:
 func leave() -> void:
 	if _machine.phase != RunPhase.Value.LEAVING:
 		_machine.try_move(RunPhase.Value.LEAVING)
+
+
+## Gives the zone its id and where to report.
+func register(zone: ContactZone) -> void:
+	zone.construct(_entities.size(), contacts)
+	_entities.append(zone)
+
+
+## Null when the id is not one of the level's.
+func entity(id: int) -> ContactZone:
+	return _entities[id] if id > 0 and id < _entities.size() else null
 
 
 ## Released after the subscriptions, newest first.
@@ -66,3 +79,4 @@ func dispose() -> void:
 		if release.is_valid():
 			release.call()  # a failing release does not stop the others
 	events.dispose()
+	_entities.clear()

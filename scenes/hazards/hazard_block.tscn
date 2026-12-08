@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="1_11cns"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_block.tres" id="2_rl32w"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_effp4"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t6dtj"]
+size = Vector3(2.6, 2, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qwj5f"]
+albedo_color = Color(0.38, 0.3, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j46ym"]
+material = SubResource("StandardMaterial3D_qwj5f")
+size = Vector3(2.6, 1.4, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6ntao"]
+material = SubResource("StandardMaterial3D_qwj5f")
+size = Vector3(1.6, 0.9, 1.6)
+
+[node name="HazardBlock" type="Area3D" unique_id=1081101046]
+collision_layer = 2
+script = ExtResource("1_11cns")
+definition = ExtResource("2_rl32w")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1187379651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_effp4")
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=2029706174]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Solid" unique_id=1528356647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_t6dtj")
+
+[node name="Visual" type="Node3D" parent="." unique_id=774812045]
+
+[node name="Base" type="MeshInstance3D" parent="Visual" unique_id=1808963297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("BoxMesh_j46ym")
+
+[node name="Top" type="MeshInstance3D" parent="Visual" unique_id=1005198660]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 0.2, 1.8, -0.1)
+mesh = SubResource("BoxMesh_6ntao")

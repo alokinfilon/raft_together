@@ -46,6 +46,11 @@ func _init(rules: RunRules, energy: EnergyModel, machine: RunStateMachine, event
 	_shown_energy = ceili(energy.value - EPSILON)
 
 
+## Hits that lose the run; 0 means no limit.
+func attempt_limit() -> int:
+	return _rules.attempt_limit
+
+
 func countdown_left_seconds() -> float:
 	return _countdown_left
 

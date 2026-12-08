@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/linear_mover_component.gd" id="1_3ssd0"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="2_kk220"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_sweeper.tres" id="3_f1pl5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6xve0"]
+size = Vector3(4, 1, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qie6a"]
+albedo_color = Color(0.85, 0.25, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_28i7c"]
+material = SubResource("StandardMaterial3D_qie6a")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yjug1"]
+albedo_color = Color(0.97, 0.97, 0.95, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kv0c1"]
+material = SubResource("StandardMaterial3D_yjug1")
+top_radius = 0.43
+bottom_radius = 0.43
+height = 0.5
+
+[node name="HazardSweeper" type="Node3D" unique_id=194103562]
+script = ExtResource("1_3ssd0")
+
+[node name="Hazard" type="Area3D" parent="." unique_id=1892790786]
+collision_layer = 2
+script = ExtResource("2_kk220")
+definition = ExtResource("3_f1pl5")
+
+[node name="Shape" type="CollisionShape3D" parent="Hazard" unique_id=656855473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_6xve0")
+
+[node name="Visual" type="Node3D" parent="Hazard" unique_id=433173805]
+
+[node name="Log" type="MeshInstance3D" parent="Hazard/Visual" unique_id=987440562]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CylinderMesh_28i7c")
+
+[node name="Band" type="MeshInstance3D" parent="Hazard/Visual" unique_id=83358417]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CylinderMesh_kv0c1")

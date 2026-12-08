@@ -7,6 +7,8 @@ const FLAT := "level.fixture.flat"
 const OBSTACLE := "level.fixture.obstacle"
 
 var failures := PackedStringArray()
+## How long the runner waits for one test. A test that drives whole levels raises it.
+var time_limit_msec := 15000
 ## Engine or script errors a test causes on purpose. Any other number fails it.
 var expected_errors := 0
 ## Set by the runner.

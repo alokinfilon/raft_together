@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="PickupDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/content/pickup_definition.gd" id="1_rkjm6"]
+
+[resource]
+script = ExtResource("1_rkjm6")
+cue = "pickup.energy"
+id = "pickup.greybox.energy"

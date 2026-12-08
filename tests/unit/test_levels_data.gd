@@ -68,6 +68,29 @@ func test_a_checkpoint_outside_the_bounds_is_refused() -> void:
 	level.free()
 
 
+func test_hazards_and_pickups_need_a_definition_the_catalogue_knows() -> void:
+	var obstacle := load("res://tests/fixtures/levels/test_catalogue.tres") as GameCatalogue
+	var level := obstacle.level(OBSTACLE).prefab.instantiate() as LevelRoot
+	level.hazards[0].definition = null
+	level.pickups[0].collision_layer = PhysicsLayers.HAZARD
+	var found := ", ".join(LevelRules.root_problems(level, 12.0, TICK))
+	check(found.contains("has no definition") and found.contains("wrong layer"), found)
+	level.free()
+	var unlisted := obstacle.duplicate() as GameCatalogue
+	unlisted.pickups = [] as Array[PickupDefinition]
+	check(", ".join(LevelRules.catalogue_problems(unlisted, TICK)).contains("not in the catalogue"), "unlisted")
+	var hazard := HazardDefinition.new()
+	hazard.id = "hazard.test.bad"
+	for bad: float in [5.0, NAN]:
+		hazard.energy_delta = bad
+		equal(hazard.problems().size(), 1, "hazard %s" % bad)
+	var pickup := PickupDefinition.new()
+	pickup.id = "pickup.test.bad"
+	for bad: float in [0.0, -1.0, INF]:
+		pickup.energy_delta = bad
+		equal(pickup.problems().size(), 1, "pickup %s" % bad)
+
+
 func test_ids_and_the_catalogue_are_checked() -> void:
 	var catalogue := GameCatalogue.new()
 	var a := LevelDefinition.new()

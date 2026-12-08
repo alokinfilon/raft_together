@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://src/gameplay/level/level_root.gd" id="1_b7jfu"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/checkpoint_marker.gd" id="2_d2y8k"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/finish_zone.gd" id="3_p4wy3"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_block.tscn" id="4_0b480"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_sweeper.tscn" id="5_1s0t0"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_whirlpool.tscn" id="6_83gyq"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/pickup_energy.tscn" id="7_65d0r"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m5ibi"]
 albedo_color = Color(0.18, 0.5, 0.75, 1)
@@ -148,11 +152,14 @@ size = Vector3(0.6, 7.5, 0.6)
 material = SubResource("StandardMaterial3D_p4bp7")
 size = Vector3(19, 0.5, 0.3)
 
-[node name="LevelGreybox01" type="Node3D" unique_id=1361102468 node_paths=PackedStringArray("start", "finish", "checkpoints", "waypoints")]
+[node name="LevelGreybox01" type="Node3D" unique_id=1361102468 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "movers", "waypoints")]
 script = ExtResource("1_b7jfu")
 start = NodePath("Start")
 finish = NodePath("Markers/Finish")
 checkpoints = [NodePath("Markers/Checkpoint1"), NodePath("Markers/Checkpoint2")]
+hazards = [NodePath("Hazards/HazardBlock"), NodePath("Hazards/HazardSweeper/Hazard"), NodePath("Hazards/HazardWhirlpool")]
+pickups = [NodePath("Pickups/PickupEnergy")]
+movers = [NodePath("Hazards/HazardSweeper")]
 waypoints = [NodePath("Waypoints/W0"), NodePath("Waypoints/W1"), NodePath("Waypoints/W2"), NodePath("Waypoints/W3"), NodePath("Waypoints/W4"), NodePath("Waypoints/W5")]
 play_bounds = AABB(-12, -2, -182, 38, 4, 204)
 
@@ -487,3 +494,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -150)
 
 [node name="W5" type="Marker3D" parent="Waypoints" unique_id=1939350079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -170)
+
+[node name="Hazards" type="Node3D" parent="." unique_id=145526548]
+
+[node name="HazardBlock" parent="Hazards" unique_id=1081101046 instance=ExtResource("4_0b480")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -28)
+
+[node name="HazardSweeper" parent="Hazards" unique_id=194103562 instance=ExtResource("5_1s0t0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -90)
+
+[node name="HazardWhirlpool" parent="Hazards" unique_id=826223961 instance=ExtResource("6_83gyq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -148)
+
+[node name="Pickups" type="Node3D" parent="." unique_id=69185273]
+
+[node name="PickupEnergy" parent="Pickups" unique_id=347103222 instance=ExtResource("7_65d0r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -102)

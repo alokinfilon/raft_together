@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Buttons that feed the run what the world cannot yet (contacts arrive in Phase 10).
+## Buttons that feed the run facts without driving to them.
 ## Everything goes through the owners' public methods. Absent from release builds.
 
 const OrderProbe := preload("order_probe.gd")
@@ -12,7 +12,6 @@ var grid := GridContainer.new()
 
 var _context: DevContext
 var _next_entity := 1000
-var _next_checkpoint := 0
 var _actions := {}
 
 
@@ -41,8 +40,7 @@ func _ready() -> void:
 	_add("out of bounds", func(run: RunScope) -> void: _report(run, ContactKind.Value.OUT_OF_BOUNDS))
 	_add("pickup", func(run: RunScope) -> void: _report(run, ContactKind.Value.PICKUP, PICKUP_ENERGY))
 	_add("checkpoint", func(run: RunScope) -> void:
-		run.referee.report(ContactReport.new(ContactKind.Value.CHECKPOINT, 0, 0.0, _next_checkpoint))
-		_next_checkpoint += 1)
+		run.referee.report(ContactReport.new(ContactKind.Value.CHECKPOINT, 0, 0.0, run.referee.checkpoint_index + 1)))
 	_add("finish", func(run: RunScope) -> void: _report(run, ContactKind.Value.FINISH))
 	_add("energy 0", func(run: RunScope) -> void: run.energy.set_value(0.0))
 	_add("order probe", _place_probe)

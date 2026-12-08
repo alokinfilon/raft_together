@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="HazardDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/content/hazard_definition.gd" id="1_56wok"]
+
+[resource]
+script = ExtResource("1_56wok")
+out_of_bounds = true
+cue = "hazard.outofbounds"
+id = "hazard.greybox.outofbounds"

@@ -1,9 +1,16 @@
 @tool
 class_name PickupComponent
-extends Area3D
-## Something worth collecting. A shell until Phase 10 adds its contacts.
+extends ContactZone
+## Something worth collecting. It never removes itself: the run does, once the referee has
+## granted it.
 
-@export var energy_delta := 25.0
+@export var definition: PickupDefinition
 
-## Given by the run composer; unique within a run.
-var entity_id := 0
+
+func make_report() -> ContactReport:
+	return ContactReport.new(ContactKind.Value.PICKUP, entity_id, definition.energy_delta)
+
+
+func consume() -> void:
+	visible = false
+	set_deferred(&"monitoring", false)

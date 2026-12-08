@@ -68,7 +68,13 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	request.anchor.level_slot.add_child(level)
 	scope.own(_remove.bind(level))
 	scope.level = level
-	_number(level)
+	scope.contacts.log = _log
+	_register(scope, level)
+	# a pickup leaves only once the referee has granted it
+	scope.bag.add(events.pickup_collected.subscribe(func(info: PickupInfo) -> void:
+		var pickup := scope.entity(info.entity_id) as PickupComponent
+		if pickup != null:
+			pickup.consume()))
 	request.anchor.level_slot.add_child(motor)
 	scope.own(_remove.bind(motor))
 	motor.construct(definition, _pose(level.start), _log, scope.contacts,
@@ -81,6 +87,15 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	for marker in level.checkpoints:
 		checkpoints.append(_pose(marker))
 	var movers: Array[IRunMover] = []
+	for mover in level.movers:
+		movers.append(mover.construct())
+	var bound := source as IRunBoundSource
+	if bound != null:
+		var path := PackedVector3Array()
+		for point in level.waypoints:
+			path.append(point.global_position)
+		bound.bind(path, motor.pose)
+		scope.own(bound.unbind)
 	var ticker := RunTicker.new()
 	ticker.name = "RunTicker"
 	ticker.construct(machine, source, motor, movers, scope.referee, scope.contacts, _log, checkpoints)
@@ -114,13 +129,11 @@ func _failed(request: RunRequest, why: String) -> ComposeResult:
 
 
 ## Ids in the order of the level's own lists, so they are the same every time.
-func _number(level: LevelRoot) -> void:
-	var next := 1
-	level.finish.entity_id = next
+func _register(scope: RunScope, level: LevelRoot) -> void:
+	scope.register(level.finish)
 	for list: Array in [level.checkpoints, level.hazards, level.pickups]:
-		for component: Area3D in list:
-			next += 1
-			component.set(&"entity_id", next)
+		for zone: ContactZone in list:
+			scope.register(zone)
 
 
 func _pose(node: Node3D) -> RaftPose:

@@ -72,6 +72,7 @@ func _physics_process(delta: float) -> void:
 			_motor.teleport(_checkpoints[checkpoint])
 		else:
 			_motor.respawn()
+		_source.reset()  # nothing held carries over to the new place
 	_motor.apply(applied)
 	var run_time := tick * delta
 	for mover in _movers:

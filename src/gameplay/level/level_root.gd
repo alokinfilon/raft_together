@@ -11,6 +11,7 @@ extends Node3D
 @export var hazards: Array[HazardComponent] = []
 @export var pickups: Array[PickupComponent] = []
 @export var spawners: Array[SpawnerComponent] = []
+@export var movers: Array[LinearMoverComponent] = []
 ## The middle of the course, for guidance.
 @export var waypoints: Array[Marker3D] = []
 ## Outside this the raft has left the level. In the level's own coordinates.
@@ -26,10 +27,19 @@ func problems() -> PackedStringArray:
 	if finish == null:
 		found.append("no finish")
 	var lists := {"checkpoints": checkpoints, "hazards": hazards, "pickups": pickups,
-		"spawners": spawners, "waypoints": waypoints}
+		"spawners": spawners, "movers": movers, "waypoints": waypoints}
 	for name: String in lists:
 		if (lists[name] as Array).has(null):
 			found.append("%s has a hole" % name)
+	for hazard in hazards:
+		if hazard != null and hazard.definition == null:
+			found.append("%s has no definition" % hazard.name)
+	for pickup in pickups:
+		if pickup != null and pickup.definition == null:
+			found.append("%s has no definition" % pickup.name)
+	for mover in movers:
+		if mover != null and mover.period_seconds <= 0.0:
+			found.append("%s needs a period above zero" % mover.name)
 	return found
 
 
@@ -42,6 +52,7 @@ func collect() -> void:
 	hazards.clear()
 	pickups.clear()
 	spawners.clear()
+	movers.clear()
 	waypoints.clear()
 	_collect_below(self)
 	var line := get_node_or_null(^"Waypoints")
@@ -65,4 +76,6 @@ func _collect_below(node: Node) -> void:
 			pickups.append(child)
 		elif child is SpawnerComponent:
 			spawners.append(child)
+		elif child is LinearMoverComponent:
+			movers.append(child)
 		_collect_below(child)

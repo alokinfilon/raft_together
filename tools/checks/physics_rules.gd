@@ -15,18 +15,22 @@ static func minimum_depth(max_speed: float, tick_seconds: float) -> float:
 ## max_speed is the fastest closing speed in the game: for now, the fastest raft.
 static func problems(root: Node, max_speed: float, tick_seconds: float) -> PackedStringArray:
 	var found := PackedStringArray()
-	_visit(root, Transform3D.IDENTITY, found, minimum_depth(max_speed, tick_seconds))
+	_visit(root, Transform3D.IDENTITY, found, minimum_depth(max_speed, tick_seconds), tick_seconds)
 	return found
 
 
-static func _visit(node: Node, above: Transform3D, found: PackedStringArray, depth: float) -> void:
+static func _visit(node: Node, above: Transform3D, found: PackedStringArray, depth: float,
+		tick_seconds: float) -> void:
 	var here := above
 	if node is Node3D:
 		here = above * (node as Node3D).transform
+	if node is LinearMoverComponent:
+		# a moving thing closes on the raft faster
+		depth += minimum_depth((node as LinearMoverComponent).speed(), tick_seconds)
 	if node is CollisionObject3D:
 		_object(node as CollisionObject3D, here, found, depth)
 	for child in node.get_children():
-		_visit(child, here, found, depth)
+		_visit(child, here, found, depth, tick_seconds)
 
 
 static func _object(object: CollisionObject3D, at: Transform3D, found: PackedStringArray, depth: float) -> void:

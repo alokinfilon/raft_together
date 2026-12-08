@@ -153,7 +153,7 @@ func test_retry_after_a_result_starts_from_the_same_state() -> void:
 		equal(old.events.subscriber_count(), 0, "old run has no listeners")
 		equal(run.energy.value, 100.0, "full")
 		equal(run.referee.hit_count, 0, "no hits")
-		equal(app.run_readout.hits_label.text, "hud.hits 0", "readout reset")
+		equal(app.run_readout.hits_label.text, "hud.hits 0/3", "readout reset")
 		check(not app.result_panel.visible and not tree.paused, "playing")
 		await _until_phase(app, RunPhase.Value.ACTIVE)
 

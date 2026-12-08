@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HazardDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/content/hazard_definition.gd" id="1_x4l4n"]
+
+[resource]
+script = ExtResource("1_x4l4n")
+cue = "hazard.block"
+id = "hazard.greybox.block"

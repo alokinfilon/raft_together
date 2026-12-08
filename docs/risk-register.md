@@ -15,7 +15,7 @@
 | Consent is held in memory only; analytics types are minimal | Dev A | denied by default, nothing is collected | Phases 13, 29 |
 | No crash reporter or consent screen, so **no build goes to anyone outside the team** | Owner | release owner checks before sharing | Phase 29 |
 | `LevelDefinition` and the catalogue are minimal; the catalogue loads every level scene at boot | Dev A | `level_rules.gd` checks each level; content is reached through the provider | Phases 14, 23 |
-| Hazard, pickup, finish, checkpoint and spawner nodes are empty shells | Dev A | layers and shapes are validated | Phases 10, 11 |
+| `SpawnerComponent` is still an empty shell | Dev A | nothing places one | Phase 11 |
 | Load, retry and home have not been timed or cycled on a phone | Dev A | load time is logged; leases and node counts are tested | before Phase 10 content, then Phase 30 |
 | Pause panel and back handling are temporary | Dev B | decision 0004 | Phases 15, 17 |
 | One frame cap of 30; the laptop's window does not always obey it | Dev A | the readout shows the measured rate; check on the phone | Phase 30 |
@@ -24,11 +24,12 @@
 | Control scheme and thrust type are defaults, not playtest results; the raft is built on them | both | the scheme is one scene to swap | first playtest |
 | Pause button answers only the first finger | Dev B | replaced with the real HUD | Phase 17 |
 | Boot deadlines are guesses | Dev A | durations are logged per stage | Phase 30 |
-| `ContactResolver` does not remove duplicates; no finish zone to prove G-06 | Dev A | the referee counts each pickup once | Phase 10 |
-| Trigger depth rule uses raft speed only, not moving hazards | Dev A | physics-settings.md | Phase 10 |
 | 50 Hz, the speed cap and physics time are unmeasured on a phone | Dev A | order probe button; device checks | Phase 30 |
 | Failure and refill rules are defaults nobody has played | both | one data file; decision 0007 | first playtest |
-| The finish is in the world but does nothing yet: only development buttons can end a run | Dev A | rules tested without a scene | Phase 10 |
+| A finger held through a respawn stops doing anything, and the steering knob can look turned | both | decision 0010; judge it on the phone | first playtest |
+| Three hits, 10 energy a hit and 25 a bean are untested values | both | one data file and three definitions | Phase 25 |
+| The checks take over two minutes, mostly the bot driving the levels | Dev A | move the bot to the runner when there is one | when a runner exists |
+| No sound or effect on a hit or pickup; the swinging log passes through the raft | both | decision 0010 | Phases 19, 21, 23 |
 | Energy limits average speed to about 3 m/s while thrust is held, which may feel slow | both | one data file; level length can follow | first playtest |
 | Results are not saved | Dev A | applied once per run id | Phase 13 |
 | `TuningProfile` and the run event payloads are minimal | Dev A | mapping is tested | Phases 12, 14 |

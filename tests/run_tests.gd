@@ -4,7 +4,6 @@ extends SceneTree
 
 const TestCase := preload("test_case.gd")
 const FOLDERS := ["res://tests/unit", "res://tests/play"]
-const TEST_LIMIT_MSEC := 15000
 
 
 class ErrorCatcher extends Logger:
@@ -55,8 +54,8 @@ func _run_all() -> void:
 			var before := catcher.errors.size()
 			var finished := Finished.new()
 			_run_one(test, name, finished)
-			var deadline := Time.get_ticks_msec() + TEST_LIMIT_MSEC
-			while not finished.done and Time.get_ticks_msec() < deadline:
+			var began := Time.get_ticks_msec()
+			while not finished.done and Time.get_ticks_msec() - began < test.time_limit_msec:
 				await process_frame
 			if not finished.done:
 				test.failures.append("did not finish")

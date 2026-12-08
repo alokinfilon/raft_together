@@ -9,11 +9,31 @@ const START_CLEARANCE := 2.0
 
 static func catalogue_problems(catalogue: GameCatalogue, tick_seconds: float) -> PackedStringArray:
 	var found := catalogue.problems()
+	var known := {}
+	for definition: ContentDefinition in catalogue.hazards + catalogue.pickups:
+		known[definition] = true
 	for level in catalogue.levels:
-		if level != null:
-			for problem in level_problems(level, tick_seconds):
-				found.append("%s: %s" % [level.id, problem])
+		if level == null:
+			continue
+		for problem in level_problems(level, tick_seconds):
+			found.append("%s: %s" % [level.id, problem])
+		for definition in _used(level):
+			if not known.has(definition):
+				found.append("%s: %s is not in the catalogue" % [level.id, definition.id])
 	return found
+
+
+static func _used(level: LevelDefinition) -> Array[ContentDefinition]:
+	var used: Array[ContentDefinition] = []
+	var instance := level.prefab.instantiate() as LevelRoot if level.prefab != null else null
+	if instance == null:
+		return used
+	for zone: Node in instance.hazards + instance.pickups:
+		var definition: ContentDefinition = zone.get(&"definition") if zone != null else null
+		if definition != null and not definition in used:
+			used.append(definition)
+	instance.free()
+	return used
 
 
 static func level_problems(definition: LevelDefinition, tick_seconds: float) -> PackedStringArray:
@@ -32,12 +52,12 @@ static func root_problems(instance: Node, max_speed: float, tick_seconds: float)
 	if level == null:
 		return PackedStringArray(["the root is not a LevelRoot"])
 	var found := level.problems()
-	var actual := {"finish": [], "checkpoints": [], "hazards": [], "pickups": [], "spawners": []}
+	var actual := {"finish": [], "checkpoints": [], "hazards": [], "pickups": [], "spawners": [], "movers": []}
 	_gather(level, actual, found)
 	if actual.finish.size() != 1 or actual.finish[0] != level.finish:
 		found.append("there must be one finish zone, and the level must list it")
 	var listed := {"checkpoints": level.checkpoints, "hazards": level.hazards,
-		"pickups": level.pickups, "spawners": level.spawners}
+		"pickups": level.pickups, "spawners": level.spawners, "movers": level.movers}
 	for name: String in listed:
 		var list: Array = listed[name]
 		var matches := list.size() == (actual[name] as Array).size()
@@ -91,6 +111,8 @@ static func _gather(node: Node, into: Dictionary, found: PackedStringArray) -> v
 			into.pickups.append(child)
 		elif child is SpawnerComponent:
 			into.spawners.append(child)
+		elif child is LinearMoverComponent:
+			into.movers.append(child)
 		if child is Camera3D or child is CanvasLayer or child is Control \
 				or child is AudioListener3D or child is WorldEnvironment:
 			found.append("%s does not belong in a level" % child.name)

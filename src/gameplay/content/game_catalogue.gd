@@ -1,8 +1,10 @@
 class_name GameCatalogue
 extends Resource
-## The levels of the game, in the order they are played.
+## The levels of the game, in the order they are played, and what they may contain.
 
 @export var levels: Array[LevelDefinition] = []
+@export var hazards: Array[HazardDefinition] = []
+@export var pickups: Array[PickupDefinition] = []
 ## Ids that were used once and must not be used again.
 @export var reserved_ids := PackedStringArray()
 
@@ -40,4 +42,15 @@ func problems() -> PackedStringArray:
 		if one.id in reserved_ids:
 			found.append("id '%s' is reserved" % one.id)
 		seen[one.id] = true
+	for definition: ContentDefinition in hazards + pickups:
+		if definition == null:
+			found.append("an empty entry")
+			continue
+		if seen.has(definition.id):
+			found.append("id '%s' is used twice" % definition.id)
+		seen[definition.id] = true
+		if definition is HazardDefinition:
+			found.append_array((definition as HazardDefinition).problems())
+		else:
+			found.append_array((definition as PickupDefinition).problems())
 	return found

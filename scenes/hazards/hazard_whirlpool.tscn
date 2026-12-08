@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="1_ik5ud"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_greybox_outofbounds.tres" id="2_1n8h2"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_5yjbx"]
+radius = 2.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p8pri"]
+albedo_color = Color(0.05, 0.1, 0.22, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8dhti"]
+material = SubResource("StandardMaterial3D_p8pri")
+top_radius = 2.2
+bottom_radius = 2.2
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8eyb5"]
+albedo_color = Color(0.9, 0.95, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_p2ti8"]
+material = SubResource("StandardMaterial3D_8eyb5")
+inner_radius = 1.9
+outer_radius = 2.2
+
+[sub_resource type="TorusMesh" id="TorusMesh_o1fgq"]
+material = SubResource("StandardMaterial3D_8eyb5")
+inner_radius = 0.8
+outer_radius = 1.05
+
+[node name="HazardWhirlpool" type="Area3D" unique_id=826223961]
+collision_layer = 2
+script = ExtResource("1_ik5ud")
+definition = ExtResource("2_1n8h2")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1165574876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_5yjbx")
+
+[node name="Visual" type="Node3D" parent="." unique_id=707906263]
+
+[node name="Disc" type="MeshInstance3D" parent="Visual" unique_id=1264939484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("CylinderMesh_8dhti")
+
+[node name="Outer" type="MeshInstance3D" parent="Visual" unique_id=431195499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("TorusMesh_p2ti8")
+
+[node name="Inner" type="MeshInstance3D" parent="Visual" unique_id=749500966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("TorusMesh_o1fgq")

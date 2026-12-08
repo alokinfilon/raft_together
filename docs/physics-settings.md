@@ -50,7 +50,7 @@ The raft is a rigid body moved only by forces, with height, pitch and roll locke
 ## Speed and tunnelling
 
 - The raft's planar speed is capped at `max_speed` (12 m/s), including pushes from outside.
-- Every run trigger and hazard is at least **2 x fastest speed x tick** thick across its thinnest horizontal side, however it is turned: 0.48 m now. A moving hazard needs the closing speed; the check knows only raft speeds so far.
+- Every run trigger and hazard is at least **2 x fastest speed x tick** thick across its thinnest horizontal side, however it is turned: 0.48 m now. Under a `LinearMoverComponent` its own speed is added.
 - `tools/checks/physics_rules.gd` checks every scene under `scenes/`.
 
 ## Order of a tick
