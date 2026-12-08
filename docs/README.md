@@ -22,7 +22,7 @@ See `levels.md`. Changing values: `tuning-log.md`. Content ids: `asset-id-regist
 
 ## Text
 
-Every word a player sees is in `data/text/text.csv`. Add the key there, then open the project once (or run the checks) so the table is imported, and commit the `.translation` file with it. Run a development build with `--pseudo-text` to find text that is not from the table.
+Every word a player sees is in `data/text/text.csv`. Add the key there, then open the project once (or run the checks) so the table is imported, and commit the `.translation` file with it. Run a development build with `-- --pseudo-text` (after a lone `--`) to find text that is not from the table.
 
 ## Saved data
 

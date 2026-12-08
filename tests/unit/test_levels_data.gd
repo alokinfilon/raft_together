@@ -141,6 +141,19 @@ func test_a_spawner_needs_room_for_all_it_has_alive_and_may_not_grow() -> void:
 	level.spawners[0].max_live = 2
 	level.spawners[0].overflow = ActorPool.Overflow.GROW_AND_LOG
 	check(", ".join(LevelRules.root_problems(level, 12.0, TICK)).contains("may not grow"), "growing")
+	var unseen := level.spawners[0].actor.instantiate()
+	var zone := ActorPool.zone_of(unseen)
+	zone.collision_layer = 0
+	for child in zone.get_children():
+		if child is CollisionShape3D:
+			zone.remove_child(child)
+			child.free()
+	var packed := PackedScene.new()
+	packed.pack(unseen)
+	unseen.free()
+	level.spawners[0].actor = packed
+	var found := ", ".join(LevelRules.root_problems(level, 12.0, TICK))
+	check(found.contains("prefab is on the wrong layer") and found.contains("prefab has no shape"), found)
 	level.spawners[0].actor = null
 	check(", ".join(LevelRules.root_problems(level, 12.0, TICK)).contains("needs a prefab"), "no prefab")
 	level.free()

@@ -9,9 +9,9 @@ const THRUST := &"run_thrust"
 const ACTION := &"run_action"
 const ACTIONS: Array[StringName] = [STEER_LEFT, STEER_RIGHT, THRUST, ACTION]
 
-var _left := 0.0
-var _right := 0.0
-var _held := false
+## What is holding each action down: a key, a stick or the screen, with its strength. Two keys
+## share an action, and letting go of one must not release the other.
+var _down := {STEER_LEFT: {}, STEER_RIGHT: {}, THRUST: {}}
 ## Remembers a tap shorter than a tick.
 var _tapped := false
 var _serial := 0
@@ -25,35 +25,54 @@ static func is_available() -> bool:
 func feed(event: InputEvent, accept_presses: bool) -> void:
 	if event.is_action(THRUST):
 		if accept_presses and event.is_action_pressed(THRUST):
-			_held = true
 			_tapped = true
-		elif event.is_action_released(THRUST):
-			_held = false
+		_track(event, THRUST, accept_presses)
 	elif event.is_action(ACTION):
 		if accept_presses and event.is_action_pressed(ACTION):
 			_serial = (_serial + 1) % 256
 	elif event.is_action(STEER_LEFT):
-		_left = _strength(event, STEER_LEFT, _left, accept_presses)
+		_track(event, STEER_LEFT, accept_presses)
 	elif event.is_action(STEER_RIGHT):
-		_right = _strength(event, STEER_RIGHT, _right, accept_presses)
+		_track(event, STEER_RIGHT, accept_presses)
 
 
 func sample(_tick: int) -> RaftIntent:
-	var intent := RaftIntent.new(InputConditioning.steer(_right - _left), _held or _tapped, _serial)
+	var steer := _strength(STEER_RIGHT) - _strength(STEER_LEFT)
+	var thrust := _tapped or not (_down[THRUST] as Dictionary).is_empty()
+	var intent := RaftIntent.new(InputConditioning.steer(steer), thrust, _serial)
 	_tapped = false
 	return intent
 
 
 func reset() -> void:
-	_left = 0.0
-	_right = 0.0
-	_held = false
+	for held: Dictionary in _down.values():
+		held.clear()
 	_tapped = false
 
 
-func _strength(event: InputEvent, action: StringName, current: float, accept_presses: bool) -> float:
+func _track(event: InputEvent, action: StringName, accept_presses: bool) -> void:
+	var held: Dictionary = _down[action]
 	if event.is_action_released(action):
-		return 0.0
-	if accept_presses and event.is_action_pressed(action):
-		return event.get_action_strength(action)
-	return current
+		held.erase(_origin(event))
+	elif accept_presses and event.is_action_pressed(action):
+		held[_origin(event)] = event.get_action_strength(action)
+
+
+func _strength(action: StringName) -> float:
+	var strongest := 0.0
+	for strength: float in (_down[action] as Dictionary).values():
+		strongest = maxf(strongest, strength)
+	return strongest
+
+
+static func _origin(event: InputEvent) -> String:
+	var key := event as InputEventKey
+	if key != null:
+		return "key %d %d" % [key.physical_keycode, key.keycode]
+	var button := event as InputEventJoypadButton
+	if button != null:
+		return "button %d %d" % [button.device, button.button_index]
+	var stick := event as InputEventJoypadMotion
+	if stick != null:
+		return "stick %d %d" % [stick.device, stick.axis]
+	return "screen"

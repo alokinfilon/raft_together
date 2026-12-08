@@ -49,6 +49,7 @@ var _analytics: IAnalytics
 var _crash_candidate: ICrashReporter
 var _suspend: SuspendHandler
 var _load_notice_given := false
+var _left_while_loading := false
 var _quit := Callable()
 
 
@@ -115,6 +116,7 @@ func _compose() -> void:
 
 	_scope.bag.add(events.app_state_changed.subscribe(_on_app_state))
 	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
+	_scope.bag.add(events.lifecycle_changed.subscribe(_on_lifecycle))
 	_scope.bag.add(events.profile_saved.subscribe(_on_profile_saved))
 	menu.play_pressed.connect(_on_play)
 	controls.pause_pressed.connect(pause_panel.open)
@@ -283,8 +285,14 @@ func _on_pause_changed(paused: bool) -> void:
 	controls.present(_is_in_run(), paused or prompts.current != null)
 
 
+## A player who left during a load may come back before it ends: the run waits for them.
+func _on_lifecycle(state: LifecycleState.Value) -> void:
+	if state != LifecycleState.Value.FOREGROUND 			and flow.state in [AppState.Value.LOADING_LEVEL, AppState.Value.UNLOADING]:
+		_left_while_loading = true
+
+
 func _on_app_state(state: AppState.Value) -> void:
-	controls.present(state == AppState.Value.IN_RUN, pause.is_paused())
+	controls.present(state == AppState.Value.IN_RUN, pause.is_paused() or prompts.current != null)
 	if state == AppState.Value.IN_RUN:
 		run_readout.show_run(scenes.current_run)
 	else:
@@ -293,6 +301,7 @@ func _on_app_state(state: AppState.Value) -> void:
 		run_readout.show_run(null)
 	match state:
 		AppState.Value.MENU:
+			_left_while_loading = false
 			overlay.hide_cover()
 			router.push_under(ScreenId.Value.MENU)
 			menu.show_message(flow.menu_message_key)
@@ -302,6 +311,10 @@ func _on_app_state(state: AppState.Value) -> void:
 			router.remove(ScreenId.Value.MENU)
 		AppState.Value.IN_RUN:
 			overlay.hide_cover()
+			# a run must not go on behind a popup, or start for a player who looked away
+			if prompts.current != null or _left_while_loading:
+				_left_while_loading = false
+				pause_panel.open()
 
 
 ## Said once, the first time the menu appears.

@@ -126,6 +126,12 @@ static func _spawner_problems(spawner: SpawnerComponent, max_speed: float,
 	elif (zone is HazardComponent and (zone as HazardComponent).definition == null) \
 			or (zone is PickupComponent and (zone as PickupComponent).definition == null):
 		found.append("%s: the prefab has no definition" % spawner.name)
+	if zone is HazardComponent or zone is PickupComponent:
+		var layer := PhysicsLayers.HAZARD if zone is HazardComponent else PhysicsLayers.PICKUP
+		if zone.collision_layer != layer:
+			found.append("%s: the prefab is on the wrong layer" % spawner.name)
+		if not zone.get_children().any(func(n: Node) -> bool: return n is CollisionShape3D):
+			found.append("%s: the prefab has no shape" % spawner.name)
 	found.append_array(PhysicsRules.problems(instance, max_speed, tick_seconds))
 	instance.free()
 	return found

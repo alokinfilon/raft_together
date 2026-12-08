@@ -65,6 +65,7 @@ pointing/emulate_touch_from_mouse=true
 [internationalization]
 
 locale/translations=PackedStringArray("res://data/text/text.en.translation")
+pseudolocalization/expansion_ratio=0.3
 
 [layer_names]
 

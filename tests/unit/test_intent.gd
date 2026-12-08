@@ -18,6 +18,20 @@ func _key(code: Key, pressed: bool, echo: bool = false) -> InputEventKey:
 	return event
 
 
+func test_letting_go_of_one_key_keeps_the_other_holding() -> void:
+	var source := TouchIntentSource.new()
+	for pair: Array in [[KEY_W, KEY_SPACE], [KEY_A, KEY_LEFT]]:
+		source.feed(_key(pair[0], true), true)
+		source.feed(_key(pair[1], true), true)
+		source.feed(_key(pair[1], false), true)
+	var intent := source.sample(1)
+	check(source.sample(2).thrust and intent.steer < 0.0, "still held")
+	source.feed(_key(KEY_W, false), true)
+	source.feed(_key(KEY_A, false), true)
+	intent = source.sample(3)
+	check(not intent.thrust and intent.steer == 0.0, "released")
+
+
 func test_steering_dead_zone_and_clamp() -> void:
 	for row: Array in [[0.0, 0.0], [0.15, 0.0], [-0.1, 0.0], [1.0, 1.0], [3.0, 1.0], [-3.0, -1.0], [0.575, 0.5], [-0.575, -0.5]]:
 		var result := InputConditioning.steer(row[0])

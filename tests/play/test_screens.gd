@@ -77,6 +77,22 @@ func test_a_popup_during_a_run_releases_and_stills_the_controls() -> void:
 	_touch_thrust(app, false)
 
 
+func test_a_popup_raised_while_loading_pauses_the_run() -> void:
+	var app: AppRoot = await _start()
+	app.menu.play_button.pressed.emit()
+	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
+	app.prompts.notice("save.failed")
+	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
+	check(app.pause_panel.visible and tree.paused, "paused behind the popup")
+	await frames(2)
+	_touch_thrust(app, true)
+	await frames(2)
+	check(not app.controls.thrust.is_held(), "controls do not answer")
+	_touch_thrust(app, false)
+	app.lifecycle.back_requested()
+	check(app.prompts.showing().is_empty() and app.pause_panel.visible, "closing the popup leaves the pause menu")
+
+
 func test_a_load_reports_progress_and_double_tap_loads_once() -> void:
 	var app: AppRoot = await _start()
 	var steps: Array = []

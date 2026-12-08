@@ -1,6 +1,6 @@
 class_name LoadingOverlay
 extends Control
-## Covers the screen while loading: blocks touches and swallows the back action.
+## Covers the screen while loading and blocks touches. Back cancels the load (AppRoot).
 
 @onready var progress_bar: ProgressBar = %ProgressBar
 @onready var _label: Label = %LoadingLabel
@@ -26,8 +26,3 @@ func show_cover() -> void:
 
 func hide_cover() -> void:
 	visible = false
-
-
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()

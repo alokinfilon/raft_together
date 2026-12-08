@@ -11,8 +11,8 @@ const TEXTS := "res://data/text/text.csv"
 
 func _initialize() -> void:
 	var arguments := OS.get_cmdline_user_args()
-	if arguments.is_empty() or RegEx.create_from_string("^[a-z0-9_]+$").search(arguments[0]) == null:
-		_stop("give a name: lower case letters, digits and underscores")
+	if arguments.is_empty() or RegEx.create_from_string("^[a-z0-9]+(_[a-z0-9]+)*$").search(arguments[0]) == null:
+		_stop("give a name: lower case letters and digits, joined by single underscores")
 		return
 	var title: String = arguments[0]
 	var length := maxf(arguments[1].to_float() if arguments.size() > 1 else 120.0, 40.0)

@@ -162,6 +162,27 @@ func test_background_while_loading_opens_the_run_paused() -> void:
 	check(tree.paused and app.pause_panel.visible, "waits in the pause menu")
 
 
+func test_returning_before_the_load_ends_still_opens_the_run_paused() -> void:
+	var app: AppRoot = await _start_in_menu()
+	app.menu.play_button.pressed.emit()
+	app.lifecycle.app_paused()
+	app.lifecycle.app_resumed()
+	equal(app.flow.state, AppState.Value.LOADING_LEVEL, "still loading")
+	await until(func() -> bool: return app.flow.state == AppState.Value.IN_RUN, "the run")
+	check(tree.paused and app.pause_panel.visible, "waits in the pause menu")
+
+
+func test_escape_cancels_a_load() -> void:
+	var app: AppRoot = await _start_in_menu()
+	app.menu.play_button.pressed.emit()
+	var escape := InputEventAction.new()
+	escape.action = &"ui_cancel"
+	escape.pressed = true
+	app.get_viewport().push_input(escape)
+	await until(func() -> bool: return app.flow.state == AppState.Value.MENU, "the menu")
+	check(not tree.paused and app.scenes.current_run == null, "nothing left behind")
+
+
 func test_back_gesture_opens_and_closes_the_pause_menu() -> void:
 	var app: AppRoot = await _start_in_menu()
 	app.lifecycle.back_requested()
