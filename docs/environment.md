@@ -103,3 +103,15 @@ Tests: 96 of 96. On the laptop, from rest with full thrust: 5.2 m/s after 1 s, 7
 No permissions. Build 18 **installed on the phone but not launched by the build step** (the phone was in use). A full run, both outcomes and interruption during the countdown and recovery are unverified on a device.
 
 Tests: 128 of 128. On the laptop, 3 s of thrust and one hit leave 54 energy; holding thrust at empty gives short bursts.
+
+## Builds 21 to 23, Phase 8 (2026-12-08, commit fe95f35)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 21 | dev | 27.2 MB | yes | yes |
+| 22 | qa | 25.5 MB | yes | no |
+| 23 | release | 25.5 MB | no | no |
+
+No permissions. Build 21 **installed on the phone but not launched by the build step** (the phone was in use). Tick order (G-12), smoothness and frame rate are unverified on a device.
+
+Tests: 146 of 146. On the laptop the order probe passed.
