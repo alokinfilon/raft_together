@@ -30,8 +30,8 @@ func test_raft_prefab_has_a_motor_a_hull_and_a_visual_without_physics() -> void:
 		var stack: Array[Node] = visual.get_children()
 		while not stack.is_empty():
 			var node: Node = stack.pop_back()
-			check(not (node is CollisionObject3D) and not (node is CollisionShape3D) and node.get_script() == null,
-				"%s is visual-only without physics or scripts" % node.name)
+			check(not (node is CollisionObject3D) and not (node is CollisionShape3D) and (node.get_script() == null or node is RiderMotion),
+				"%s is visual-only without physics or scripts (the rider's lean is looks only)" % node.name)
 			if node is MeshInstance3D:
 				has_mesh = true
 			stack.append_array(node.get_children())

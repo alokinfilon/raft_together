@@ -1,7 +1,9 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/vehicle/raft_motor.gd" id="1"]
 [ext_resource type="Script" path="res://src/gameplay/vehicle/raft_bob.gd" id="2"]
+[ext_resource type="PackedScene" path="res://art/characters/bear_rider.glb" id="3"]
+[ext_resource type="Script" path="res://src/gameplay/vehicle/rider_motion.gd" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
 albedo_color = Color(0.55, 0.36, 0.19, 1)
@@ -105,10 +107,6 @@ mesh = SubResource("Mast")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.4, -0.8)
 mesh = SubResource("Flag")
 
-[node name="RiderBody" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.7)
-mesh = SubResource("Body")
-
-[node name="RiderHead" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, 0.7)
-mesh = SubResource("Head")
+[node name="BearRider" parent="Visual" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.7)
+script = ExtResource("4")
