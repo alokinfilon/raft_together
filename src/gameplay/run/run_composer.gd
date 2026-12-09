@@ -85,6 +85,8 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	scope.motor = motor
 	request.anchor.camera.bind(motor)
 	scope.own(request.anchor.camera.unbind)
+	scope.bag.add(scope.events.hazard_hit.subscribe(func(_hit: HazardHitInfo) -> void:
+		request.anchor.camera.add_shake(0.5, 0.35)))
 
 	var checkpoints: Array[RaftPose] = []
 	for marker in level.checkpoints:
