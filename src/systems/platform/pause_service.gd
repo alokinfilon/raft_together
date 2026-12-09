@@ -8,12 +8,20 @@ var _tree: SceneTree
 var _events: AppEvents
 var _log: ILog
 var _holds: Array[PauseHold] = []
+var _user_muted := false
 
 
 func _init(tree: SceneTree, events: AppEvents, log: ILog) -> void:
 	_tree = tree
 	_events = events
 	_log = log
+
+
+func set_user_mute(muted: bool) -> void:
+	if _user_muted == muted:
+		return
+	_user_muted = muted
+	AudioServer.set_bus_mute(MASTER_BUS, is_paused() or _user_muted)
 
 
 func acquire(reason: PauseReason.Value) -> PauseHold:
@@ -51,5 +59,5 @@ func _release(hold: PauseHold) -> void:
 
 func _apply(paused: bool) -> void:
 	_tree.paused = paused
-	AudioServer.set_bus_mute(MASTER_BUS, paused)
+	AudioServer.set_bus_mute(MASTER_BUS, paused or _user_muted)
 	_events.pause_changed.publish(paused)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/boot/root/app_root.gd" id="1"]
 [ext_resource type="Resource" path="res://data/config/build_config.tres" id="2"]
@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_screen.tscn" id="14"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/level_select_screen.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_screen.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/privacy_screen.tscn" id="17"]
 
 [sub_resource type="Environment" id="Environment_shell"]
 background_mode = 1
@@ -32,6 +34,8 @@ popups_layer = NodePath("PopupsLayer")
 notice_scene = ExtResource("13")
 confirm_scene = ExtResource("14")
 level_select_scene = ExtResource("15")
+settings_scene = ExtResource("16")
+privacy_scene = ExtResource("17")
 pause_scene = ExtResource("6")
 result_scene = ExtResource("12")
 catalogue = ExtResource("8")

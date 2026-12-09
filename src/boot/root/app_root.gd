@@ -17,6 +17,8 @@ const DEV_SEAM := "res://src/boot/dev_seam/dev_access.gd"
 @export var notice_scene: PackedScene
 @export var confirm_scene: PackedScene
 @export var level_select_scene: PackedScene
+@export var settings_scene: PackedScene
+@export var privacy_scene: PackedScene
 @export var pause_scene: PackedScene
 @export var result_scene: PackedScene
 ## The count before a paused run goes on; 0 means none.
@@ -40,6 +42,7 @@ var policy: PlatformPolicy
 var intent: IIntentSource
 var profile: ProfileRepository
 var settings: ISettingsStore
+var audio: IAudio
 var router: ScreenRouter
 var prompts: ScreenPrompts
 ## Made at start, so neither is built in the middle of a run.
@@ -59,6 +62,7 @@ var _crash_candidate: ICrashReporter
 var _suspend: SuspendHandler
 var _notices: ProfileNotices
 var _reset: ResetProgressFlow
+var _audio_director: AudioDirector
 var _return_to_levels := false
 var _shown: ResultPresenter.Shown
 var _left_while_loading := false
@@ -98,6 +102,8 @@ func _compose() -> void:
 	_texts = dev.apply(&"text_source", EngineTextSource.new(_log))
 	_consent = dev.apply(&"consent", ConsentService.new("user://consent.dat"))
 	settings = dev.apply(&"settings_store", ConfigSettingsStore.new("user://settings.cfg", events, _log))
+	audio = dev.apply(&"audio", AudioPlayerService.new(_log))
+	_scope.own(audio.dispose)
 	var store: ISaveStore = dev.apply(&"save_store", FileSaveStore.new("user://", _clock))
 	profile = ProfileRepository.new(store, JsonProfileSerializer.new(), ProfileMigrator.new(),
 		_clock, events, _log)
@@ -132,6 +138,7 @@ func _compose() -> void:
 	_scope.bag.add(events.pause_changed.subscribe(_on_pause_changed))
 	_scope.bag.add(events.lifecycle_changed.subscribe(_on_lifecycle))
 	_scope.bag.add(events.profile_saved.subscribe(_on_profile_saved))
+	_scope.bag.add(events.settings_changed.subscribe(_on_settings_changed))
 	error_panel.retry_pressed.connect(_start_async)
 
 	var context := DevContext.new()
@@ -197,7 +204,10 @@ func _start_platform() -> OpStatus.Value:
 
 ## Optional: unreadable preferences mean defaults.
 func _start_settings() -> OpStatus.Value:
-	return OpStatus.Value.SUCCEEDED if settings.open() else OpStatus.Value.FAILED
+	if not settings.open():
+		return OpStatus.Value.FAILED
+	pause.set_user_mute(bool(settings.get_value(SettingKeys.audio_mute())))
+	return OpStatus.Value.SUCCEEDED
 
 
 ## Required, but only a file that cannot be read stops it: damaged data is not a failure.
@@ -211,6 +221,13 @@ func _start_profile() -> OpStatus.Value:
 
 ## Optional: without it the menus work and starting a run reports a failure.
 func _start_content() -> OpStatus.Value:
+	if audio is AudioPlayerService:
+		(audio as AudioPlayerService).start(self)
+	if _audio_director == null:
+		_audio_director = AudioDirector.new()
+		_audio_director.construct(audio, events, pause, router, scenes)
+		add_child(_audio_director)
+		_scope.own(_audio_director.dispose)
 	var listed: GameCatalogue = dev.apply(&"catalogue", catalogue)
 	if listed == null or listed.levels.is_empty():
 		return OpStatus.Value.FAILED
@@ -253,11 +270,18 @@ func _start_shell() -> OpStatus.Value:
 
 func _register_screens() -> void:
 	router.register(ScreenId.Value.HOME, func() -> ScreenView: return menu,
-		func(view: ScreenView) -> ScreenPresenter: return HomePresenter.new(view, _texts, router, _reset))
+		func(view: ScreenView) -> ScreenPresenter: return HomePresenter.new(view, _texts, router, profile))
 	router.register(ScreenId.Value.LEVEL_SELECT,
 		func() -> ScreenView: return level_select_scene.instantiate() if level_select_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return LevelSelectPresenter.new(view, _texts,
 			scenes.catalogue, profile, availability, flow, router, events, _log))
+	router.register(ScreenId.Value.SETTINGS,
+		func() -> ScreenView: return settings_scene.instantiate() if settings_scene != null else null,
+		func(view: ScreenView) -> ScreenPresenter: return SettingsPresenter.new(view, _texts,
+			settings, router, _reset, events))
+	router.register(ScreenId.Value.PRIVACY,
+		func() -> ScreenView: return privacy_scene.instantiate() if privacy_scene != null else null,
+		func(view: ScreenView) -> ScreenPresenter: return PrivacyPresenter.new(view, _texts, _consent, router))
 	router.register(ScreenId.Value.NOTICE,
 		func() -> ScreenView: return notice_scene.instantiate() if notice_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return NoticePresenter.new(view, _texts, prompts))
@@ -353,8 +377,15 @@ func _show_menu() -> void:
 func _leave_menu() -> void:
 	if router.holds(ScreenId.Value.HOME):
 		_return_to_levels = router.holds(ScreenId.Value.LEVEL_SELECT)
+	router.remove(ScreenId.Value.PRIVACY)
+	router.remove(ScreenId.Value.SETTINGS)
 	router.remove(ScreenId.Value.LEVEL_SELECT)
 	router.remove(ScreenId.Value.HOME)
+
+
+func _on_settings_changed(change: SettingChange) -> void:
+	if change.key == SettingKeys.audio_mute().name:
+		pause.set_user_mute(bool(settings.get_value(SettingKeys.audio_mute())))
 
 
 func _on_profile_saved(info: ProfileSavedInfo) -> void:
@@ -377,9 +408,12 @@ func _save_now(reason: CommitReason.Value) -> void:
 ## One presenter for each run, disposed with it.
 func _show_hud() -> void:
 	var run := scenes.current_run
-	var presenter := HudPresenter.new(hud, run, _texts, _open_pause)
+	var presenter := HudPresenter.new(hud, run, _texts, _open_pause, settings)
 	presenter.start()
 	run.own(presenter.dispose)
+	if _audio_director != null:
+		_audio_director.bind_run(run)
+		run.own(_audio_director.unbind_run)
 
 
 ## Under any popup already up. Opening it twice does nothing.

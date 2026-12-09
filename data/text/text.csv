@@ -1,8 +1,20 @@
 keys,en
 menu.title,Raft Together
 menu.play,Play
-home.reset,Erase progress
 home.read_only,Update the game to keep your progress
+settings.title,Settings
+settings.back,Back
+settings.mute,Mute audio
+settings.swap_controls,Swap steer and thrust
+settings.control_size,Control size
+settings.reset,Erase progress
+privacy.title,Privacy
+privacy.back,Back
+privacy.body,"This game runs offline and saves progress only on this device. No ads, analytics, or personal data are collected."
+privacy.analytics,Analytics
+privacy.crash,Crash reports
+privacy.off,Off
+privacy.on,On
 levels.title,Choose a river
 levels.back,Back
 levels.none,There are no levels to play.

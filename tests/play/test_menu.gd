@@ -45,6 +45,14 @@ func _list(app: AppRoot) -> LevelSelectScreen:
 	return app.router.view_of(ScreenId.Value.LEVEL_SELECT) as LevelSelectScreen
 
 
+func _settings(app: AppRoot) -> SettingsScreen:
+	return app.router.view_of(ScreenId.Value.SETTINGS) as SettingsScreen
+
+
+func _privacy(app: AppRoot) -> PrivacyScreen:
+	return app.router.view_of(ScreenId.Value.PRIVACY) as PrivacyScreen
+
+
 func _ok(app: AppRoot) -> void:
 	(app.router.view_of(ScreenId.Value.NOTICE) as NoticeScreen).ok_button.pressed.emit()
 
@@ -121,9 +129,13 @@ func test_a_newer_save_is_marked_never_erased_and_never_written() -> void:
 	var app: AppRoot = await _start(store)
 	equal(app.prompts.showing(), "save.newer_version", "told")
 	_ok(app)
-	check(app.menu.read_only_label.visible and not app.menu.reset_button.visible, "marked, no erase")
-	app.menu.reset_button.pressed.emit()
+	check(app.menu.read_only_label.visible, "marked on home")
+	app.menu.settings_button.pressed.emit()
+	var settings_view := _settings(app)
+	check(settings_view.read_only_label.visible and not settings_view.reset_button.visible, "marked, no erase")
+	settings_view.reset_button.pressed.emit()
 	equal(app.prompts.showing(), "", "and the button does nothing")
+	settings_view.back_button.pressed.emit()
 	tap_play(app)
 	await _win(app)
 	await _home_again(app)
@@ -209,13 +221,15 @@ func test_erasing_takes_two_yes_answers() -> void:
 	await _win(app)
 	await _home_again(app)
 	app.lifecycle.back_requested()  # the list, down to Home
+	app.menu.settings_button.pressed.emit()
+	var settings_view := _settings(app)
 	for answers: Array in [[false], [true, false]]:
-		app.menu.reset_button.pressed.emit()
+		settings_view.reset_button.pressed.emit()
 		for yes: bool in answers:
 			_answer(app, yes)
 		equal(app.prompts.showing(), "", "stopped")
 		check(app.profile.current.find_level(FLAT) != null, "kept")
-	app.menu.reset_button.pressed.emit()
+	settings_view.reset_button.pressed.emit()
 	equal(app.prompts.showing(), "reset.first", "first question")
 	_answer(app, true)
 	equal(app.prompts.showing(), "reset.second", "second question")
@@ -233,11 +247,40 @@ func test_a_failed_erase_says_so_and_changes_nothing() -> void:
 	await _home_again(app)
 	app.lifecycle.back_requested()
 	store.unwritable = true
-	app.menu.reset_button.pressed.emit()
+	app.menu.settings_button.pressed.emit()
+	_settings(app).reset_button.pressed.emit()
 	_answer(app, true)
 	_answer(app, true)
 	equal(app.prompts.showing(), "reset.failed", "told")
 	check(app.profile.current.find_level(FLAT) != null, "kept")
+
+
+func test_settings_and_privacy_screens_work_and_controls_update_hud() -> void:
+	var app: AppRoot = await _start(_returning())
+	app.menu.privacy_button.pressed.emit()
+	check(app.router.top() == ScreenId.Value.PRIVACY, "privacy opened")
+	var privacy_view := _privacy(app)
+	check(not privacy_view.body_label.text.is_empty(), "body shown")
+	privacy_view.back_button.pressed.emit()
+	check(app.router.top() == ScreenId.Value.HOME, "back from privacy")
+
+	app.menu.settings_button.pressed.emit()
+	check(app.router.top() == ScreenId.Value.SETTINGS, "settings opened")
+	var settings_view := _settings(app)
+	settings_view.mute_check.button_pressed = true
+	check(AudioServer.is_bus_mute(0), "audio muted")
+	settings_view.mute_check.button_pressed = false
+	check(not AudioServer.is_bus_mute(0), "audio unmuted")
+	settings_view.swap_check.button_pressed = true
+	settings_view.scale_slider.value = 1.25
+	settings_view.back_button.pressed.emit()
+	check(app.router.top() == ScreenId.Value.HOME, "back from settings")
+
+	tap_play(app)
+	await _in_run(app)
+	equal(app.hud.steer.anchor_left, 1.0, "steer moved right")
+	equal(app.hud.thrust.anchor_left, 0.0, "thrust moved left")
+	equal(app.hud.steer.size, Vector2(500.0, 500.0), "steer scaled 125%")
 
 
 ## The development choice of start-up message leaves the real save alone.

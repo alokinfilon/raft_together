@@ -26,6 +26,7 @@ var _pulse := 0.0
 @onready var pause_button: Button = %PauseButton
 @onready var steer: SteeringControl = %Steer
 @onready var thrust: HoldButton = %Thrust
+@onready var action: HoldButton = %Action
 @onready var thrust_label: Label = %ThrustLabel
 @onready var energy_bar: ProgressBar = %EnergyBar
 @onready var energy_label: Label = %EnergyLabel
@@ -48,6 +49,34 @@ func present(in_run: bool, paused: bool) -> void:
 	visible = in_run
 	_paused = paused
 	_apply()
+
+
+## Applies control side (left/right) and size scale from settings.
+func apply_layout(swapped: bool, control_scale: float) -> void:
+	if steer == null or thrust == null:
+		return
+	var s := clampf(control_scale, 0.75, 1.5)
+	_place_corner_control(steer, not swapped, Vector2(400.0, 400.0) * s, 80.0, 40.0)
+	_place_corner_control(thrust, swapped, Vector2(300.0, 300.0) * s, 120.0, 90.0)
+	if action != null:
+		_place_corner_control(action, swapped, Vector2(180.0, 180.0) * s, 120.0 + 300.0 * s + 40.0, 80.0)
+
+
+func _place_corner_control(control: Control, on_left: bool, scaled_size: Vector2,
+		side_margin: float, bottom_margin: float) -> void:
+	var edge := 0.0 if on_left else 1.0
+	control.anchor_left = edge
+	control.anchor_right = edge
+	control.anchor_top = 1.0
+	control.anchor_bottom = 1.0
+	if on_left:
+		control.offset_left = side_margin
+		control.offset_right = side_margin + scaled_size.x
+	else:
+		control.offset_left = -(side_margin + scaled_size.x)
+		control.offset_right = -side_margin
+	control.offset_top = -(bottom_margin + scaled_size.y)
+	control.offset_bottom = -bottom_margin
 
 
 ## Clears what the last run left behind.

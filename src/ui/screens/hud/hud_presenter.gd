@@ -9,18 +9,25 @@ var _view: HudScreen
 var _run: RunScope
 var _texts: ITextSource
 var _open_pause: Callable
+var _settings: ISettingsStore
 var _bag := SubscriptionBag.new()
 
 
-func _init(view: HudScreen, run: RunScope, texts: ITextSource, open_pause: Callable) -> void:
+func _init(view: HudScreen, run: RunScope, texts: ITextSource, open_pause: Callable,
+		settings: ISettingsStore = null) -> void:
 	_view = view
 	_run = run
 	_texts = texts
 	_open_pause = open_pause
+	_settings = settings
 
 
 ## Current values first, then the changes.
 func start() -> void:
+	if _settings != null:
+		_view.apply_layout(
+			bool(_settings.get_value(SettingKeys.controls_swapped())),
+			float(_settings.get_value(SettingKeys.controls_scale())))
 	_view.reset(_texts.text_for("hud.thrust"), _texts.text_for("hud.pause"), _texts.text_for("hud.go"))
 	_view.set_checkpoints(_run.level.checkpoints.size())
 	_view.fill_checkpoints(_run.referee.checkpoint_index + 1)
