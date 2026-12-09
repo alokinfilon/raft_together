@@ -58,6 +58,7 @@ var _log: ILog
 var _texts: ITextSource
 var _consent: IConsentService
 var _analytics: IAnalytics
+var _app_mapper: AppAnalyticsMapper
 var _crash_candidate: ICrashReporter
 var _suspend: SuspendHandler
 var _notices: ProfileNotices
@@ -120,6 +121,10 @@ func _compose() -> void:
 	_scope.own(scenes.dispose)
 	flow = AppFlow.new(scenes, pause, events, _log)
 	scenes.on_finished = flow.apply_result
+	_app_mapper = AppAnalyticsMapper.new(_analytics, events, _coarse_setting)
+	_scope.own(_app_mapper.dispose)
+	scenes.analytics = _analytics
+	scenes.app_mapper = _app_mapper
 	flow.present_result = _present_result
 	scenes.on_progress = overlay.set_progress
 	_quit = dev.apply(&"quit", get_tree().quit)
@@ -177,9 +182,17 @@ func _start_async() -> void:
 	var status: OpStatus.Value = await boot.run_async()
 	if status == OpStatus.Value.SUCCEEDED:
 		flow.enter_menu()
-		_analytics.track(AnalyticsEvent.new(AnalyticsEvent.Kind.APP_READY))
+		_app_mapper.app_ready(int(_clock.since_start() * 1000.0))
 	elif not boot.failed_stage.is_empty():
 		error_panel.visible = true
+
+
+## A setting reduced to a small number for counting: on or off. Others count as 0.
+func _coarse_setting(key: StringName) -> int:
+	for setting: SettingKey in [SettingKeys.audio_mute(), SettingKeys.controls_swapped(), SettingKeys.high_fps()]:
+		if setting.name == key:
+			return int(bool(settings.get_value(setting)))
+	return 0
 
 
 func _nothing() -> OpStatus.Value:
@@ -216,6 +229,7 @@ func _start_settings() -> OpStatus.Value:
 func _start_profile() -> OpStatus.Value:
 	for attempt in 3:
 		if profile.load_profile() != ProfileStatus.Value.UNAVAILABLE:
+			_app_mapper.profile_loaded(profile.status)
 			return OpStatus.Value.SUCCEEDED
 		await get_tree().process_frame
 	return OpStatus.Value.FAILED

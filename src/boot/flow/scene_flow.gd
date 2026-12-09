@@ -16,6 +16,9 @@ var content: IContentProvider
 var on_finished := Callable()
 ## Told how far a load has come, 0 to 1, after each real step.
 var on_progress := Callable()
+## Told, when set, of each run start and of load failures. Null means nothing is counted.
+var app_mapper: AppAnalyticsMapper
+var analytics: IAnalytics
 
 var _loader: SceneLoader
 var _composer: RunComposer
@@ -33,6 +36,8 @@ var _lease: ContentLease
 var _lease_id := ""
 ## Counts load attempts, so a late load knows it is no longer wanted.
 var _attempt := 0
+## Runs started in this app session, for the analytics attempt index.
+var _runs_started := 0
 
 
 func _init(loader: SceneLoader, composer: RunComposer, deadline_seconds: float, clock: IClock,
@@ -123,6 +128,8 @@ func _guarded_async(work: Callable, what: String) -> OpStatus.Value:
 			_log.write(ILog.Category.FLOW, ILog.Level.INFO, outcome)
 		else:
 			_log.failure(ILog.Category.FLOW, what, outcome)
+			if app_mapper != null:
+				app_mapper.load_failed(level_id, status)
 		_dispose_run()
 		_release_lease()
 		await _loader.unload_play_async()
@@ -184,9 +191,16 @@ func _compose(attempt: int) -> OpStatus.Value:
 			result.scope.dispose()
 		return OpStatus.Value.CANCELLED
 	current_run = result.scope
+	if result.status == OpStatus.Value.SUCCEEDED and analytics != null and current_run != null:
+		current_run.bag.add(RunAnalyticsMapper.new(analytics, current_run.events, level_id, _count_run))
 	if result.status == OpStatus.Value.SUCCEEDED:
 		_report(1.0)
 	return result.status
+
+
+func _count_run() -> int:
+	_runs_started += 1
+	return _runs_started
 
 
 ## Queued nodes are freed after a frame's process step, and the signal comes before it:

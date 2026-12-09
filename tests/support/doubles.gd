@@ -4,9 +4,12 @@ extends RefCounted
 
 class SpyAnalytics extends IAnalytics:
 	var tracked: Array[int] = []
+	## The whole events, for tests that look at their contents.
+	var events: Array[AnalyticsEvent] = []
 
 	func track(event: AnalyticsEvent) -> void:
 		tracked.append(event.kind)
+		events.append(event)
 
 
 class HangingCrashReporter extends ICrashReporter:
