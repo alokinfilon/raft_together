@@ -4,11 +4,16 @@ extends Node3D
 ## Drag to turn (left button, or one finger), wheel or two fingers to zoom, right drag to tilt.
 ## Space or R: spin on and off.  1: raft with bear   2: bear only   3: raft only.
 ## "-- --shots": saves four pictures to user://model_shots and quits.
+## "-- --model=res://art/characters/bear_tripo.glb": shows that rider instead of the built one,
+## scaled to the same height and standing on the same seat. Add "--flip" if it faces the wrong way
+## (glTF models usually face +Z; the game's forward is -Z).
 
 const RAFT := preload("res://art/models/raft_detailed.tscn")
 const BEAR := preload("res://art/characters/bear_rider_v2.tscn")
 const SEAT := Vector3(0, 0.58, 0.95)
 const BEAR_SCALE := 1.4
+## The built bear is about 2.1 tall at that scale; a supplied model is fitted to this.
+const RIDER_HEIGHT := 2.1
 
 var _pivot := Node3D.new()
 var _camera := Camera3D.new()
@@ -59,9 +64,7 @@ func _ready() -> void:
 	add_child(_pivot)
 	_raft = RAFT.instantiate()
 	_pivot.add_child(_raft)
-	_bear = BEAR.instantiate()
-	_bear.position = SEAT
-	_bear.scale = Vector3.ONE * BEAR_SCALE
+	_bear = _make_rider()
 	_pivot.add_child(_bear)
 	_pivot.position.y = 0.9
 	add_child(_camera)
@@ -75,6 +78,64 @@ func _ready() -> void:
 	if _shots:
 		_label.visible = false
 		_spin = false
+
+
+## The built bear, or the model named on the command line, fitted to the seat.
+func _make_rider() -> Node3D:
+	var chosen := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--model="):
+			chosen = argument.trim_prefix("--model=")
+	if chosen.is_empty() or not ResourceLoader.exists(chosen):
+		var built := BEAR.instantiate() as Node3D
+		built.position = SEAT
+		built.scale = Vector3.ONE * BEAR_SCALE
+		return built
+	var holder := Node3D.new()
+	holder.position = SEAT
+	var model := (load(chosen) as PackedScene).instantiate() as Node3D
+	holder.add_child(model)
+	var box := _box_of(model)
+	var height := maxf(box.size.y, 0.001)
+	var fit := RIDER_HEIGHT / height
+	model.scale = Vector3.ONE * fit
+	# feet on the seat, centred over it
+	model.position = Vector3(-box.get_center().x * fit, -box.position.y * fit, -box.get_center().z * fit)
+	if OS.get_cmdline_user_args().has("--flip"):
+		holder.rotation.y = PI
+	print("model %s: %d triangles, height %.2f scaled by %.2f" % [chosen, _triangles(model), height, fit])
+	return holder
+
+
+func _box_of(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		var local := _relative(mesh, node) * mesh.get_aabb()
+		box = local if first else box.merge(local)
+		first = false
+	return box
+
+
+## The mesh's transform inside the model, which works before the model is in the tree.
+func _relative(mesh: Node3D, top: Node3D) -> Transform3D:
+	var result := Transform3D.IDENTITY
+	var step: Node = mesh
+	while step != null and step != top:
+		result = (step as Node3D).transform * result
+		step = step.get_parent()
+	return result
+
+
+func _triangles(node: Node3D) -> int:
+	var total := 0
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (child as MeshInstance3D).mesh
+		if mesh != null:
+			for surface in mesh.get_surface_count():
+				total += mesh.surface_get_array_index_len(surface) / 3 if mesh.surface_get_array_index_len(surface) > 0 else mesh.surface_get_array_len(surface) / 3
+	return total
 
 
 func _process(delta: float) -> void:
