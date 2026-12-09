@@ -120,6 +120,11 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 				spawner.return_all()
 	run_root.add_child(ticker)
 	scope.ticker = ticker
+	var vfx := VfxDirector.new()
+	vfx.name = "VfxDirector"
+	run_root.add_child(vfx)
+	vfx.construct(scope, _app_events, _log)
+	scope.own(vfx.dispose)
 
 	var made := 0
 	for pool in scope.pools:
