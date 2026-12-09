@@ -219,3 +219,17 @@ Tests: 282 of 282. **Not done on the phone:** the menu loop in airplane mode, ba
 No permissions. Android backup off. Build 49 **installed on the phone but not launched** (the phone was in use).
 
 Tests: 295 of 295. **Not done on the phone:** the two-thumb test, interruptions during a run, controls inside the safe area, memory allocated per frame, and a first-time player.
+
+## Builds 52 to 54, Phases 27 to 33 review (2026-12-09, commit 0cb292e)
+
+| Build | Variant | Size | Development code inside | Debuggable |
+|---|---|---|---|---|
+| 52 | dev | 28.1 MB | yes | yes |
+| 53 | qa | 26.4 MB | yes | no |
+| 54 | release | 26.4 MB | no | no |
+
+No permissions. Android backup off. **Not installed:** the phone was not connected.
+
+Tests: 312 of 312 on each build. The first release run (build 54) failed 5 timing tests after taking 51 minutes instead of 3.5 (the laptop stalled); the rerun alone passed 312 of 312.
+
+**Not done on the phone:** Levels 1 to 3, the 60 FPS switch, the Privacy screen, the dev panel, the Phase 28 screen walk and network note.
