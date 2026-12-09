@@ -69,6 +69,8 @@ func use_memory_saves(app: AppRoot) -> void:
 		return SaveDouble.new().welcomed() if real is FileSaveStore else real)
 	app.dev.call(&"wrap", &"settings_store", func(real: ISettingsStore) -> ISettingsStore:
 		return ConfigSettingsStore.new("", app.events, LogDouble.new()) if real is ConfigSettingsStore else real)
+	app.dev.call(&"wrap", &"consent", func(real: IConsentService) -> IConsentService:
+		return ConsentService.new("") if real is ConsentService else real)
 
 
 ## Gives an app that has not entered the tree its own copy of the test levels.

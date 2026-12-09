@@ -13,6 +13,7 @@ var grid := GridContainer.new()
 var _context: DevContext
 var _next_entity := 1000
 var _actions := {}
+var _hold: PauseHold
 
 
 func construct(context: DevContext) -> void:
@@ -28,7 +29,7 @@ func _ready() -> void:
 	toggle.size = Vector2(150, 120)
 	toggle.add_theme_font_size_override(&"font_size", 36)
 	toggle.focus_mode = Control.FOCUS_NONE
-	toggle.pressed.connect(func() -> void: grid.visible = not grid.visible)
+	toggle.pressed.connect(_on_toggle)
 	add_child(toggle)
 	grid.columns = 2
 	grid.position = Vector2(48, 196)
@@ -49,13 +50,39 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	visible = _context.scenes.current_run != null
+	var in_run := _context.scenes.current_run != null
+	visible = in_run
+	if not in_run and _hold != null:
+		grid.visible = false
+		_release_hold()
+
+
+func _exit_tree() -> void:
+	_release_hold()
+
+
+func _on_toggle() -> void:
+	grid.visible = not grid.visible
+	if grid.visible:
+		if _hold == null and _context != null and _context.pause != null:
+			_hold = _context.pause.acquire(PauseReason.Value.DEV_TOOL)
+	else:
+		_release_hold()
+
+
+func _release_hold() -> void:
+	if _hold != null:
+		_hold.dispose()
+		_hold = null
 
 
 ## Does what the named button does.
 func press(label: String) -> void:
 	var run: RunScope = _context.scenes.current_run
 	if run != null and not run.is_disposed():
+		if grid.visible:
+			grid.visible = false
+			_release_hold()
 		(_actions[label] as Callable).call(run)
 
 
