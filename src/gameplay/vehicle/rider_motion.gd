@@ -59,11 +59,8 @@ func step(delta: float, turning: float, pushing: bool) -> void:
 	_walking = absf(moved) > 0.0005
 	_phase += delta * (9.0 if _walking else 2.0)
 	var blend := 1.0 - exp(-follow_speed * delta)
-	# facing: along the way it walks, otherwise forward
-	var facing := 0.0
-	if _walking:
-		var way := signf(moved)
-		facing = atan2(-way * cos(angle), way * sin(angle))
+	# always faces the tube, hugging the rim as it slides round
+	var facing := angle
 	_yaw = lerp_angle(_yaw, facing, blend)
 	var lean := (swim_lean_degrees if _walking else 0.0) + (thrust_tilt_degrees if pushing else 0.0)
 	_tilt = lerpf(_tilt, lean, blend)
