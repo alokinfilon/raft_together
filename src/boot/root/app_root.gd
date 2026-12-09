@@ -157,6 +157,7 @@ func _compose() -> void:
 	context.router = router
 	context.host = self
 	context.hud = hud
+	context.build = _config
 	dev.compose_finished(context)
 
 

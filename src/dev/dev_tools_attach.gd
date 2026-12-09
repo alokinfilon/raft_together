@@ -5,6 +5,7 @@ const Readout := preload("res://src/dev/overlay/run_state_readout.gd")
 const Cheats := preload("res://src/dev/cheats/run_cheats.gd")
 const SaveCheats := preload("res://src/dev/cheats/save_cheats.gd")
 const Signals := preload("res://src/dev/overlay/signal_diagnostics.gd")
+const Menu := preload("res://src/dev/menu/debug_menu.gd")
 const Stress := preload("res://src/dev/cheats/commit_stress_driver.gd")
 const Hook := preload("res://src/boot/flow/play_any_scene_hook.gd")
 
@@ -22,6 +23,9 @@ func attach(context: DevContext) -> void:
 	var signals := Signals.new()
 	signals.construct(context)
 	context.host.add_child(signals)
+	var menu := Menu.new()
+	menu.construct(context)
+	context.host.add_child(menu)
 	var arguments := OS.get_cmdline_user_args()
 	# accented, longer text, to find strings that are not from the table or do not fit
 	if arguments.has("--pseudo-text"):

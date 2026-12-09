@@ -10,6 +10,7 @@ var flow: AppFlow
 var profile: ProfileRepository
 var settings: ISettingsStore
 var router: ScreenRouter
+var build: BuildConfig
 var policy_cap: int = PlatformPolicy.FRAME_CAP
 ## For looking at a level without it.
 var hud: Control
