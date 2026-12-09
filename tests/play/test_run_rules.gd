@@ -193,3 +193,21 @@ func test_a_run_does_not_change_the_tuning() -> void:
 	source.intent = RaftIntent.new(0.0, true)
 	await _ticks(20)
 	equal(app.scenes.catalogue.level(FLAT).tuning.energy_start, before, "unchanged")
+
+
+func test_the_dev_panel_holds_the_game_and_gives_it_back() -> void:
+	var app: AppRoot = await _drive(Steady.new())
+	var cheats: Node = app.get_node(^"RunCheats")
+	cheats.toggle.pressed.emit()
+	check(tree.paused and app.pause.reasons().has(PauseReason.Value.DEV_TOOL), "held while the panel is open")
+	cheats.toggle.pressed.emit()
+	check(not tree.paused, "closing the panel lets go")
+	cheats.toggle.pressed.emit()
+	_cheat(app, "pickup")
+	check(not tree.paused, "using a button lets go")
+	cheats.toggle.pressed.emit()
+	app.hud.pause_button.pressed.emit()
+	check(app.pause.reasons().size() == 2, "the player's pause stacks with the panel's")
+	await app.flow.go_home_async()
+	await until(func() -> bool: return app.pause.reasons().is_empty(), "no hold left behind")
+	check(not tree.paused, "the tree runs after leaving the run")

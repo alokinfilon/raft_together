@@ -261,8 +261,7 @@ func test_settings_and_privacy_screens_work_and_controls_update_hud() -> void:
 	check(app.router.top() == ScreenId.Value.PRIVACY, "privacy opened")
 	var privacy_view := _privacy(app)
 	check(not privacy_view.body_label.text.is_empty(), "body shown")
-	privacy_view.analytics_check.button_pressed = true
-	privacy_view.crash_check.button_pressed = true
+	check(privacy_view.find_children("*", "CheckButton", true, false).is_empty(), "no consent switch while nothing is collected")
 	privacy_view.back_button.pressed.emit()
 	check(app.router.top() == ScreenId.Value.HOME, "back from privacy")
 

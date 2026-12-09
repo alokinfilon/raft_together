@@ -166,7 +166,7 @@ func _stages() -> Array[BootStage]:
 		BootStage.new("audio and catalogue", _config.content_stage, _start_content),  # audio: Phase 19
 		BootStage.new("input", short, _start_input),
 		BootStage.new("shell UI", _config.shell_stage, _start_shell, true),
-		BootStage.new("consent", _config.consent_stage, _nothing),           # denied until Phase 29
+		BootStage.new("consent", _config.consent_stage, _nothing),           # nothing asked: no vendor (decision 0029)
 		# the adapter has its own deadline, so the stage allows a little more
 		BootStage.new("optional services", _config.adapter + 0.5, _start_optional_services),
 	]
@@ -284,7 +284,7 @@ func _register_screens() -> void:
 			settings, router, _reset, events))
 	router.register(ScreenId.Value.PRIVACY,
 		func() -> ScreenView: return privacy_scene.instantiate() if privacy_scene != null else null,
-		func(view: ScreenView) -> ScreenPresenter: return PrivacyPresenter.new(view, _texts, _consent, router))
+		func(view: ScreenView) -> ScreenPresenter: return PrivacyPresenter.new(view, _texts, router))
 	router.register(ScreenId.Value.NOTICE,
 		func() -> ScreenView: return notice_scene.instantiate() if notice_scene != null else null,
 		func(view: ScreenView) -> ScreenPresenter: return NoticePresenter.new(view, _texts, prompts))
