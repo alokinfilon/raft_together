@@ -14,3 +14,4 @@ The `greybox` ids are temporary: retire them before the first build for anyone o
 | hazard.greybox.sweeper | hazard | 2026-12-08 | live |
 | hazard.greybox.outofbounds | hazard | 2026-12-08 | live |
 | pickup.greybox.energy | pickup | 2026-12-08 | live |
+| level.greybox.03 | level | 2026-12-09 | live |

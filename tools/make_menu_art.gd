@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_save(_scene(960, 540, SKY_TOP.darkened(0.4), SKY_HORIZON.darkened(0.45), 0.45), "backdrop")
 	_save(_scene(256, 144, SKY_TOP, SKY_HORIZON, 1.0), "thumbnail_greybox_01", 1)
 	_save(_scene(256, 144, SUNSET_TOP, SUNSET_HORIZON, 1.0), "thumbnail_greybox_02", 2)
+	_save(_scene(256, 144, Color(0.14, 0.28, 0.44), Color(0.46, 0.86, 0.72), 1.0), "thumbnail_greybox_03", 3)
 
 	var empty := Image.create(256, 144, false, Image.FORMAT_RGBA8)
 	for y in 144:

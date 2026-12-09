@@ -7,6 +7,7 @@
 | `art/ui/backdrop.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder menu background |
 | `art/ui/thumbnail_greybox_01.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder level list |
 | `art/ui/thumbnail_greybox_02.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder level list |
+| `art/ui/thumbnail_greybox_03.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-09 | level list |
 | `art/ui/thumbnail_placeholder.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder level list, when a level has no picture |
 | `art/ui/mark_done.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder finished level mark |
 | `art/ui/mark_locked.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder locked level mark |
