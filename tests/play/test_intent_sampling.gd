@@ -132,7 +132,7 @@ func test_two_fingers_steer_and_thrust_and_a_third_is_ignored() -> void:
 	check(not none.thrust and none.steer == 0.0, "all released")
 
 
-func test_background_releases_held_thrust_until_a_new_press() -> void:
+func test_g11_background_releases_held_thrust_until_a_new_press() -> void:
 	var app: AppRoot = await _play()
 	_touch(1, _centre(app.hud.thrust), true)
 	check((await _applied(app)).thrust, "held")

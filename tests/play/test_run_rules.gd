@@ -65,7 +65,7 @@ func test_thrust_drains_energy_and_rest_refills_it() -> void:
 	check(run.energy.value > low, "refilled")
 
 
-func test_an_empty_raft_stops_being_pushed_and_the_run_goes_on() -> void:
+func test_g03_an_empty_raft_stops_being_pushed_and_the_run_goes_on() -> void:
 	var source := Steady.new()
 	var app: AppRoot = await _drive(source, {&"energy_start": 5.0, &"min_energy_to_thrust": 5.0,
 		&"thrust_drain_per_second": 100.0, &"regen_delay_seconds": 10.0})
