@@ -239,6 +239,7 @@ func _start_content() -> OpStatus.Value:
 			provider.register(level.id, level.prefab)
 	scenes.catalogue = listed
 	scenes.content = dev.apply(&"content_provider", provider)
+	availability.configure(listed, profile)
 	return OpStatus.Value.SUCCEEDED
 
 
