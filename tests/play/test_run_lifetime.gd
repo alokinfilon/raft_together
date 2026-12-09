@@ -260,3 +260,19 @@ func test_a_failing_release_does_not_stop_run_disposal() -> void:
 	scope.dispose()
 	equal(released, ["first"], "the others still ran, once")
 	equal(scope.phase, RunPhase.Value.LEAVING, "left")
+
+
+func test_the_countdown_does_not_advance_while_the_app_is_away() -> void:
+	var app: AppRoot = await _start_in_run()
+	var run := app.scenes.current_run
+	await until(func() -> bool: return run.phase == RunPhase.Value.COUNTDOWN, "the countdown")
+	await _physics_frames(2)
+	app.lifecycle.focus_lost()
+	app.lifecycle.app_paused()
+	var left := run.referee.countdown_left_seconds()
+	await _physics_frames(TICKS * 2)
+	equal(run.referee.countdown_left_seconds(), left, "nothing counted while away")
+	equal(run.phase, RunPhase.Value.COUNTDOWN, "still counting down")
+	app.lifecycle.app_resumed()
+	app.lifecycle.focus_gained()
+	check(app.router.holds(ScreenId.Value.PAUSE), "back on the pause menu, not mid-countdown")
