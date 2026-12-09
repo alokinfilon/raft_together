@@ -78,6 +78,8 @@ func _physics_process(delta: float) -> void:
 		if respawned.is_valid():
 			respawned.call()
 	_motor.apply(applied)
+	if _referee.take_action():
+		_motor.apply_burst()
 	var run_time := tick * delta
 	for mover in _movers:
 		mover.pose(run_time)

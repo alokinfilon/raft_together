@@ -60,6 +60,7 @@ func apply_run(result: RunResult) -> bool:
 		var time := roundi(result.seconds * 1000.0)
 		var best := _whole(record, "bestTimeMs", -1)
 		record["bestTimeMs"] = time if best < 0 else mini(best, time)
+	mark_milestone(Milestones.FTUE_SEEN)
 	return true
 
 

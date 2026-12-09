@@ -34,6 +34,7 @@ func bind_run(run: RunScope) -> void:
 	_run_bag.add(_run.events.hazard_hit.subscribe(_on_hazard_hit))
 	_run_bag.add(_run.events.pickup_collected.subscribe(_on_pickup_collected))
 	_run_bag.add(_run.events.checkpoint_reached.subscribe(_on_checkpoint))
+	_run_bag.add(_run.events.action_used.subscribe(_on_action_used))
 	_run_bag.add(_run.events.phase_changed.subscribe(_on_phase_changed))
 
 
@@ -107,6 +108,10 @@ func _on_pickup_collected(info: PickupInfo) -> void:
 
 func _on_checkpoint(_info: CheckpointInfo) -> void:
 	_audio.play_sfx(AudioCues.RUN_CHECKPOINT)
+
+
+func _on_action_used(_tick: int) -> void:
+	_audio.play_sfx(AudioCues.RUN_GO)
 
 
 func _on_phase_changed(change: PhaseChange) -> void:

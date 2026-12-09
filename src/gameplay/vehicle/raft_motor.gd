@@ -79,6 +79,13 @@ func speed() -> float:
 	return linear_velocity.length()
 
 
+func apply_burst() -> void:
+	if _definition == null:
+		return
+	var ahead := -global_transform.basis.z
+	linear_velocity = (linear_velocity + ahead * (_definition.max_speed * 0.5)).limit_length(_definition.max_speed)
+
+
 ## Back to where it was constructed.
 func respawn() -> void:
 	teleport(_start)

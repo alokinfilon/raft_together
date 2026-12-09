@@ -29,6 +29,8 @@ reset.second,"This removes every finished level and best time. It cannot be undo
 reset.failed,Your progress could not be erased. Please try again.
 hud.pause,Pause
 hud.thrust,Push
+hud.action,Boost
+hud.guide,"Drag left to steer, hold Push to move, tap Boost for a burst!"
 hud.energy,Energy
 hud.hits,Hits
 hud.checkpoint,Checkpoint!

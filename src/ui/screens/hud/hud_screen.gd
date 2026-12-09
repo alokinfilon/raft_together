@@ -9,6 +9,7 @@ signal pause_pressed
 const TOAST_SECONDS := 1.5
 const GO_SECONDS := 0.7
 const FLASH_SECONDS := 0.4
+const GUIDE_SECONDS := 5.0
 
 ## Seconds left to count, or a negative number when there is no countdown.
 var countdown_source := Callable()
@@ -18,6 +19,7 @@ var _digit := -1
 var _go_left := 0.0
 var _toast_left := 0.0
 var _flash_left := 0.0
+var _guide_left := 0.0
 var _low := false
 var _finished := false
 var _paused := false
@@ -27,7 +29,9 @@ var _pulse := 0.0
 @onready var steer: SteeringControl = %Steer
 @onready var thrust: HoldButton = %Thrust
 @onready var action: HoldButton = %Action
+@onready var action_label: Label = %ActionLabel
 @onready var thrust_label: Label = %ThrustLabel
+@onready var guide_label: Label = %GuideLabel
 @onready var energy_bar: ProgressBar = %EnergyBar
 @onready var energy_label: Label = %EnergyLabel
 @onready var tries_label: Label = %TriesLabel
@@ -80,18 +84,31 @@ func _place_corner_control(control: Control, on_left: bool, scaled_size: Vector2
 
 
 ## Clears what the last run left behind.
-func reset(thrust_text: String, pause_text: String, go_text: String) -> void:
+func reset(thrust_text: String, pause_text: String, go_text: String, action_text := "") -> void:
 	thrust_label.text = thrust_text
+	if action_label != null:
+		action_label.text = action_text
 	pause_button.text = pause_text
 	_go_text = go_text
 	_digit = -1
 	_go_left = 0.0
 	_toast_left = 0.0
 	_flash_left = 0.0
+	_guide_left = 0.0
 	countdown_label.visible = false
 	toast_label.visible = false
 	flash.visible = false
+	if guide_label != null:
+		guide_label.visible = false
 	set_finished(false)
+
+
+func show_guide(text: String) -> void:
+	if guide_label == null or text.is_empty():
+		return
+	guide_label.text = text
+	guide_label.visible = true
+	_guide_left = GUIDE_SECONDS
 
 
 ## A won or lost run has nothing left to control or watch.
@@ -162,6 +179,9 @@ func _process(delta: float) -> void:
 		_flash_left -= delta
 		flash.visible = _flash_left > 0.0
 		flash.modulate.a = clampf(_flash_left / FLASH_SECONDS, 0.0, 1.0)
+	if _guide_left > 0.0 and guide_label != null:
+		_guide_left -= delta
+		guide_label.visible = _guide_left > 0.0
 	if _low:
 		_pulse += delta
 		energy_bar.modulate.a = 0.6 + 0.4 * absf(sin(_pulse * 5.0))
@@ -190,6 +210,9 @@ func _apply() -> void:
 	var active := visible and not _paused and not _finished
 	steer.set_active(active)
 	thrust.set_active(active)
+	if action != null:
+		action.set_active(active)
+		action.visible = not _finished
 	steer.visible = not _finished
 	thrust.visible = not _finished
 	pause_button.visible = not _finished

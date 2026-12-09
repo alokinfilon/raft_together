@@ -10,16 +10,18 @@ var _run: RunScope
 var _texts: ITextSource
 var _open_pause: Callable
 var _settings: ISettingsStore
+var _profile: IReadOnlyProfile
 var _bag := SubscriptionBag.new()
 
 
 func _init(view: HudScreen, run: RunScope, texts: ITextSource, open_pause: Callable,
-		settings: ISettingsStore = null) -> void:
+		settings: ISettingsStore = null, profile: IReadOnlyProfile = null) -> void:
 	_view = view
 	_run = run
 	_texts = texts
 	_open_pause = open_pause
 	_settings = settings
+	_profile = profile
 
 
 ## Current values first, then the changes.
@@ -28,7 +30,10 @@ func start() -> void:
 		_view.apply_layout(
 			bool(_settings.get_value(SettingKeys.controls_swapped())),
 			float(_settings.get_value(SettingKeys.controls_scale())))
-	_view.reset(_texts.text_for("hud.thrust"), _texts.text_for("hud.pause"), _texts.text_for("hud.go"))
+	_view.reset(_texts.text_for("hud.thrust"), _texts.text_for("hud.pause"),
+		_texts.text_for("hud.go"), _texts.text_for("hud.action"))
+	if _profile != null and not _profile.has_milestone(Milestones.FTUE_SEEN):
+		_view.show_guide(_texts.text_for("hud.guide"))
 	_view.set_checkpoints(_run.level.checkpoints.size())
 	_view.fill_checkpoints(_run.referee.checkpoint_index + 1)
 	_show_energy(_run.energy.value, _run.energy.maximum)

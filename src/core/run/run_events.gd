@@ -15,6 +15,8 @@ var checkpoint_reached: EventSignal
 var pickup_collected: EventSignal
 ## Payload RunResult, once per run.
 var run_finished: EventSignal
+## Payload int (tick) when the action boost fires.
+var action_used: EventSignal
 
 
 func _init(log: ILog) -> void:
@@ -24,17 +26,18 @@ func _init(log: ILog) -> void:
 	checkpoint_reached = EventSignal.new("checkpoint_reached", log)
 	pickup_collected = EventSignal.new("pickup_collected", log)
 	run_finished = EventSignal.new("run_finished", log)
+	action_used = EventSignal.new("action_used", log)
 
 
 func subscriber_count() -> int:
 	var count := 0
 	for one: EventSignal in [phase_changed, energy_changed, hazard_hit, checkpoint_reached,
-			pickup_collected, run_finished]:
+			pickup_collected, run_finished, action_used]:
 		count += one.subscriber_count()
 	return count
 
 
 func dispose() -> void:
 	for one: EventSignal in [phase_changed, energy_changed, hazard_hit, checkpoint_reached,
-			pickup_collected, run_finished]:
+			pickup_collected, run_finished, action_used]:
 		one.dispose()

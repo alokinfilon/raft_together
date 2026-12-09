@@ -29,6 +29,7 @@ func construct(run: RunScope, app_events: AppEvents, log: ILog) -> void:
 	_bag.add(_run.events.hazard_hit.subscribe(_on_hazard_hit))
 	_bag.add(_run.events.pickup_collected.subscribe(_on_pickup_collected))
 	_bag.add(_run.events.checkpoint_reached.subscribe(_on_checkpoint_reached))
+	_bag.add(_run.events.action_used.subscribe(_on_action_used))
 	_bag.add(_run.events.phase_changed.subscribe(_on_phase_changed))
 	if _app_events != null:
 		_bag.add(_app_events.low_memory.subscribe(_on_low_memory))
@@ -69,6 +70,12 @@ func _on_pickup_collected(info: PickupInfo) -> void:
 func _on_checkpoint_reached(_info: CheckpointInfo) -> void:
 	if pool != null and _run != null and _run.motor != null:
 		pool.spawn(VfxBurst.Kind.CHECKPOINT_RING, _run.motor.global_position + Vector3(0.0, 0.6, 0.0))
+
+
+func _on_action_used(_tick: int) -> void:
+	if pool != null and _run != null and _run.motor != null:
+		var back := _run.motor.global_transform.basis.z
+		pool.spawn(VfxBurst.Kind.THRUST_PUFF, _run.motor.global_position + back * 1.5, back)
 
 
 func _on_phase_changed(change: PhaseChange) -> void:

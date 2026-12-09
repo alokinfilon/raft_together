@@ -6,6 +6,8 @@ extends RefCounted
 ## take_respawn's answer when there is nothing to do. -1 means "to the start".
 const NO_RESPAWN := -2
 const EPSILON := 0.0001
+const ACTION_COST := 20.0
+const ACTION_COOLDOWN := 2.0
 
 var hit_count := 0
 var pickup_count := 0
@@ -31,6 +33,9 @@ var _play_ticks := 0
 var _play_seconds := 0.0
 var _countdown_left: float
 var _shown_energy: int
+var _last_action_serial := 0
+var _action_cooldown := 0.0
+var _action_pending := false
 
 
 func _init(rules: RunRules, energy: EnergyModel, machine: RunStateMachine, events: RunEvents,
@@ -88,9 +93,16 @@ func take_respawn() -> int:
 	return at
 
 
+func take_action() -> bool:
+	var due := _action_pending
+	_action_pending = false
+	return due
+
+
 ## Runs after the physics step of the tick. It asks for one phase change at most.
 func step(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	if _machine.phase == RunPhase.Value.COUNTDOWN:
+		_last_action_serial = applied.action_serial
 		_count_down(delta_seconds)
 		_announce_energy()
 	elif _is_playing():
@@ -114,6 +126,18 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	_play_ticks += 1
 	_play_seconds += delta_seconds
 	_energy.consume(delta_seconds, applied.thrust)
+	if _action_cooldown > 0.0:
+		_action_cooldown = maxf(0.0, _action_cooldown - delta_seconds)
+	var action_fired := false
+	if not recovering and applied.action_serial != _last_action_serial:
+		_last_action_serial = applied.action_serial
+		if _action_cooldown <= 0.0 and _energy.value >= ACTION_COST:
+			_energy.add(-ACTION_COST)
+			_action_cooldown = ACTION_COOLDOWN
+			_action_pending = true
+			action_fired = true
+	elif recovering:
+		_last_action_serial = applied.action_serial
 
 	# the order contacts arrived in must not matter
 	var contacts := _reports
@@ -156,6 +180,8 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	if checkpoint != null:
 		_events.checkpoint_reached.publish(checkpoint)
 	_announce_energy()
+	if action_fired:
+		_events.action_used.publish(tick)
 	if result != null:
 		_events.run_finished.publish(result)
 

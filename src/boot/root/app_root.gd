@@ -408,7 +408,7 @@ func _save_now(reason: CommitReason.Value) -> void:
 ## One presenter for each run, disposed with it.
 func _show_hud() -> void:
 	var run := scenes.current_run
-	var presenter := HudPresenter.new(hud, run, _texts, _open_pause, settings)
+	var presenter := HudPresenter.new(hud, run, _texts, _open_pause, settings, profile.current)
 	presenter.start()
 	run.own(presenter.dispose)
 	if _audio_director != null:
