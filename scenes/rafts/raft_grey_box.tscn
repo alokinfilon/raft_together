@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/gameplay/vehicle/raft_motor.gd" id="1"]
 [ext_resource type="Script" path="res://src/gameplay/vehicle/raft_bob.gd" id="2"]
 [ext_resource type="PackedScene" path="res://art/models/raft_detailed.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://art/characters/bear_rider_v2.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art/characters/bear_tripo.tscn" id="5"]
 [ext_resource type="Script" path="res://src/gameplay/vehicle/rider_motion.gd" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="Wood"]
@@ -75,5 +75,5 @@ script = ExtResource("2")
 [node name="RaftModel" parent="Visual" instance=ExtResource("3")]
 
 [node name="BearRider" parent="Visual" instance=ExtResource("5")]
-transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.58, 0.95)
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 0, 0.58, 0.95)
 script = ExtResource("4")
