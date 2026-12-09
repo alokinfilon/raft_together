@@ -197,7 +197,7 @@ func _start_platform() -> OpStatus.Value:
 	lifecycle = LifecycleRelay.new()
 	lifecycle.construct(_suspend.handle, _on_back_requested, events)
 	add_child(lifecycle)
-	policy = PlatformPolicy.new(events, pause)
+	policy = PlatformPolicy.new(events, pause, settings)
 	_scope.own(policy.dispose)
 	return OpStatus.Value.SUCCEEDED
 
@@ -207,6 +207,8 @@ func _start_settings() -> OpStatus.Value:
 	if not settings.open():
 		return OpStatus.Value.FAILED
 	pause.set_user_mute(bool(settings.get_value(SettingKeys.audio_mute())))
+	if policy != null:
+		policy.set_high_fps(bool(settings.get_value(SettingKeys.high_fps())))
 	return OpStatus.Value.SUCCEEDED
 
 

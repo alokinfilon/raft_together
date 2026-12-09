@@ -72,6 +72,12 @@ custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
 
+[node name="HighFpsCheck" type="CheckButton" parent="Safe/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+
 [node name="ScaleLabel" type="Label" parent="Safe/Center/Box"]
 unique_name_in_owner = true
 layout_mode = 2

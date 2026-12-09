@@ -261,6 +261,8 @@ func test_settings_and_privacy_screens_work_and_controls_update_hud() -> void:
 	check(app.router.top() == ScreenId.Value.PRIVACY, "privacy opened")
 	var privacy_view := _privacy(app)
 	check(not privacy_view.body_label.text.is_empty(), "body shown")
+	privacy_view.analytics_check.button_pressed = true
+	privacy_view.crash_check.button_pressed = true
 	privacy_view.back_button.pressed.emit()
 	check(app.router.top() == ScreenId.Value.HOME, "back from privacy")
 
@@ -271,6 +273,10 @@ func test_settings_and_privacy_screens_work_and_controls_update_hud() -> void:
 	check(AudioServer.is_bus_mute(0), "audio muted")
 	settings_view.mute_check.button_pressed = false
 	check(not AudioServer.is_bus_mute(0), "audio unmuted")
+	settings_view.high_fps_check.button_pressed = true
+	equal(Engine.max_fps, PlatformPolicy.HIGH_FRAME_CAP, "60 fps enabled")
+	settings_view.high_fps_check.button_pressed = false
+	equal(Engine.max_fps, PlatformPolicy.FRAME_CAP, "30 fps restored")
 	settings_view.swap_check.button_pressed = true
 	settings_view.scale_slider.value = 1.25
 	settings_view.back_button.pressed.emit()

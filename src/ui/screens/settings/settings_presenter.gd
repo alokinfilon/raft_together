@@ -30,6 +30,7 @@ func enter() -> bool:
 	_view.back_button.text = _texts.text_for("settings.back")
 	_view.mute_check.text = _texts.text_for("settings.mute")
 	_view.swap_check.text = _texts.text_for("settings.swap_controls")
+	_view.high_fps_check.text = _texts.text_for("settings.high_fps")
 	_view.reset_button.text = _texts.text_for("settings.reset")
 	_view.read_only_label.text = _texts.text_for("home.read_only")
 	_refresh_values()
@@ -37,6 +38,7 @@ func enter() -> bool:
 	_view.back_pressed.connect(_on_back)
 	_view.mute_toggled.connect(_on_mute)
 	_view.swap_toggled.connect(_on_swap)
+	_view.high_fps_toggled.connect(_on_high_fps)
 	_view.scale_changed.connect(_on_scale)
 	_view.reset_pressed.connect(_reset.start)
 	_bag.add(_events.profile_saved.subscribe(_on_profile_saved))
@@ -48,6 +50,7 @@ func exit() -> void:
 	_view.back_pressed.disconnect(_on_back)
 	_view.mute_toggled.disconnect(_on_mute)
 	_view.swap_toggled.disconnect(_on_swap)
+	_view.high_fps_toggled.disconnect(_on_high_fps)
 	_view.scale_changed.disconnect(_on_scale)
 	_view.reset_pressed.disconnect(_reset.start)
 	_settings.flush()
@@ -56,6 +59,7 @@ func exit() -> void:
 func _refresh_values() -> void:
 	_view.mute_check.set_pressed_no_signal(bool(_settings.get_value(SettingKeys.audio_mute())))
 	_view.swap_check.set_pressed_no_signal(bool(_settings.get_value(SettingKeys.controls_swapped())))
+	_view.high_fps_check.set_pressed_no_signal(bool(_settings.get_value(SettingKeys.high_fps())))
 	var current_scale := float(_settings.get_value(SettingKeys.controls_scale()))
 	_view.scale_slider.set_value_no_signal(current_scale)
 	_show_scale_label(current_scale)
@@ -77,6 +81,10 @@ func _on_mute(muted: bool) -> void:
 
 func _on_swap(swapped: bool) -> void:
 	_settings.set_value(SettingKeys.controls_swapped(), swapped)
+
+
+func _on_high_fps(enabled: bool) -> void:
+	_settings.set_value(SettingKeys.high_fps(), enabled)
 
 
 func _on_scale(value: float) -> void:

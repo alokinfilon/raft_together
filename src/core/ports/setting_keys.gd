@@ -13,3 +13,7 @@ static func controls_swapped() -> SettingKey:
 
 static func controls_scale() -> SettingKey:
 	return SettingKey.new(&"settings.controls.scale", 1.0, 0.75, 1.5)
+
+
+static func high_fps() -> SettingKey:
+	return SettingKey.new(&"settings.display.high_fps", false)
