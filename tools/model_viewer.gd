@@ -3,6 +3,7 @@ extends Node3D
 ##   godot --path . res://tools/model_viewer.tscn
 ## Drag to turn (left button, or one finger), wheel or two fingers to zoom, right drag to tilt.
 ## Space or R: spin on and off.  1: raft with bear   2: bear only   3: raft only.
+## "-- --game": shows the game's own raft scene, so the rider's walk round the tube can be watched.
 ## "-- --shots": saves four pictures to user://model_shots and quits.
 ## "-- --model=res://art/characters/bear_tripo.glb": shows that rider instead of the built one,
 ## scaled to the same height and standing on the same seat. Add "--flip" if it faces the wrong way
@@ -10,6 +11,7 @@ extends Node3D
 
 const RAFT := preload("res://art/models/raft_detailed.tscn")
 const BEAR := preload("res://art/characters/bear_rider_v2.tscn")
+const GAME_RAFT := preload("res://scenes/rafts/raft_grey_box.tscn")
 const SEAT := Vector3(0, 0.58, 0.95)
 const BEAR_SCALE := 1.4
 ## The built bear is about 2.1 tall at that scale; a supplied model is fitted to this.
@@ -27,6 +29,7 @@ var _touches := {}
 var _pinch := 0.0
 var _label := Label.new()
 var _shots := false
+var _game := false
 var _frames := 0
 
 
@@ -62,10 +65,19 @@ func _ready() -> void:
 	water.position.y = -0.06
 	add_child(water)
 	add_child(_pivot)
-	_raft = RAFT.instantiate()
-	_pivot.add_child(_raft)
-	_bear = _make_rider()
-	_pivot.add_child(_bear)
+	_game = OS.get_cmdline_user_args().has("--game")
+	if _game:
+		var body := GAME_RAFT.instantiate() as RigidBody3D
+		body.freeze = true
+		body.gravity_scale = 0.0
+		_raft = body
+		_bear = body.get_node(^"Visual/BearRider")
+		_pivot.add_child(_raft)
+	else:
+		_raft = _make_raft()
+		_pivot.add_child(_raft)
+		_bear = _make_rider()
+		_pivot.add_child(_bear)
 	_pivot.position.y = 0.9
 	add_child(_camera)
 	var layer := CanvasLayer.new()
@@ -78,6 +90,28 @@ func _ready() -> void:
 	if _shots:
 		_label.visible = false
 		_spin = false
+
+
+## The built raft, or the model named by --raft=, scaled so its widest side is --raft-size=<m> (default 3.2).
+func _make_raft() -> Node3D:
+	var chosen := ""
+	var width := 3.2
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--raft="):
+			chosen = argument.trim_prefix("--raft=")
+		elif argument.begins_with("--raft-size="):
+			width = float(argument.trim_prefix("--raft-size="))
+	if chosen.is_empty() or not ResourceLoader.exists(chosen):
+		return RAFT.instantiate() as Node3D
+	var holder := Node3D.new()
+	var model := (load(chosen) as PackedScene).instantiate() as Node3D
+	holder.add_child(model)
+	var box := _box_of(model)
+	var fit := width / maxf(maxf(box.size.x, box.size.z), 0.001)
+	model.scale = Vector3.ONE * fit
+	model.position = Vector3(-box.get_center().x * fit, -box.position.y * fit, -box.get_center().z * fit)
+	print("raft %s: %d triangles, %.2f m wide, %.2f m tall" % [chosen, _triangles(model), width, box.size.y * fit])
+	return holder
 
 
 ## The built bear, or the model named on the command line, fitted to the seat.
@@ -144,17 +178,18 @@ func _process(delta: float) -> void:
 	_place_camera()
 	if _shots:
 		_frames += 1
-		if _frames == 3 or _frames == 8 or _frames == 13 or _frames == 18:
-			_save_shot((_frames - 3) / 5)
-		_yaw += 0.0
-		if _frames > 20:
+		var gap := 90 if _game else 5
+		if _frames >= 3 and (_frames - 3) % gap == 0 and (_frames - 3) / gap < 4:
+			_save_shot((_frames - 3) / gap)
+		if _frames > 3 + gap * 4:
 			get_tree().quit()
 
 
 func _save_shot(index: int) -> void:
 	DirAccess.make_dir_recursive_absolute("user://model_shots")
 	get_viewport().get_texture().get_image().save_png("user://model_shots/shot%d.png" % index)
-	_yaw += PI / 2.0
+	if not _game:
+		_yaw += PI / 2.0
 	if index == 3:
 		_pitch = -0.12
 
