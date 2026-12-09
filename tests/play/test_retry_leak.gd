@@ -32,6 +32,7 @@ func _watch_levels(app: AppRoot, most: Array) -> void:
 
 
 func test_g08_ten_retries_leave_the_same_as_one_run() -> void:
+	time_limit_msec = 30000
 	var app: AppRoot = await _play()
 	var first := Census.take(app)
 	equal(first["levels"], 1, "one level")

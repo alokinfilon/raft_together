@@ -14,6 +14,22 @@ var _time := 0.0
 func _ready() -> void:
 	# moved every frame, so it follows the raft's interpolated pose and adds none of its own
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_start_rider_animations()
+
+
+func _start_rider_animations() -> void:
+	var stack: Array[Node] = get_children()
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is AnimationPlayer:
+			var player := node as AnimationPlayer
+			for anim_name in player.get_animation_list():
+				var anim := player.get_animation(anim_name)
+				if anim != null:
+					anim.loop_mode = Animation.LOOP_LINEAR
+				player.play(anim_name)
+				break
+		stack.append_array(node.get_children())
 
 
 func _process(delta: float) -> void:

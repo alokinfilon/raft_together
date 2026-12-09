@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://k4qntg42qu0h"
-path.s3tc="res://.godot/imported/sample_0.png-2720b18375353b1cf82fa145fab824a6.s3tc.ctex"
-path.etc2="res://.godot/imported/sample_0.png-2720b18375353b1cf82fa145fab824a6.etc2.ctex"
+uid="uid://cw3qx3bxoe4a0"
+path.s3tc="res://.godot/imported/bear_rider_Image_0.png-2be8f23ba888f11e7c4ba50980166d5c.s3tc.ctex"
+path.etc2="res://.godot/imported/bear_rider_Image_0.png-2be8f23ba888f11e7c4ba50980166d5c.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "3f7bb5ef41af351c167258bb23f68046"
+"md5": "f3d16b35c61bec469fd4966a65e46b63"
 }
 
 [deps]
 
-source_file="res://art/characters/sample_0.png"
-dest_files=["res://.godot/imported/sample_0.png-2720b18375353b1cf82fa145fab824a6.s3tc.ctex", "res://.godot/imported/sample_0.png-2720b18375353b1cf82fa145fab824a6.etc2.ctex"]
+source_file="res://art/characters/bear_rider_Image_0.png"
+dest_files=["res://.godot/imported/bear_rider_Image_0.png-2be8f23ba888f11e7c4ba50980166d5c.s3tc.ctex", "res://.godot/imported/bear_rider_Image_0.png-2be8f23ba888f11e7c4ba50980166d5c.etc2.ctex"]
 
 [params]
 
@@ -42,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

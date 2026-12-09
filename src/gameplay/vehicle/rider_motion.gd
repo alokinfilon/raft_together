@@ -1,22 +1,24 @@
 class_name RiderMotion
 extends Node3D
-## The rider walks around the top of the swim tube, and is lively while doing it: it runs to the
-## back when the raft is pushed, goes to the side it turns toward, and strolls round when nothing
-## is happening. Looks only: no collider, nothing written to the raft, so no rule or physics
+## The rider swims in the water round the outside of the swim tube, lower half under the surface,
+## head and shoulders above it: it kicks to the back when the raft is pushed, swims to the side
+## it turns toward, and drifts round the tube when nothing is happening. Looks only: no collider, nothing written to the raft, so no rule or physics
 ## result can depend on it (like RaftBob).
 
-## Where the rider walks: the middle of the tube's top, in the raft's units.
-@export var ring_radius := 1.4
-@export var ring_height := 0.61
+## Where the rider swims: just outside the tube. The water surface is the raft's own height 0,
+## so a negative height puts the lower half of the rider under it.
+@export var ring_radius := 2.05
+@export var ring_height := -0.65
 @export var walk_speed := 2.6
 @export var stroll_speed := 0.45
 @export var bob_height := 0.07
-@export var waddle_degrees := 6.0
+@export var waddle_degrees := 8.0
+@export var swim_lean_degrees := 14.0
 @export var thrust_tilt_degrees := 12.0
 @export var turn_threshold := 0.25
 @export var follow_speed := 8.0
 
-## Position on the ring in radians: 0 is the back, a quarter turn is the right side.
+## Position round the tube in radians: 0 is the back, a quarter turn is the right side.
 var angle := 0.0
 var _phase := 0.0
 var _yaw := 0.0
@@ -63,10 +65,11 @@ func step(delta: float, turning: float, pushing: bool) -> void:
 		var way := signf(moved)
 		facing = atan2(-way * cos(angle), way * sin(angle))
 	_yaw = lerp_angle(_yaw, facing, blend)
-	_tilt = lerpf(_tilt, 1.0 if pushing else 0.0, blend)
+	var lean := (swim_lean_degrees if _walking else 0.0) + (thrust_tilt_degrees if pushing else 0.0)
+	_tilt = lerpf(_tilt, lean, blend)
 	var bob := absf(sin(_phase)) * bob_height if _walking else sin(_phase) * bob_height * 0.15
 	position = Vector3(ring_radius * sin(angle), ring_height + bob, ring_radius * cos(angle))
-	rotation = Vector3(deg_to_rad(-_tilt * thrust_tilt_degrees), _yaw,
+	rotation = Vector3(deg_to_rad(-_tilt), _yaw,
 		deg_to_rad(sin(_phase) * waddle_degrees if _walking else 0.0))
 
 

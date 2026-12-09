@@ -78,7 +78,9 @@ func _ready() -> void:
 		_pivot.add_child(_raft)
 		_bear = _make_rider()
 		_pivot.add_child(_bear)
-	_pivot.position.y = 0.9
+	_pivot.position.y = 0.0 if _game else 0.9
+	if _game:
+		_distance = 5.0
 	add_child(_camera)
 	var layer := CanvasLayer.new()
 	_label.text = "drag: turn   wheel: zoom   right drag: tilt   space: spin   1 both  2 bear  3 raft"
