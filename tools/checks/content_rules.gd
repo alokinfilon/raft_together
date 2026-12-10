@@ -15,6 +15,7 @@ const SIZE_CAPS := {"environment": 2048, "gameplay": 1024, "characters": 1024, "
 const WITHOUT_MIPMAPS := ["ui", "palettes"]
 ## An image allowed to differ: path to the reason, reviewed like code.
 const ALLOWED_IMAGES := {}
+const DEFAULT_TUNING := "res://data/tuning/tuning_default.tres"
 const PLAY_SCENE := "scenes/play.tscn"
 const ANCHOR := "res://src/gameplay/level/play_scene_anchor.gd"
 const NAME_KEY := "^[a-z]+(\\.[a-z0-9_]+)+$"
@@ -46,6 +47,8 @@ static func definition_problems(all: Array[ContentDefinition], catalogue: GameCa
 			reachable[level.tuning] = true
 			if level.raft != null and not level.raft in catalogue.rafts:
 				problems.append("%s: its raft is not in the catalogue" % level.id)
+	# new levels start from this one, so it stays even while every level has a testing profile
+	reachable[load(DEFAULT_TUNING)] = true
 	var rows := register_rows(register)
 	var seen := {}
 	for one in all:

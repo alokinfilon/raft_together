@@ -242,6 +242,19 @@ func test_out_of_bounds_asks_for_a_respawn_once() -> void:
 	equal(game.referee.hit_count, 1, "without counting")
 
 
+func test_a_blast_respawns_without_using_a_try() -> void:
+	var game := _game()
+	for index in 5:
+		game.send(ContactKind.Value.BLAST, 1)
+		game.step()
+		equal(game.referee.take_respawn(), -1, "to the start")
+		while game.phase() == RunPhase.Value.RECOVERING:
+			game.step()
+	equal(game.referee.hit_count, 0, "no try used")
+	equal(game.hits.size(), 5, "each one is announced")
+	equal(game.phase(), RunPhase.Value.ACTIVE, "still playing")
+
+
 func test_u09_only_forward_checkpoints_count() -> void:
 	var game := _game()
 	for index: int in [1, 1, 0, 3, 2]:

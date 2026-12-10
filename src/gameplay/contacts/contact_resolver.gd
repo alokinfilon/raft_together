@@ -5,7 +5,8 @@ extends IContactSink
 
 const CAPACITY := 32
 ## Kinds that can end a run, kept when there is no room.
-const DECISIVE := [ContactKind.Value.HAZARD, ContactKind.Value.OUT_OF_BOUNDS, ContactKind.Value.FINISH]
+const DECISIVE := [ContactKind.Value.HAZARD, ContactKind.Value.OUT_OF_BOUNDS,
+	ContactKind.Value.BLAST, ContactKind.Value.FINISH]
 
 ## Set by the run composer.
 var log: ILog

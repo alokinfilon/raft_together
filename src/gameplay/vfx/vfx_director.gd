@@ -29,7 +29,6 @@ func construct(run: RunScope, app_events: AppEvents, log: ILog) -> void:
 	rig.construct(_run.motor)
 
 	_bag.add(_run.events.hazard_hit.subscribe(_on_hazard_hit))
-	_bag.add(_run.events.pickup_collected.subscribe(_on_pickup_collected))
 	_bag.add(_run.events.checkpoint_reached.subscribe(_on_checkpoint_reached))
 	_bag.add(_run.events.action_used.subscribe(_on_action_used))
 	_bag.add(_run.events.phase_changed.subscribe(_on_phase_changed))
@@ -65,16 +64,6 @@ func _on_hazard_hit(hit: HazardHitInfo) -> void:
 		pool.spawn(VfxBurst.Kind.HAZARD_SPLASH, _run.motor.global_position + Vector3(0.0, 0.4, 0.0))
 	if rig != null:
 		rig.flash_hit()
-
-
-func _on_pickup_collected(info: PickupInfo) -> void:
-	if pool == null or _run == null:
-		return
-	var at := _run.motor.global_position if _run.motor != null else Vector3.ZERO
-	var zone := _run.entity(info.entity_id)
-	if zone != null:
-		at = zone.global_position
-	pool.spawn(VfxBurst.Kind.PICKUP_SPARKLE, at)
 
 
 func _on_checkpoint_reached(_info: CheckpointInfo) -> void:

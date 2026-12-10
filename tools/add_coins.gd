@@ -67,7 +67,9 @@ func _coins(level: LevelRoot, line: PackedVector2Array) -> int:
 	for node: Node3D in pickups.get_children():
 		busy.append(_distance(line, node.position))
 	for node: Node3D in level.get_node(^"Hazards").get_children():
-		busy.append(_distance(line, node.position))
+		# the lines of rollers along the banks are nowhere near a coin
+		if not node.name.begins_with("Rail"):
+			busy.append(_distance(line, node.position))
 	for gate: Node3D in level.checkpoints + [level.finish]:
 		busy.append(_distance(line, gate.position))
 	var length := _distance(line, level.finish.position)

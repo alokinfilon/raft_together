@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1")
-out_of_bounds = true
 blasts = true
 energy_delta = 0.0
 cue = "hazard.block"

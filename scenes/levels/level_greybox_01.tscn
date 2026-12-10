@@ -4,15 +4,15 @@
 [ext_resource type="Material" path="res://art/water/water_stream.tres" id="2_1pqqd"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/checkpoint_marker.gd" id="2_d2y8k"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/finish_zone.gd" id="3_p4wy3"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_block.tscn" id="4_0b480"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_sweeper.tscn" id="5_1s0t0"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_whirlpool.tscn" id="6_83gyq"]
-[ext_resource type="Script" path="res://src/gameplay/level/spawner_component.gd" id="8_83gyq"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_roller_across.tscn" id="8_ooaln"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_drifter.tscn" id="9_65d0r"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_roller_upright.tscn" id="9_megpj"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_spinner_cross.tscn" id="8_qho7g"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/hazard_spinner_ring.tscn" id="9_uofnr"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/pickup_coin.tscn" id="9_vd3pf"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="10_hyuiu"]
 [ext_resource type="PackedScene" path="res://scenes/scenery/scenery_greybox_01.scn" id="10_scenery"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="11_4qtim"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/roller_light.res" id="12_04o1i"]
+[ext_resource type="Script" path="res://src/gameplay/vfx/roller_row.gd" id="12_uofnr"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ooaln"]
 _surfaces = [{
@@ -852,15 +852,17 @@ size = Vector3(0.6, 7.5, 0.6)
 material = SubResource("StandardMaterial3D_dxmrv")
 size = Vector3(19, 0.5, 0.3)
 
-[node name="LevelGreybox01" type="Node3D" unique_id=1361102468 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "spawners", "movers", "waypoints")]
+[sub_resource type="BoxShape3D" id="BoxShape3D_4ja6o"]
+size = Vector3(1, 1.4, 4.9)
+
+[node name="LevelGreybox01" type="Node3D" unique_id=1361102468 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "movers", "waypoints")]
 script = ExtResource("1_b7jfu")
 start = NodePath("Start")
 finish = NodePath("Markers/Finish")
 checkpoints = [NodePath("Markers/Checkpoint1"), NodePath("Markers/Checkpoint2"), NodePath("Markers/Checkpoint3"), NodePath("Markers/Checkpoint4")]
-hazards = [NodePath("Hazards/HazardBlock"), NodePath("Hazards/HazardSweeper/Hazard"), NodePath("Hazards/HazardWhirlpool"), NodePath("Hazards/Block3"), NodePath("Hazards/Sweeper4/Hazard"), NodePath("Hazards/Whirlpool5"), NodePath("Hazards/Block6"), NodePath("Hazards/Sweeper7/Hazard"), NodePath("Hazards/Whirlpool8"), NodePath("Hazards/Block9"), NodePath("Hazards/Sweeper10/Hazard"), NodePath("Hazards/Whirlpool11"), NodePath("Hazards/Block12"), NodePath("Hazards/Sweeper13/Hazard"), NodePath("Hazards/Whirlpool14"), NodePath("Hazards/Roller1"), NodePath("Hazards/Roller2"), NodePath("Hazards/Roller3"), NodePath("Hazards/Roller4"), NodePath("Hazards/Roller5"), NodePath("Hazards/Roller6"), NodePath("Hazards/Roller7"), NodePath("Hazards/Roller8")]
-pickups = [NodePath("Pickups/Coin1"), NodePath("Pickups/Coin2"), NodePath("Pickups/Coin3"), NodePath("Pickups/Coin4"), NodePath("Pickups/Coin5"), NodePath("Pickups/Coin6"), NodePath("Pickups/Coin7"), NodePath("Pickups/Coin8"), NodePath("Pickups/Coin9"), NodePath("Pickups/Coin10"), NodePath("Pickups/Coin11"), NodePath("Pickups/Coin12"), NodePath("Pickups/Coin13"), NodePath("Pickups/Coin14"), NodePath("Pickups/Coin15"), NodePath("Pickups/Coin16"), NodePath("Pickups/Coin17"), NodePath("Pickups/Coin18"), NodePath("Pickups/Coin19"), NodePath("Pickups/Coin20"), NodePath("Pickups/Coin21"), NodePath("Pickups/Coin22"), NodePath("Pickups/Coin23"), NodePath("Pickups/Coin24"), NodePath("Pickups/Coin25"), NodePath("Pickups/Coin26"), NodePath("Pickups/Coin27"), NodePath("Pickups/Coin28"), NodePath("Pickups/Coin29"), NodePath("Pickups/Coin30"), NodePath("Pickups/Coin31"), NodePath("Pickups/Coin32"), NodePath("Pickups/Coin33"), NodePath("Pickups/Coin34"), NodePath("Pickups/Coin35"), NodePath("Pickups/Coin36"), NodePath("Pickups/Coin37"), NodePath("Pickups/Coin38"), NodePath("Pickups/Coin39"), NodePath("Pickups/Coin40"), NodePath("Pickups/Coin41"), NodePath("Pickups/Coin42"), NodePath("Pickups/Coin43"), NodePath("Pickups/Coin44"), NodePath("Pickups/Coin45"), NodePath("Pickups/Coin46"), NodePath("Pickups/Coin47"), NodePath("Pickups/Coin48"), NodePath("Pickups/Coin49"), NodePath("Pickups/Coin50"), NodePath("Pickups/Coin51"), NodePath("Pickups/Coin52"), NodePath("Pickups/Coin53"), NodePath("Pickups/Coin54"), NodePath("Pickups/Coin55"), NodePath("Pickups/Coin56"), NodePath("Pickups/Coin57"), NodePath("Pickups/Coin58"), NodePath("Pickups/Coin59"), NodePath("Pickups/Coin60"), NodePath("Pickups/Coin61"), NodePath("Pickups/Coin62"), NodePath("Pickups/Coin63"), NodePath("Pickups/Coin64"), NodePath("Pickups/Coin65"), NodePath("Pickups/Coin66")]
-spawners = [NodePath("Spawners/Driftwood")]
-movers = [NodePath("Hazards/HazardSweeper"), NodePath("Hazards/Sweeper4"), NodePath("Hazards/Sweeper7"), NodePath("Hazards/Sweeper10"), NodePath("Hazards/Sweeper13")]
+hazards = [NodePath("Hazards/HazardWhirlpool"), NodePath("Hazards/Whirlpool5"), NodePath("Hazards/Whirlpool8"), NodePath("Hazards/Whirlpool11"), NodePath("Hazards/Whirlpool14"), NodePath("Hazards/Spinner1/Hazard"), NodePath("Hazards/Spinner2/Hazard"), NodePath("Hazards/Spinner3/Hazard"), NodePath("Hazards/Spinner4/Hazard"), NodePath("Hazards/Spinner5/Hazard"), NodePath("Hazards/Spinner6/Hazard"), NodePath("Hazards/Spinner7/Hazard"), NodePath("Hazards/Spinner8/Hazard"), NodePath("Hazards/Spinner9/Hazard"), NodePath("Hazards/Spinner10/Hazard"), NodePath("Hazards/Spinner11/Hazard"), NodePath("Hazards/Spinner12/Hazard"), NodePath("Hazards/Rail1"), NodePath("Hazards/Rail2"), NodePath("Hazards/Rail3"), NodePath("Hazards/Rail4"), NodePath("Hazards/Rail5"), NodePath("Hazards/Rail6"), NodePath("Hazards/Rail7"), NodePath("Hazards/Rail8"), NodePath("Hazards/Rail9"), NodePath("Hazards/Rail10"), NodePath("Hazards/Rail11"), NodePath("Hazards/Rail12"), NodePath("Hazards/Rail13"), NodePath("Hazards/Rail14"), NodePath("Hazards/Rail15"), NodePath("Hazards/Rail16"), NodePath("Hazards/Rail17"), NodePath("Hazards/Rail18"), NodePath("Hazards/Rail19"), NodePath("Hazards/Rail20"), NodePath("Hazards/Rail21"), NodePath("Hazards/Rail22"), NodePath("Hazards/Rail23"), NodePath("Hazards/Rail24"), NodePath("Hazards/Rail25"), NodePath("Hazards/Rail26"), NodePath("Hazards/Rail27"), NodePath("Hazards/Rail28"), NodePath("Hazards/Rail29"), NodePath("Hazards/Rail30"), NodePath("Hazards/Rail31"), NodePath("Hazards/Rail32"), NodePath("Hazards/Rail33"), NodePath("Hazards/Rail34"), NodePath("Hazards/Rail35"), NodePath("Hazards/Rail36"), NodePath("Hazards/Rail37"), NodePath("Hazards/Rail38"), NodePath("Hazards/Rail39"), NodePath("Hazards/Rail40"), NodePath("Hazards/Rail41")]
+pickups = [NodePath("Pickups/Coin1"), NodePath("Pickups/Coin2"), NodePath("Pickups/Coin3"), NodePath("Pickups/Coin4"), NodePath("Pickups/Coin5"), NodePath("Pickups/Coin6"), NodePath("Pickups/Coin7"), NodePath("Pickups/Coin8"), NodePath("Pickups/Coin9"), NodePath("Pickups/Coin10"), NodePath("Pickups/Coin11"), NodePath("Pickups/Coin12"), NodePath("Pickups/Coin13"), NodePath("Pickups/Coin14"), NodePath("Pickups/Coin15"), NodePath("Pickups/Coin16"), NodePath("Pickups/Coin17"), NodePath("Pickups/Coin18"), NodePath("Pickups/Coin19"), NodePath("Pickups/Coin20"), NodePath("Pickups/Coin21"), NodePath("Pickups/Coin22"), NodePath("Pickups/Coin23"), NodePath("Pickups/Coin24"), NodePath("Pickups/Coin25"), NodePath("Pickups/Coin26"), NodePath("Pickups/Coin27"), NodePath("Pickups/Coin28"), NodePath("Pickups/Coin29"), NodePath("Pickups/Coin30"), NodePath("Pickups/Coin31"), NodePath("Pickups/Coin32"), NodePath("Pickups/Coin33"), NodePath("Pickups/Coin34"), NodePath("Pickups/Coin35"), NodePath("Pickups/Coin36"), NodePath("Pickups/Coin37"), NodePath("Pickups/Coin38"), NodePath("Pickups/Coin39"), NodePath("Pickups/Coin40"), NodePath("Pickups/Coin41"), NodePath("Pickups/Coin42"), NodePath("Pickups/Coin43"), NodePath("Pickups/Coin44"), NodePath("Pickups/Coin45"), NodePath("Pickups/Coin46"), NodePath("Pickups/Coin47"), NodePath("Pickups/Coin48"), NodePath("Pickups/Coin49"), NodePath("Pickups/Coin50"), NodePath("Pickups/Coin51"), NodePath("Pickups/Coin52"), NodePath("Pickups/Coin53"), NodePath("Pickups/Coin54"), NodePath("Pickups/Coin55"), NodePath("Pickups/Coin56"), NodePath("Pickups/Coin57"), NodePath("Pickups/Coin58"), NodePath("Pickups/Coin59"), NodePath("Pickups/Coin60"), NodePath("Pickups/Coin61"), NodePath("Pickups/Coin62"), NodePath("Pickups/Coin63"), NodePath("Pickups/Coin64"), NodePath("Pickups/Coin65"), NodePath("Pickups/Coin66"), NodePath("Pickups/Coin67"), NodePath("Pickups/Coin68"), NodePath("Pickups/Coin69"), NodePath("Pickups/Coin70"), NodePath("Pickups/Coin71"), NodePath("Pickups/Coin72"), NodePath("Pickups/Coin73"), NodePath("Pickups/Coin74"), NodePath("Pickups/Coin75")]
+movers = [NodePath("Hazards/Spinner1"), NodePath("Hazards/Spinner2"), NodePath("Hazards/Spinner3"), NodePath("Hazards/Spinner4"), NodePath("Hazards/Spinner5"), NodePath("Hazards/Spinner6"), NodePath("Hazards/Spinner7"), NodePath("Hazards/Spinner8"), NodePath("Hazards/Spinner9"), NodePath("Hazards/Spinner10"), NodePath("Hazards/Spinner11"), NodePath("Hazards/Spinner12")]
 waypoints = [NodePath("Waypoints/W0"), NodePath("Waypoints/W1"), NodePath("Waypoints/W2"), NodePath("Waypoints/W3"), NodePath("Waypoints/W4"), NodePath("Waypoints/W5"), NodePath("Waypoints/W6"), NodePath("Waypoints/W7"), NodePath("Waypoints/W8"), NodePath("Waypoints/W9"), NodePath("Waypoints/W10"), NodePath("Waypoints/W11"), NodePath("Waypoints/W12"), NodePath("Waypoints/W13"), NodePath("Waypoints/W14"), NodePath("Waypoints/W15"), NodePath("Waypoints/W16"), NodePath("Waypoints/W17"), NodePath("Waypoints/W18"), NodePath("Waypoints/W19"), NodePath("Waypoints/W20"), NodePath("Waypoints/W21"), NodePath("Waypoints/W22"), NodePath("Waypoints/W23"), NodePath("Waypoints/W24"), NodePath("Waypoints/W25"), NodePath("Waypoints/W26"), NodePath("Waypoints/W27"), NodePath("Waypoints/W28"), NodePath("Waypoints/W29"), NodePath("Waypoints/W30"), NodePath("Waypoints/W31"), NodePath("Waypoints/W32"), NodePath("Waypoints/W33"), NodePath("Waypoints/W34"), NodePath("Waypoints/W35"), NodePath("Waypoints/W36"), NodePath("Waypoints/W37"), NodePath("Waypoints/W38"), NodePath("Waypoints/W39"), NodePath("Waypoints/W40"), NodePath("Waypoints/W41"), NodePath("Waypoints/W42"), NodePath("Waypoints/W43"), NodePath("Waypoints/W44"), NodePath("Waypoints/W45"), NodePath("Waypoints/W46"), NodePath("Waypoints/W47"), NodePath("Waypoints/W48"), NodePath("Waypoints/W49"), NodePath("Waypoints/W50"), NodePath("Waypoints/W51"), NodePath("Waypoints/W52"), NodePath("Waypoints/W53"), NodePath("Waypoints/W54"), NodePath("Waypoints/W55"), NodePath("Waypoints/W56"), NodePath("Waypoints/W57"), NodePath("Waypoints/W58"), NodePath("Waypoints/W59"), NodePath("Waypoints/W60"), NodePath("Waypoints/W61"), NodePath("Waypoints/W62"), NodePath("Waypoints/W63"), NodePath("Waypoints/W64"), NodePath("Waypoints/W65"), NodePath("Waypoints/W66"), NodePath("Waypoints/W67"), NodePath("Waypoints/W68"), NodePath("Waypoints/W69"), NodePath("Waypoints/W70"), NodePath("Waypoints/W71"), NodePath("Waypoints/W72"), NodePath("Waypoints/W73"), NodePath("Waypoints/W74"), NodePath("Waypoints/W75"), NodePath("Waypoints/W76"), NodePath("Waypoints/W77"), NodePath("Waypoints/W78"), NodePath("Waypoints/W79"), NodePath("Waypoints/W80"), NodePath("Waypoints/W81"), NodePath("Waypoints/W82"), NodePath("Waypoints/W83"), NodePath("Waypoints/W84"), NodePath("Waypoints/W85"), NodePath("Waypoints/W86"), NodePath("Waypoints/W87"), NodePath("Waypoints/W88"), NodePath("Waypoints/W89"), NodePath("Waypoints/W90"), NodePath("Waypoints/W91"), NodePath("Waypoints/W92"), NodePath("Waypoints/W93"), NodePath("Waypoints/W94"), NodePath("Waypoints/W95"), NodePath("Waypoints/W96"), NodePath("Waypoints/W97"), NodePath("Waypoints/W98"), NodePath("Waypoints/W99"), NodePath("Waypoints/W100"), NodePath("Waypoints/W101"), NodePath("Waypoints/W102"), NodePath("Waypoints/W103"), NodePath("Waypoints/W104"), NodePath("Waypoints/W105"), NodePath("Waypoints/W106"), NodePath("Waypoints/W107"), NodePath("Waypoints/W108"), NodePath("Waypoints/W109"), NodePath("Waypoints/W110"), NodePath("Waypoints/W111"), NodePath("Waypoints/W112"), NodePath("Waypoints/W113"), NodePath("Waypoints/W114"), NodePath("Waypoints/W115"), NodePath("Waypoints/W116"), NodePath("Waypoints/W117"), NodePath("Waypoints/W118"), NodePath("Waypoints/W119"), NodePath("Waypoints/W120"), NodePath("Waypoints/W121"), NodePath("Waypoints/W122"), NodePath("Waypoints/W123"), NodePath("Waypoints/W124"), NodePath("Waypoints/W125")]
 play_bounds = AABB(-27.216372, -2, -974.5, 54.58293, 4, 996.5)
 
@@ -2375,282 +2377,1321 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -962.5)
 
 [node name="Hazards" type="Node3D" parent="." unique_id=145526548]
 
-[node name="HazardBlock" parent="Hazards" unique_id=1081101046 instance=ExtResource("4_0b480")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3901863, 0, -50.726723)
-
-[node name="HazardSweeper" parent="Hazards" unique_id=194103562 instance=ExtResource("5_1s0t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.198137, 0, -105.36701)
-
 [node name="HazardWhirlpool" parent="Hazards" unique_id=826223961 instance=ExtResource("6_83gyq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.30866, 0, -151.76447)
-
-[node name="Block3" parent="Hazards" unique_id=552365128 instance=ExtResource("4_0b480")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.358252, 0, -257.1754)
-
-[node name="Sweeper4" parent="Hazards" unique_id=1562946456 instance=ExtResource("5_1s0t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7773805, 0, -312.55588)
 
 [node name="Whirlpool5" parent="Hazards" unique_id=1210746302 instance=ExtResource("6_83gyq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2722178, 0, -364.5557)
 
-[node name="Block6" parent="Hazards" unique_id=1688905997 instance=ExtResource("4_0b480")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1514518, 0, -418.83572)
-
-[node name="Sweeper7" parent="Hazards" unique_id=823008082 instance=ExtResource("5_1s0t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.94968, 0, -469.08246)
-
 [node name="Whirlpool8" parent="Hazards" unique_id=62314117 instance=ExtResource("6_83gyq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.487965, 0, -518.4815)
-
-[node name="Block9" parent="Hazards" unique_id=1158699638 instance=ExtResource("4_0b480")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.364509, 0, -623.0029)
-
-[node name="Sweeper10" parent="Hazards" unique_id=1169317509 instance=ExtResource("5_1s0t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.54808, 0, -680.2696)
 
 [node name="Whirlpool11" parent="Hazards" unique_id=1364211401 instance=ExtResource("6_83gyq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.054678, 0, -729.24255)
 
-[node name="Block12" parent="Hazards" unique_id=365150687 instance=ExtResource("4_0b480")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.704384, 0, -782.7354)
-
-[node name="Sweeper13" parent="Hazards" unique_id=905683765 instance=ExtResource("5_1s0t0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.160484, 0, -832.1492)
-
 [node name="Whirlpool14" parent="Hazards" unique_id=1981800367 instance=ExtResource("6_83gyq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2694874, 0, -881.86487)
 
-[node name="Roller1" parent="Hazards" unique_id=1656303150 instance=ExtResource("8_ooaln")]
-transform = Transform3D(0.9561424, 0, -0.29290208, 0, 1, 0, 0.29290208, 0, 0.9561424, 16.64896, 0, -81.66374)
+[node name="Spinner1" parent="Hazards" unique_id=2051773491 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.666574, 0, -77.34801)
+phase = 0.37
 
-[node name="Roller2" parent="Hazards" unique_id=1819604302 instance=ExtResource("9_megpj")]
-transform = Transform3D(0.94519013, 0, -0.3265204, 0, 1, 0, 0.3265204, 0, 0.94519013, -9.282944, 0, -224.48145)
+[node name="Spinner2" parent="Hazards" unique_id=132474508 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.73302, 0, -171.95378)
+phase = 0.74
 
-[node name="Roller3" parent="Hazards" unique_id=1860300886 instance=ExtResource("8_ooaln")]
-transform = Transform3D(0.98324865, 0, 0.18226941, 0, 1, 0, -0.18226941, 0, 0.98324865, -13.607763, 0, -327.77118)
+[node name="Spinner3" parent="Hazards" unique_id=1758376283 instance=ExtResource("9_uofnr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.771213, 0, -235.80807)
+phase = 0.10999999999999988
 
-[node name="Roller4" parent="Hazards" unique_id=497378443 instance=ExtResource("9_megpj")]
-transform = Transform3D(0.9273507, 0, -0.37419343, 0, 1, 0, 0.37419343, 0, 0.9273507, 18.802616, 0, -429.16302)
+[node name="Spinner4" parent="Hazards" unique_id=1197609404 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.67124, 0, -301.2387)
+phase = 0.48
 
-[node name="Roller5" parent="Hazards" unique_id=1240046458 instance=ExtResource("8_ooaln")]
-transform = Transform3D(0.943359, 0, 0.3317736, 0, 1, 0, -0.3317736, 0, 0.943359, -5.9279194, 0, -545.2993)
+[node name="Spinner5" parent="Hazards" unique_id=2021056936 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8808341, 0, -396.27844)
+phase = 0.8500000000000001
 
-[node name="Roller6" parent="Hazards" unique_id=947125326 instance=ExtResource("9_megpj")]
-transform = Transform3D(0.998241, 0, -0.05928679, 0, 1, 0, 0.05928679, 0, 0.998241, 2.1871595, 0, -647.03784)
+[node name="Spinner6" parent="Hazards" unique_id=834256839 instance=ExtResource("9_uofnr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.700609, 0, -462.29593)
+phase = 0.21999999999999975
 
-[node name="Roller7" parent="Hazards" unique_id=1346755528 instance=ExtResource("8_ooaln")]
-transform = Transform3D(0.96520185, 0, -0.26150608, 0, 1, 0, 0.26150608, 0, 0.96520185, -4.4250927, 0, -803.5135)
+[node name="Spinner7" parent="Hazards" unique_id=1821088949 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.406139, 0, -536.7062)
+phase = 0.5899999999999999
 
-[node name="Roller8" parent="Hazards" unique_id=1774972662 instance=ExtResource("9_megpj")]
-transform = Transform3D(0.99961495, 0, -0.027747314, 0, 1, 0, 0.027747314, 0, 0.99961495, 0.060162544, 0, -903.3278)
+[node name="Spinner8" parent="Hazards" unique_id=294705422 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0060987, 0, -601.85065)
+phase = 0.96
+
+[node name="Spinner9" parent="Hazards" unique_id=1066573873 instance=ExtResource("9_uofnr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.577324, 0, -668.8358)
+phase = 0.33000000000000007
+
+[node name="Spinner10" parent="Hazards" unique_id=189103334 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.994862, 0, -745.87573)
+phase = 0.7000000000000002
+
+[node name="Spinner11" parent="Hazards" unique_id=404493790 instance=ExtResource("8_qho7g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.571072, 0, -810.0165)
+phase = 0.07000000000000028
+
+[node name="Spinner12" parent="Hazards" unique_id=194147719 instance=ExtResource("9_uofnr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.272231, 0, -898.4963)
+phase = 0.4399999999999995
+
+[node name="Rail1" type="Area3D" parent="Hazards" unique_id=69536240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.146833, 0, -25.34353)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail1" unique_id=1996179911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0031661987, 0.75, 5.3435307)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail1" unique_id=301292857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0031661987, 0.75, 0.043531418)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail1" unique_id=860250680]
+transform = Transform3D(0.9998981, 0, -0.014278849, 0, 1, 0, 0.014278849, 0, 0.9998981, 0.006333351, 0.75, -5.38706)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail1" unique_id=452611010]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail2" type="Area3D" parent="Hazards" unique_id=1942343872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6613486, 0, -75.22185)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail2" unique_id=76561113]
+transform = Transform3D(0.96586496, 0, -0.25904617, 0, 1, 0, 0.25904617, 0, 0.96586496, -1.6310542, 0.75, 5.361725)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail2" unique_id=617672196]
+transform = Transform3D(0.95166934, 0, -0.30712453, 0, 1, 0, 0.30712453, 0, 0.95166934, 0.001647234, 0.75, -0.15893555)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail2" unique_id=1382940112]
+transform = Transform3D(0.95166934, 0, -0.30712453, 0, 1, 0, 0.30712453, 0, 0.95166934, 1.6294072, 0.75, -5.2027817)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail2" unique_id=190078485]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail3" type="Area3D" parent="Hazards" unique_id=698853814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8542066, 0, -113.464935)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail3" unique_id=466183934]
+transform = Transform3D(0.8825383, 0, 0.4702405, 0, 1, 0, -0.4702405, 0, 0.8825383, 2.427938, 0.75, 4.2904587)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail3" unique_id=1677104235]
+transform = Transform3D(0.852589, 0, 0.522582, 0, 1, 0, -0.522582, 0, 0.852589, 0.17087317, 0.75, 0.11413574)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail3" unique_id=2109005199]
+transform = Transform3D(0.852589, 0, 0.522582, 0, 1, 0, -0.522582, 0, 0.852589, -2.5988116, 0.75, -4.404587)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail3" unique_id=470335001]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail4" type="Area3D" parent="Hazards" unique_id=112136045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.874226, 0, -162.11354)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail4" unique_id=1860867840]
+transform = Transform3D(0.9996077, 0, 0.028009031, 0, 1, 0, -0.028009031, 0, 0.9996077, -0.08513641, 0.75, 5.705658)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail4" unique_id=317187934]
+transform = Transform3D(0.9996077, 0, 0.028009031, 0, 1, 0, -0.028009031, 0, 0.9996077, -0.23358536, 0.75, 0.40774536)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail4" unique_id=1195746789]
+transform = Transform3D(0.9940909, 0, -0.108550474, 0, 1, 0, 0.108550474, 0, 0.9940909, 0.3187256, 0.75, -6.113434)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail4" unique_id=597532853]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail5" type="Area3D" parent="Hazards" unique_id=886185176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.736464, 0, -211.03421)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail5" unique_id=710806358]
+transform = Transform3D(0.9818135, 0, -0.189848, 0, 1, 0, 0.189848, 0, 0.9818135, -1.1187553, 0.75, 5.359833)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail5" unique_id=33822305]
+transform = Transform3D(0.9818135, 0, -0.189848, 0, 1, 0, 0.189848, 0, 0.9818135, -0.11256027, 0.75, 0.15621948)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail5" unique_id=271381494]
+transform = Transform3D(0.9691463, 0, -0.24648608, 0, 1, 0, 0.24648608, 0, 0.9691463, 1.2313175, 0.75, -5.516037)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail5" unique_id=1702834355]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail6" type="Area3D" parent="Hazards" unique_id=2026580265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7524233, 0, -256.7582)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail6" unique_id=214146595]
+transform = Transform3D(0.903551, 0, -0.4284806, 0, 1, 0, 0.4284806, 0, 0.903551, -1.5122528, 0.75, 4.121155)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail6" unique_id=1705921698]
+transform = Transform3D(0.9324793, 0, -0.36122343, 0, 1, 0, 0.36122343, 0, 0.9324793, 0.15864372, 0.75, -0.19650269)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail6" unique_id=1303898662]
+transform = Transform3D(0.97597516, 0, -0.21788172, 0, 1, 0, 0.21788172, 0, 0.97597516, 1.3536091, 0.75, -3.924652)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail6" unique_id=1162436855]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail7" type="Area3D" parent="Hazards" unique_id=960132992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1785142, 0, -294.93375)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail7" unique_id=1390220913]
+transform = Transform3D(0.89388984, 0, 0.44828668, 0, 1, 0, -0.44828668, 0, 0.89388984, 2.4398005, 0.75, 4.7062683)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail7" unique_id=1542734099]
+transform = Transform3D(0.8853738, 0, 0.4648798, 0, 1, 0, -0.4648798, 0, 0.8853738, 0.0755918, 0.75, 0.15447998)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail7" unique_id=1755464943]
+transform = Transform3D(0.9022886, 0, 0.43113256, 0, 1, 0, -0.43113256, 0, 0.9022886, -2.5153925, 0.75, -4.8606873)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail7" unique_id=819952508]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail8" type="Area3D" parent="Hazards" unique_id=781563911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.729315, 0, -343.35638)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail8" unique_id=1910018372]
+transform = Transform3D(0.9908322, 0, 0.1350983, 0, 1, 0, -0.1350983, 0, 0.9908322, 0.693449, 0.75, 5.306885)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail8" unique_id=939891066]
+transform = Transform3D(0.99194884, 0, 0.12663943, 0, 1, 0, -0.12663943, 0, 0.99194884, -0.011129379, 0.75, -0.024780273)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail8" unique_id=399755167]
+transform = Transform3D(0.99194884, 0, 0.12663943, 0, 1, 0, -0.12663943, 0, 0.99194884, -0.68231964, 0.75, -5.2821045)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail8" unique_id=2128720684]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail9" type="Area3D" parent="Hazards" unique_id=1537016516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.289034, 0, -394.56796)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail9" unique_id=404852933]
+transform = Transform3D(0.9829167, 0, -0.18405081, 0, 1, 0, 0.18405081, 0, 0.9829167, -1.748209, 0.75, 6.0465393)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail9" unique_id=931000502]
+transform = Transform3D(0.9389674, 0, -0.3440061, 0, 1, 0, 0.3440061, 0, 0.9389674, -0.037511826, 0.75, -0.53500366)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail9" unique_id=1860306827]
+transform = Transform3D(0.9389674, 0, -0.3440061, 0, 1, 0, 0.3440061, 0, 0.9389674, 1.7857208, 0.75, -5.5115356)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail9" unique_id=688038217]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail10" type="Area3D" parent="Hazards" unique_id=1008829567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0685496, 0, -437.49918)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail10" unique_id=870349443]
+transform = Transform3D(0.9273507, 0, -0.37419343, 0, 1, 0, 0.37419343, 0, 0.9273507, -1.5333638, 0.75, 4.4957886)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail10" unique_id=1241344442]
+transform = Transform3D(0.9273507, 0, -0.37419343, 0, 1, 0, 0.37419343, 0, 0.9273507, 0.44986105, 0.75, -0.41915894)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail10" unique_id=2100764627]
+transform = Transform3D(0.97827923, 0, -0.20729141, 0, 1, 0, 0.20729141, 0, 0.97827923, 1.0835023, 0.75, -4.076599)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail10" unique_id=2092275188]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail11" type="Area3D" parent="Hazards" unique_id=227441402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1512518, 0, -479.19983)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail11" unique_id=1870612375]
+transform = Transform3D(0.96875745, 0, 0.24800998, 0, 1, 0, -0.24800998, 0, 0.96875745, 1.2966719, 0.75, 5.227661)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail11" unique_id=1649674623]
+transform = Transform3D(0.96875745, 0, 0.24800998, 0, 1, 0, -0.24800998, 0, 0.96875745, -0.01778078, 0.75, 0.09326172)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail11" unique_id=35536999]
+transform = Transform3D(0.9754003, 0, 0.22044101, 0, 1, 0, -0.22044101, 0, 0.9754003, -1.2788916, 0.75, -5.320923)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail11" unique_id=550399621]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail12" type="Area3D" parent="Hazards" unique_id=1852283668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.073744, 0, -523.64734)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail12" unique_id=639740690]
+transform = Transform3D(0.9187017, 0, 0.39495218, 0, 1, 0, -0.39495218, 0, 0.9187017, 2.0938396, 0.75, 4.874878)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail12" unique_id=1669101393]
+transform = Transform3D(0.9187017, 0, 0.39495218, 0, 1, 0, -0.39495218, 0, 0.9187017, 0.0005931854, 0.75, 0.0057373047)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail12" unique_id=1378416140]
+transform = Transform3D(0.91941506, 0, 0.39328858, 0, 1, 0, -0.39328858, 0, 0.91941506, -2.094429, 0.75, -4.8806763)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail12" unique_id=113553842]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail13" type="Area3D" parent="Hazards" unique_id=320992245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.806503, 0, -576.39215)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail13" unique_id=1752523477]
+transform = Transform3D(0.9723009, 0, -0.23373263, 0, 1, 0, 0.23373263, 0, 0.9723009, -2.453783, 0.75, 6.0906982)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail13" unique_id=670804692]
+transform = Transform3D(0.9207621, 0, -0.39012444, 0, 1, 0, 0.39012444, 0, 0.9207621, -0.049203873, 0.75, -0.26470947)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail13" unique_id=1492959004]
+transform = Transform3D(0.8819521, 0, -0.471339, 0, 1, 0, 0.471339, 0, 0.8819521, 2.502983, 0.75, -5.825989)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail13" unique_id=340394397]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail14" type="Area3D" parent="Hazards" unique_id=1401559953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.205284, 0, -618.6002)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail14" unique_id=982678331]
+transform = Transform3D(0.959891, 0, -0.28037345, 0, 1, 0, 0.28037345, 0, 0.959891, -0.9332067, 0.75, 4.5042725)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail14" unique_id=996947608]
+transform = Transform3D(0.98548955, 0, -0.16973597, 0, 1, 0, 0.16973597, 0, 0.98548955, 0.016803145, 0.75, 0.359375)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail14" unique_id=1356746214]
+transform = Transform3D(0.98548955, 0, -0.16973597, 0, 1, 0, 0.16973597, 0, 0.98548955, 0.91640365, 0.75, -4.8637085)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail14" unique_id=17059975]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail15" type="Area3D" parent="Hazards" unique_id=1569103117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7904303, 0, -664.1787)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail15" unique_id=2032328274]
+transform = Transform3D(0.9995995, 0, -0.028298365, 0, 1, 0, 0.028298365, 0, 0.9995995, 0.12375522, 0.75, 4.7891846)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail15" unique_id=18199146]
+transform = Transform3D(0.9985141, 0, 0.054493282, 0, 1, 0, -0.054493282, 0, 0.9985141, 0.08252978, 0.75, 0.25146484)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail15" unique_id=190780933]
+transform = Transform3D(0.9985141, 0, 0.054493282, 0, 1, 0, -0.054493282, 0, 0.9985141, -0.20628476, 0.75, -5.0406494)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail15" unique_id=512329708]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail16" type="Area3D" parent="Hazards" unique_id=1805801765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.033606, 0, -703.96606)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail16" unique_id=2047586830]
+transform = Transform3D(0.85622114, 0, 0.5166095, 0, 1, 0, -0.5166095, 0, 0.85622114, 2.777546, 0.75, 4.8269653)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail16" unique_id=1043684296]
+transform = Transform3D(0.878268, 0, 0.47816873, 0, 1, 0, -0.47816873, 0, 0.878268, -0.12162399, 0.75, -0.08605957)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail16" unique_id=123790342]
+transform = Transform3D(0.878268, 0, 0.47816873, 0, 1, 0, -0.47816873, 0, 0.878268, -2.6559181, 0.75, -4.7408447)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail16" unique_id=1221174862]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail17" type="Area3D" parent="Hazards" unique_id=1030373725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.360918, 0, -756.88403)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail17" unique_id=1804952889]
+transform = Transform3D(0.9580506, 0, -0.286599, 0, 1, 0, 0.286599, 0, 0.9580506, -1.6145859, 0.75, 5.1693726)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail17" unique_id=1261833123]
+transform = Transform3D(0.9580506, 0, -0.286599, 0, 1, 0, 0.286599, 0, 0.9580506, -0.09561157, 0.75, 0.091674805)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail17" unique_id=190228035]
+transform = Transform3D(0.94640577, 0, -0.32298008, 0, 1, 0, 0.32298008, 0, 0.94640577, 1.7101994, 0.75, -5.2611694)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail17" unique_id=1467275633]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail18" type="Area3D" parent="Hazards" unique_id=1789945148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.400107, 0, -802.75745)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail18" unique_id=1383102644]
+transform = Transform3D(0.96520185, 0, -0.26150608, 0, 1, 0, 0.26150608, 0, 0.96520185, -1.4782448, 0.75, 5.249878)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail18" unique_id=892061132]
+transform = Transform3D(0.96520185, 0, -0.26150608, 0, 1, 0, 0.26150608, 0, 0.96520185, -0.092262745, 0.75, 0.13433838)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail18" unique_id=2088761960]
+transform = Transform3D(0.95065707, 0, -0.3102436, 0, 1, 0, 0.3102436, 0, 0.95065707, 1.5705075, 0.75, -5.3843384)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail18" unique_id=487038129]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail19" type="Area3D" parent="Hazards" unique_id=1863849221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5207324, 0, -845.55066)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail19" unique_id=372856829]
+transform = Transform3D(0.99021965, 0, -0.13951725, 0, 1, 0, 0.13951725, 0, 0.99021965, 0.12265825, 0.75, 3.392334)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail19" unique_id=229621990]
+transform = Transform3D(0.997932, 0, 0.06427819, 0, 1, 0, -0.06427819, 0, 0.997932, 0.044474125, 0.75, -0.019348145)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail19" unique_id=227510912]
+transform = Transform3D(0.96226835, 0, 0.27210215, 0, 1, 0, -0.27210215, 0, 0.96226835, -0.1671319, 0.75, -3.3729248)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail19" unique_id=939550732]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail20" type="Area3D" parent="Hazards" unique_id=629616672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.589535, 0, -885.79236)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail20" unique_id=1254359494]
+transform = Transform3D(0.87808466, 0, 0.4785053, 0, 1, 0, -0.4785053, 0, 0.87808466, 2.5062313, 0.75, 5.346924)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail20" unique_id=1009306094]
+transform = Transform3D(0.92158264, 0, 0.38818222, 0, 1, 0, -0.38818222, 0, 0.92158264, -0.2244339, 0.75, -0.2312622)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail20" unique_id=895505989]
+transform = Transform3D(0.92158264, 0, 0.38818222, 0, 1, 0, -0.38818222, 0, 0.92158264, -2.2817993, 0.75, -5.1156616)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail20" unique_id=1625580842]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail21" type="Area3D" parent="Hazards" unique_id=1178771914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.791758, 0, -938.1095)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail21" unique_id=707368773]
+transform = Transform3D(0.9759727, 0, -0.2178927, 0, 1, 0, 0.2178927, 0, 0.9759727, -1.0256281, 0.75, 4.9890137)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail21" unique_id=1447693990]
+transform = Transform3D(0.9827694, 0, -0.18483563, 0, 1, 0, 0.18483563, 0, 0.9827694, 0.023000717, 0.75, 0.109802246)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail21" unique_id=1997927325]
+transform = Transform3D(0.9827694, 0, -0.18483563, 0, 1, 0, 0.18483563, 0, 0.9827694, 1.0026293, 0.75, -5.098877)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail21" unique_id=37817080]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail22" type="Area3D" parent="Hazards" unique_id=2020775397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.095766, 0, -48.092056)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail22" unique_id=470749951]
+transform = Transform3D(0.9982208, 0, -0.059626073, 0, 1, 0, 0.059626073, 0, 0.9982208, -0.49307728, 0.75, 4.6990356)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail22" unique_id=479240464]
+transform = Transform3D(0.9929616, 0, -0.11843695, 0, 1, 0, 0.11843695, 0, 0.9929616, -0.034932137, 0.75, -0.036403656)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail22" unique_id=1488785908]
+transform = Transform3D(0.9822764, 0, -0.18743832, 0, 1, 0, 0.18743832, 0, 0.9822764, 0.5280113, 0.75, -4.6626244)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail22" unique_id=928369239]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail23" type="Area3D" parent="Hazards" unique_id=205757240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.394205, 0, -95.58185)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail23" unique_id=1535306878]
+transform = Transform3D(0.9844183, 0, -0.17584264, 0, 1, 0, 0.17584264, 0, 0.9844183, -0.3308277, 0.75, 6.6842346)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail23" unique_id=1738059103]
+transform = Transform3D(0.9983205, 0, 0.057932667, 0, 1, 0, -0.057932667, 0, 0.9983205, 0.3189373, 0.75, -0.69657135)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail23" unique_id=637825909]
+transform = Transform3D(0.9983205, 0, 0.057932667, 0, 1, 0, -0.057932667, 0, 0.9983205, 0.011892319, 0.75, -5.987671)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail23" unique_id=1808670472]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail24" type="Area3D" parent="Hazards" unique_id=994084385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.389678, 0, -142.86928)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail24" unique_id=1042775537]
+transform = Transform3D(0.8807279, 0, 0.4736226, 0, 1, 0, -0.4736226, 0, 0.8807279, 2.1775255, 0.75, 4.424103)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail24" unique_id=1577330465]
+transform = Transform3D(0.8807279, 0, 0.4736226, 0, 1, 0, -0.4736226, 0, 0.8807279, -0.33267403, 0.75, -0.24375916)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail24" unique_id=177176141]
+transform = Transform3D(0.9305292, 0, 0.3662178, 0, 1, 0, -0.3662178, 0, 0.9305292, -1.8448515, 0.75, -4.1803284)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail24" unique_id=2103926085]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail25" type="Area3D" parent="Hazards" unique_id=678863460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25474867, 0, -183.83673)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail25" unique_id=1132659401]
+transform = Transform3D(0.9804915, 0, -0.19656144, 0, 1, 0, 0.19656144, 0, 0.9804915, -1.0299402, 0.75, 5.242035)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail25" unique_id=416839462]
+transform = Transform3D(0.9804915, 0, -0.19656144, 0, 1, 0, 0.19656144, 0, 0.9804915, 0.011835426, 0.75, 0.045440674)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail25" unique_id=816462167]
+transform = Transform3D(0.98312724, 0, -0.18292312, 0, 1, 0, 0.18292312, 0, 0.98312724, 1.0181049, 0.75, -5.2874756)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail25" unique_id=863121310]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail26" type="Area3D" parent="Hazards" unique_id=525494455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.90094, 0, -228.08893)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail26" unique_id=1591181533]
+transform = Transform3D(0.9174358, 0, -0.39788374, 0, 1, 0, 0.39788374, 0, 0.9174358, -2.0930347, 0.75, 4.7276154)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail26" unique_id=854832781]
+transform = Transform3D(0.9174358, 0, -0.39788374, 0, 1, 0, 0.39788374, 0, 0.9174358, 0.015748978, 0.75, -0.13479614)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail26" unique_id=1371458832]
+transform = Transform3D(0.89977837, 0, -0.43634728, 0, 1, 0, 0.43634728, 0, 0.89977837, 2.0772877, 0.75, -4.5927734)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail26" unique_id=1820537956]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail27" type="Area3D" parent="Hazards" unique_id=1319467202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.07997, 0, -278.8256)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail27" unique_id=2015827250]
+transform = Transform3D(0.9999914, 0, -0.0041412953, 0, 1, 0, 0.0041412953, 0, 0.9999914, 1.4340115, 0.75, 6.9673767)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail27" unique_id=2042170606]
+transform = Transform3D(0.9765439, 0, 0.2153185, 0, 1, 0, -0.2153185, 0, 0.9765439, 0.2108059, 0.75, -0.23052979)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail27" unique_id=1712714961]
+transform = Transform3D(0.92898375, 0, 0.37012056, 0, 1, 0, -0.37012056, 0, 0.92898375, -1.6448154, 0.75, -6.736847)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail27" unique_id=70084400]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail28" type="Area3D" parent="Hazards" unique_id=2095714563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.469366, 0, -323.4949)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail28" unique_id=743531627]
+transform = Transform3D(0.9332421, 0, 0.3592481, 0, 1, 0, -0.3592481, 0, 0.9332421, 1.2972498, 0.75, 4.2416687)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail28" unique_id=1679988995]
+transform = Transform3D(0.9638786, 0, 0.26634216, 0, 1, 0, -0.26634216, 0, 0.9638786, -0.036515236, 0.75, 0.049957275)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail28" unique_id=940982722]
+transform = Transform3D(0.98324865, 0, 0.18226941, 0, 1, 0, -0.18226941, 0, 0.98324865, -1.2607341, 0.75, -4.2916565)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail28" unique_id=436680064]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail29" type="Area3D" parent="Hazards" unique_id=1233006990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54987, 0, -369.1955)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail29" unique_id=1204048837]
+transform = Transform3D(0.99140155, 0, 0.13085492, 0, 1, 0, -0.13085492, 0, 0.99140155, 0.4987073, 0.75, 4.971161)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail29" unique_id=880526688]
+transform = Transform3D(0.99666804, 0, 0.08156497, 0, 1, 0, -0.08156497, 0, 0.99666804, -0.033206463, 0.75, 0.15560913)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail29" unique_id=1637436326]
+transform = Transform3D(0.99666804, 0, 0.08156497, 0, 1, 0, -0.08156497, 0, 0.99666804, -0.46550035, 0.75, -5.126709)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail29" unique_id=25154124]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail30" type="Area3D" parent="Hazards" unique_id=1225594210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.869991, 0, -408.48438)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail30" unique_id=1573009537]
+transform = Transform3D(0.85616314, 0, -0.51670563, 0, 1, 0, 0.51670563, 0, 0.85616314, -2.7292771, 0.75, 4.486084)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail30" unique_id=59123437]
+transform = Transform3D(0.85199535, 0, -0.5235493, 0, 1, 0, 0.5235493, 0, 0.85199535, -0.022767067, 0.75, 0.014770508)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail30" unique_id=720303438]
+transform = Transform3D(0.85199535, 0, -0.5235493, 0, 1, 0, 0.5235493, 0, 0.85199535, 2.7520447, 0.75, -4.5007935)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail30" unique_id=921913343]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail31" type="Area3D" parent="Hazards" unique_id=1244057031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.494534, 0, -459.77643)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail31" unique_id=8885900]
+transform = Transform3D(0.98905855, 0, 0.14752352, 0, 1, 0, -0.14752352, 0, 0.98905855, 0.985569, 0.75, 5.487671)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail31" unique_id=1921813975]
+transform = Transform3D(0.98905855, 0, 0.14752352, 0, 1, 0, -0.14752352, 0, 0.98905855, 0.20369339, 0.75, 0.2456665)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail31" unique_id=1656420454]
+transform = Transform3D(0.97133505, 0, 0.23771448, 0, 1, 0, -0.23771448, 0, 0.97133505, -1.1892662, 0.75, -5.733368)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail31" unique_id=2100200277]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail32" type="Area3D" parent="Hazards" unique_id=1941013061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.124665, 0, -507.04907)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail32" unique_id=257943560]
+transform = Transform3D(0.9713877, 0, 0.23749943, 0, 1, 0, -0.23749943, 0, 0.9713877, 1.3727703, 0.75, 5.3041687)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail32" unique_id=2039919969]
+transform = Transform3D(0.9713877, 0, 0.23749943, 0, 1, 0, -0.23749943, 0, 0.9713877, 0.11402321, 0.75, 0.15582275)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail32" unique_id=1317434907]
+transform = Transform3D(0.9556308, 0, 0.2945672, 0, 1, 0, -0.2945672, 0, 0.9556308, -1.4867926, 0.75, -5.460083)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail32" unique_id=1414922541]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail33" type="Area3D" parent="Hazards" unique_id=1240140497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5068436, 0, -551.34344)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail33" unique_id=323977153]
+transform = Transform3D(0.943359, 0, 0.3317736, 0, 1, 0, -0.3317736, 0, 0.943359, 0.62781334, 0.75, 3.7142334)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail33" unique_id=1281818266]
+transform = Transform3D(0.981452, 0, 0.1917082, 0, 1, 0, -0.1917082, 0, 0.981452, -0.10004234, 0.75, -0.18951416)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail33" unique_id=1571987282]
+transform = Transform3D(0.9998664, 0, -0.016343199, 0, 1, 0, 0.016343199, 0, 0.9998664, -0.527771, 0.75, -3.5246582)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail33" unique_id=1962669562]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail34" type="Area3D" parent="Hazards" unique_id=1080975782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8267803, 0, -590.2101)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail34" unique_id=832785623]
+transform = Transform3D(0.8709182, 0, -0.491428, 0, 1, 0, 0.491428, 0, 0.8709182, -2.6697931, 0.75, 5.0982666)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail34" unique_id=425344000]
+transform = Transform3D(0.88703203, 0, -0.46170792, 0, 1, 0, 0.46170792, 0, 0.88703203, -0.027812958, 0.75, 0.15075684)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail34" unique_id=2132359527]
+transform = Transform3D(0.92189443, 0, -0.3874411, 0, 1, 0, 0.3874411, 0, 0.92189443, 2.6976051, 0.75, -5.2490845)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail34" unique_id=1953838713]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail35" type="Area3D" parent="Hazards" unique_id=1390854051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.247759, 0, -639.96265)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail35" unique_id=532341739]
+transform = Transform3D(0.99819475, 0, -0.06006001, 0, 1, 0, 0.06006001, 0, 0.99819475, -0.31541634, 0.75, 5.2963867)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail35" unique_id=357968671]
+transform = Transform3D(0.9982511, 0, -0.059116863, 0, 1, 0, 0.059116863, 0, 0.9982511, 0.0010471344, 0.75, -0.0028686523)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail35" unique_id=82310109]
+transform = Transform3D(0.9982511, 0, -0.059116863, 0, 1, 0, 0.059116863, 0, 0.9982511, 0.3143673, 0.75, -5.293579)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail35" unique_id=1835981703]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail36" type="Area3D" parent="Hazards" unique_id=1639182936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.838868, 0, -691.22327)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail36" unique_id=1138338399]
+transform = Transform3D(0.9439804, 0, 0.3300016, 0, 1, 0, -0.3300016, 0, 0.9439804, 2.37004, 0.75, 5.5530396)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail36" unique_id=211108885]
+transform = Transform3D(0.89652795, 0, 0.4429872, 0, 1, 0, -0.4429872, 0, 0.89652795, -0.01110363, 0.75, -0.40075684)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail36" unique_id=189538229]
+transform = Transform3D(0.89652795, 0, 0.4429872, 0, 1, 0, -0.4429872, 0, 0.89652795, -2.3589363, 0.75, -5.1523438)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail36" unique_id=1173743040]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail37" type="Area3D" parent="Hazards" unique_id=2095176215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0162387, 0, -731.35236)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail37" unique_id=680142323]
+transform = Transform3D(0.97811913, 0, 0.20804548, 0, 1, 0, -0.20804548, 0, 0.97811913, 0.57315207, 0.75, 3.9486694)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail37" unique_id=1692505693]
+transform = Transform3D(0.9999992, 0, -0.0012520541, 0, 1, 0, 0.0012520541, 0, 0.9999992, -0.28989363, 0.75, 0.67559814)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail37" unique_id=1841695613]
+transform = Transform3D(0.9999992, 0, -0.0012520541, 0, 1, 0, 0.0012520541, 0, 0.9999992, -0.28325796, 0.75, -4.6243896)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail37" unique_id=1211496595]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail38" type="Area3D" parent="Hazards" unique_id=1135278422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3391576, 0, -774.65295)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail38" unique_id=1900230108]
+transform = Transform3D(0.96327037, 0, -0.26853335, 0, 1, 0, 0.26853335, 0, 0.96327037, -1.4078593, 0.75, 5.2197876)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail38" unique_id=71821248]
+transform = Transform3D(0.96327037, 0, -0.26853335, 0, 1, 0, 0.26853335, 0, 0.96327037, 0.015367508, 0.75, 0.11444092)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail38" unique_id=1518946552]
+transform = Transform3D(0.9720872, 0, -0.23461978, 0, 1, 0, 0.23461978, 0, 0.9720872, 1.3924918, 0.75, -5.3341675)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail38" unique_id=2097207913]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail39" type="Area3D" parent="Hazards" unique_id=1147266908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75266, 0, -819.91016)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail39" unique_id=2007720730]
+transform = Transform3D(0.93770534, 0, -0.34743154, 0, 1, 0, 0.34743154, 0, 0.93770534, -1.8688297, 0.75, 5.1969604)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail39" unique_id=1353082051]
+transform = Transform3D(0.9386435, 0, -0.3448889, 0, 1, 0, 0.3448889, 0, 0.9386435, -0.030687332, 0.75, 0.19952393)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail39" unique_id=1334779239]
+transform = Transform3D(0.9599056, 0, -0.2803234, 0, 1, 0, 0.2803234, 0, 0.9599056, 1.899517, 0.75, -5.3964844)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail39" unique_id=812640481]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail40" type="Area3D" parent="Hazards" unique_id=1933719564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.192004, 0, -872.9392)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail40" unique_id=73507493]
+transform = Transform3D(0.90795106, 0, 0.4190762, 0, 1, 0, -0.4190762, 0, 0.90795106, 2.7618341, 0.75, 5.170166)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail40" unique_id=1298884861]
+transform = Transform3D(0.87022626, 0, 0.4926522, 0, 1, 0, -0.4926522, 0, 0.87022626, -0.02702713, 0.75, -0.2010498)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail40" unique_id=1436025003]
+transform = Transform3D(0.8601878, 0, 0.50997734, 0, 1, 0, -0.50997734, 0, 0.8601878, -2.734807, 0.75, -4.968994)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail40" unique_id=1492741491]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
+
+[node name="Rail41" type="Area3D" parent="Hazards" unique_id=803890954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5171454, 0, -911.73206)
+collision_layer = 2
+script = ExtResource("10_hyuiu")
+definition = ExtResource("11_4qtim")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazards/Rail41" unique_id=758637325]
+transform = Transform3D(0.99961495, 0, -0.027747314, 0, 1, 0, 0.027747314, 0, 0.99961495, -0.49493432, 0.75, 4.3794556)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazards/Rail41" unique_id=222946595]
+transform = Transform3D(0.98524123, 0, -0.17117168, 0, 1, 0, 0.17117168, 0, 0.98524123, -0.2061379, 0.75, 0.4212036)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Shape2" type="CollisionShape3D" parent="Hazards/Rail41" unique_id=479686229]
+transform = Transform3D(0.98524123, 0, -0.17117168, 0, 1, 0, 0.17117168, 0, 0.98524123, 0.701072, 0.75, -4.800598)
+shape = SubResource("BoxShape3D_4ja6o")
+
+[node name="Visual" type="MultiMeshInstance3D" parent="Hazards/Rail41" unique_id=1114476972]
+cast_shadow = 0
+visibility_range_end = 130.0
+script = ExtResource("12_uofnr")
+roller = ExtResource("12_04o1i")
+size = 5.2
 
 [node name="Pickups" type="Node3D" parent="." unique_id=69185273]
 
-[node name="Coin1" parent="Pickups" unique_id=1479134692 instance=ExtResource("9_vd3pf")]
+[node name="Coin1" parent="Pickups" unique_id=2137635647 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
-[node name="Coin2" parent="Pickups" unique_id=1482724501 instance=ExtResource("9_vd3pf")]
+[node name="Coin2" parent="Pickups" unique_id=2054357276 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
 
-[node name="Coin3" parent="Pickups" unique_id=1677643700 instance=ExtResource("9_vd3pf")]
+[node name="Coin3" parent="Pickups" unique_id=811771963 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
 
-[node name="Coin4" parent="Pickups" unique_id=9794745 instance=ExtResource("9_vd3pf")]
+[node name="Coin4" parent="Pickups" unique_id=376766779 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -29)
 
-[node name="Coin5" parent="Pickups" unique_id=1483091248 instance=ExtResource("9_vd3pf")]
+[node name="Coin5" parent="Pickups" unique_id=892391801 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.028557697, 0, -31.999796)
 
-[node name="Coin6" parent="Pickups" unique_id=150353477 instance=ExtResource("9_vd3pf")]
+[node name="Coin6" parent="Pickups" unique_id=622530981 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.174554, 0, -63.78218)
 
-[node name="Coin7" parent="Pickups" unique_id=1919957210 instance=ExtResource("9_vd3pf")]
+[node name="Coin7" parent="Pickups" unique_id=66290050 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9516926, 0, -66.67978)
 
-[node name="Coin8" parent="Pickups" unique_id=661729036 instance=ExtResource("9_vd3pf")]
+[node name="Coin8" parent="Pickups" unique_id=2123045308 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.70324, 0, -69.401985)
 
-[node name="Coin9" parent="Pickups" unique_id=308351271 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.624615, 0, -72.25699)
+[node name="Coin9" parent="Pickups" unique_id=1703779990 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.784805, 0, -107.11414)
 
-[node name="Coin10" parent="Pickups" unique_id=1657540549 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.545988, 0, -75.112)
-
-[node name="Coin11" parent="Pickups" unique_id=1907660559 instance=ExtResource("9_vd3pf")]
+[node name="Coin10" parent="Pickups" unique_id=1384405554 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.876745, 0, -109.36023)
 
-[node name="Coin12" parent="Pickups" unique_id=549605120 instance=ExtResource("9_vd3pf")]
+[node name="Coin11" parent="Pickups" unique_id=906951722 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4660242, 0, -112.00785)
 
-[node name="Coin13" parent="Pickups" unique_id=398441990 instance=ExtResource("9_vd3pf")]
+[node name="Coin12" parent="Pickups" unique_id=189617950 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0553029, 0, -114.655464)
 
-[node name="Coin14" parent="Pickups" unique_id=840106713 instance=ExtResource("9_vd3pf")]
+[node name="Coin13" parent="Pickups" unique_id=802503984 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66347075, 0, -117.07071)
 
-[node name="Coin15" parent="Pickups" unique_id=1109543672 instance=ExtResource("9_vd3pf")]
+[node name="Coin14" parent="Pickups" unique_id=2101714754 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.314873, 0, -201.72408)
 
-[node name="Coin16" parent="Pickups" unique_id=452858580 instance=ExtResource("9_vd3pf")]
+[node name="Coin15" parent="Pickups" unique_id=297377922 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7593126, 0, -204.7097)
 
-[node name="Coin17" parent="Pickups" unique_id=1617349014 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.243456, 0, -235.63954)
-
-[node name="Coin18" parent="Pickups" unique_id=1632548782 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.552498, 0, -238.33888)
-
-[node name="Coin19" parent="Pickups" unique_id=842234607 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.86154, 0, -241.03821)
-
-[node name="Coin20" parent="Pickups" unique_id=445088058 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.151019, 0, -243.74693)
-
-[node name="Coin21" parent="Pickups" unique_id=2088634919 instance=ExtResource("9_vd3pf")]
+[node name="Coin16" parent="Pickups" unique_id=1116632503 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4364605, 0, -246.45758)
 
-[node name="Coin22" parent="Pickups" unique_id=745785682 instance=ExtResource("9_vd3pf")]
+[node name="Coin17" parent="Pickups" unique_id=201996735 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.504154, 0, -279.06024)
 
-[node name="Coin23" parent="Pickups" unique_id=999737398 instance=ExtResource("9_vd3pf")]
+[node name="Coin18" parent="Pickups" unique_id=1327501247 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.575024, 0, -282.49582)
 
-[node name="Coin24" parent="Pickups" unique_id=1600751415 instance=ExtResource("9_vd3pf")]
+[node name="Coin19" parent="Pickups" unique_id=1291596369 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.464662, 0, -285.28278)
 
-[node name="Coin25" parent="Pickups" unique_id=107285435 instance=ExtResource("9_vd3pf")]
+[node name="Coin20" parent="Pickups" unique_id=2126587079 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3543, 0, -288.06973)
 
-[node name="Coin26" parent="Pickups" unique_id=1593843865 instance=ExtResource("9_vd3pf")]
+[node name="Coin21" parent="Pickups" unique_id=201780684 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.989741, 0, -291.0713)
 
-[node name="Coin27" parent="Pickups" unique_id=1971701170 instance=ExtResource("9_vd3pf")]
+[node name="Coin22" parent="Pickups" unique_id=693482299 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3207483, 0, -318.48532)
 
-[node name="Coin28" parent="Pickups" unique_id=1958120574 instance=ExtResource("9_vd3pf")]
+[node name="Coin23" parent="Pickups" unique_id=1858650454 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.119775, 0, -321.37695)
+
+[node name="Coin24" parent="Pickups" unique_id=1224032103 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.918801, 0, -324.2686)
+
+[node name="Coin25" parent="Pickups" unique_id=97288351 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.603115, 0, -327.49652)
+
+[node name="Coin26" parent="Pickups" unique_id=1213231736 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.149923, 0, -330.4463)
+
+[node name="Coin27" parent="Pickups" unique_id=1880923767 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.072217, 0, -372.89185)
 
-[node name="Coin29" parent="Pickups" unique_id=1433828143 instance=ExtResource("9_vd3pf")]
+[node name="Coin28" parent="Pickups" unique_id=1655384308 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.122891, 0, -375.66882)
 
-[node name="Coin30" parent="Pickups" unique_id=1559354799 instance=ExtResource("9_vd3pf")]
+[node name="Coin29" parent="Pickups" unique_id=505444096 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5164213, 0, -407.9188)
 
-[node name="Coin31" parent="Pickups" unique_id=1007822928 instance=ExtResource("9_vd3pf")]
+[node name="Coin30" parent="Pickups" unique_id=445129469 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9663048, 0, -410.48727)
+
+[node name="Coin31" parent="Pickups" unique_id=1983912691 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4161878, 0, -413.05576)
+
+[node name="Coin32" parent="Pickups" unique_id=184770663 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15897775, 0, -415.62775)
+
+[node name="Coin33" parent="Pickups" unique_id=241616580 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7296257, 0, -418.18375)
+
+[node name="Coin34" parent="Pickups" unique_id=673433222 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.763972, 0, -447.91605)
 
-[node name="Coin32" parent="Pickups" unique_id=1346793842 instance=ExtResource("9_vd3pf")]
+[node name="Coin35" parent="Pickups" unique_id=34273751 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.73264, 0, -450.91135)
 
-[node name="Coin33" parent="Pickups" unique_id=733241206 instance=ExtResource("9_vd3pf")]
+[node name="Coin36" parent="Pickups" unique_id=883795888 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.29007, 0, -453.8785)
 
-[node name="Coin34" parent="Pickups" unique_id=2061988981 instance=ExtResource("9_vd3pf")]
+[node name="Coin37" parent="Pickups" unique_id=72992680 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.847499, 0, -456.84567)
 
-[node name="Coin35" parent="Pickups" unique_id=1162226581 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.285211, 0, -459.78934)
-
-[node name="Coin36" parent="Pickups" unique_id=1398366223 instance=ExtResource("9_vd3pf")]
+[node name="Coin38" parent="Pickups" unique_id=44707260 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.737941, 0, -492.54663)
 
-[node name="Coin37" parent="Pickups" unique_id=84636033 instance=ExtResource("9_vd3pf")]
+[node name="Coin39" parent="Pickups" unique_id=914138147 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.104541, 0, -495.479)
 
-[node name="Coin38" parent="Pickups" unique_id=804874597 instance=ExtResource("9_vd3pf")]
+[node name="Coin40" parent="Pickups" unique_id=2095851383 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.471141, 0, -498.41138)
 
-[node name="Coin39" parent="Pickups" unique_id=1272932776 instance=ExtResource("9_vd3pf")]
+[node name="Coin41" parent="Pickups" unique_id=2056369710 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7597218, 0, -501.42297)
 
-[node name="Coin40" parent="Pickups" unique_id=975786073 instance=ExtResource("9_vd3pf")]
+[node name="Coin42" parent="Pickups" unique_id=275418795 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0472236, 0, -504.33713)
 
-[node name="Coin41" parent="Pickups" unique_id=111253237 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.956699, 0, -533.0486)
+[node name="Coin43" parent="Pickups" unique_id=1478852840 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.19874, 0, -541.68713)
 
-[node name="Coin42" parent="Pickups" unique_id=721051730 instance=ExtResource("9_vd3pf")]
+[node name="Coin44" parent="Pickups" unique_id=552068278 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.226664, 0, -545.0348)
+
+[node name="Coin45" parent="Pickups" unique_id=2000406480 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2442703, 0, -579.2558)
 
-[node name="Coin43" parent="Pickups" unique_id=2120777364 instance=ExtResource("9_vd3pf")]
+[node name="Coin46" parent="Pickups" unique_id=225598147 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8302536, 0, -581.9017)
 
-[node name="Coin44" parent="Pickups" unique_id=966617979 instance=ExtResource("9_vd3pf")]
+[node name="Coin47" parent="Pickups" unique_id=1564107863 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4043612, 0, -584.4887)
 
-[node name="Coin45" parent="Pickups" unique_id=1176415697 instance=ExtResource("9_vd3pf")]
+[node name="Coin48" parent="Pickups" unique_id=537582981 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9300771, 0, -587.10144)
 
-[node name="Coin46" parent="Pickups" unique_id=966767221 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.058408, 0, -663.52716)
+[node name="Coin49" parent="Pickups" unique_id=154115235 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1972413, 0, -618.99817)
 
-[node name="Coin47" parent="Pickups" unique_id=961227934 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.894928, 0, -666.5227)
+[node name="Coin50" parent="Pickups" unique_id=373971238 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.706449, 0, -621.95465)
 
-[node name="Coin48" parent="Pickups" unique_id=17257594 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.731448, 0, -669.51825)
+[node name="Coin51" parent="Pickups" unique_id=1115898807 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9930205, 0, -624.78296)
 
-[node name="Coin49" parent="Pickups" unique_id=1422279261 instance=ExtResource("9_vd3pf")]
+[node name="Coin52" parent="Pickups" unique_id=92759605 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.269831, 0, -627.77014)
+
+[node name="Coin53" parent="Pickups" unique_id=650050798 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5231924, 0, -630.69434)
+
+[node name="Coin54" parent="Pickups" unique_id=809106279 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1997764, 0, -706.95856)
 
-[node name="Coin50" parent="Pickups" unique_id=739236900 instance=ExtResource("9_vd3pf")]
+[node name="Coin55" parent="Pickups" unique_id=1829292354 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6626043, 0, -709.3983)
 
-[node name="Coin51" parent="Pickups" unique_id=2074605990 instance=ExtResource("9_vd3pf")]
+[node name="Coin56" parent="Pickups" unique_id=297428694 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0971107, 0, -712.03314)
 
-[node name="Coin52" parent="Pickups" unique_id=105632007 instance=ExtResource("9_vd3pf")]
+[node name="Coin57" parent="Pickups" unique_id=2133782702 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5316167, 0, -714.6679)
 
-[node name="Coin53" parent="Pickups" unique_id=1217659492 instance=ExtResource("9_vd3pf")]
+[node name="Coin58" parent="Pickups" unique_id=315375203 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7268605, 0, -716.9845)
 
-[node name="Coin54" parent="Pickups" unique_id=1098091951 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9637575, 0, -748.75415)
-
-[node name="Coin55" parent="Pickups" unique_id=988165601 instance=ExtResource("9_vd3pf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.10396, 0, -751.6283)
-
-[node name="Coin56" parent="Pickups" unique_id=470070321 instance=ExtResource("9_vd3pf")]
+[node name="Coin59" parent="Pickups" unique_id=616341260 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.244163, 0, -754.50244)
 
-[node name="Coin57" parent="Pickups" unique_id=422243522 instance=ExtResource("9_vd3pf")]
+[node name="Coin60" parent="Pickups" unique_id=1503593242 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8881052, 0, -790.4745)
 
-[node name="Coin58" parent="Pickups" unique_id=1729124538 instance=ExtResource("9_vd3pf")]
+[node name="Coin61" parent="Pickups" unique_id=1441071707 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5798845, 0, -793.3936)
 
-[node name="Coin59" parent="Pickups" unique_id=483854400 instance=ExtResource("9_vd3pf")]
+[node name="Coin62" parent="Pickups" unique_id=869153946 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3282087, 0, -796.2326)
+
+[node name="Coin63" parent="Pickups" unique_id=758611774 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.112727, 0, -799.12823)
+
+[node name="Coin64" parent="Pickups" unique_id=130546375 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8705206, 0, -801.92566)
+
+[node name="Coin65" parent="Pickups" unique_id=293995235 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.67322, 0, -834.3357)
+
+[node name="Coin66" parent="Pickups" unique_id=1980963455 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.137488, 0, -837.00183)
+
+[node name="Coin67" parent="Pickups" unique_id=326274482 instance=ExtResource("9_vd3pf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.556041, 0, -839.9725)
+
+[node name="Coin68" parent="Pickups" unique_id=1432927117 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.925394, 0, -842.53687)
 
-[node name="Coin60" parent="Pickups" unique_id=978792160 instance=ExtResource("9_vd3pf")]
+[node name="Coin69" parent="Pickups" unique_id=190519463 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.73256, 0, -845.53064)
 
-[node name="Coin61" parent="Pickups" unique_id=1926641575 instance=ExtResource("9_vd3pf")]
+[node name="Coin70" parent="Pickups" unique_id=333196536 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9290519, 0, -876.0375)
 
-[node name="Coin62" parent="Pickups" unique_id=826393919 instance=ExtResource("9_vd3pf")]
+[node name="Coin71" parent="Pickups" unique_id=1917950535 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2884846, 0, -917.8446)
 
-[node name="Coin63" parent="Pickups" unique_id=1381730762 instance=ExtResource("9_vd3pf")]
+[node name="Coin72" parent="Pickups" unique_id=430557136 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6849382, 0, -920.59283)
 
-[node name="Coin64" parent="Pickups" unique_id=1308664278 instance=ExtResource("9_vd3pf")]
+[node name="Coin73" parent="Pickups" unique_id=2129890878 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0154078, 0, -923.51715)
 
-[node name="Coin65" parent="Pickups" unique_id=1591446938 instance=ExtResource("9_vd3pf")]
+[node name="Coin74" parent="Pickups" unique_id=176893317 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.342902, 0, -926.46027)
 
-[node name="Coin66" parent="Pickups" unique_id=843230845 instance=ExtResource("9_vd3pf")]
+[node name="Coin75" parent="Pickups" unique_id=1564907440 instance=ExtResource("9_vd3pf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6892235, 0, -929.3882)
 
 [node name="Spawners" type="Node3D" parent="." unique_id=2022651565]
-
-[node name="Driftwood" type="Node3D" parent="Spawners" unique_id=658275003]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.406593, 0, -486.92795)
-script = ExtResource("8_83gyq")
-actor = ExtResource("9_65d0r")
-max_live = 2
-spread = 1.5
 
 [node name="Scenery" parent="." unique_id=1490501452 instance=ExtResource("10_scenery")]

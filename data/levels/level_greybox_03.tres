@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/rafts/raft_basic_01.tres" id="2_s2srb"]
 [ext_resource type="Script" path="res://src/gameplay/content/level_definition.gd" id="3_6wfxa"]
 [ext_resource type="Texture2D" path="res://art/ui/thumbnail_greybox_03.png" id="4_4rhr5"]
-[ext_resource type="Resource" path="res://data/tuning/tuning_default.tres" id="5_lhaik"]
+[ext_resource type="Resource" path="res://data/tuning/tuning_testing.tres" id="5_lhaik"]
 
 [resource]
 script = ExtResource("3_6wfxa")

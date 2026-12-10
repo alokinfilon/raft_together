@@ -417,3 +417,9 @@
 | `art/obsticle/straight_obsticle.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the spiked rollers |
 | `art/obsticle/straight_obsticle_0.png` | texture extracted from `straight_obsticle.glb` on import | same as `straight_obsticle.glb` | team | 2026-12-10 | the roller texture |
 | `art/obsticle/roller_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `straight_obsticle.glb` | team | 2026-12-10 | the spiked rollers |
+| `art/obsticle/circular.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the turning ring |
+| `art/obsticle/circular_0.png` | texture extracted from `circular.glb` on import | same as `circular.glb` | team | 2026-12-10 | the ring texture |
+| `art/obsticle/ring_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `circular.glb` | team | 2026-12-10 | the turning ring |
+| `art/obsticle/ratating.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the turning cross |
+| `art/obsticle/ratating_0.png` | texture extracted from `ratating.glb` on import | same as `ratating.glb` | team | 2026-12-10 | the cross texture |
+| `art/obsticle/cross_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `ratating.glb` | team | 2026-12-10 | the turning cross |

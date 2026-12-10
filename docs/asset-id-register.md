@@ -10,6 +10,7 @@ The `greybox` ids are temporary: retire them before the first build for anyone o
 | level.greybox.02 | level | 2026-12-08 | live |
 | raft.basic.01 | raft | 2026-12-07 | live |
 | tuning.default | tuning | 2026-12-08 | live |
+| tuning.testing | tuning | 2026-12-10 | live |
 | hazard.greybox.block | hazard | 2026-12-08 | live |
 | hazard.greybox.sweeper | hazard | 2026-12-08 | live |
 | hazard.greybox.outofbounds | hazard | 2026-12-08 | live |

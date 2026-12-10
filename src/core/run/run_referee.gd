@@ -148,6 +148,7 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 	var pickups: Array[PickupInfo] = []
 	var hit: HazardHitInfo
 	var checkpoint: CheckpointInfo
+	var blasted := false
 	for contact in contacts:
 		match contact.kind:
 			ContactKind.Value.PICKUP:
@@ -164,6 +165,13 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 					hit_count += 1
 					_energy.add(contact.energy_delta)
 					hit = HazardHitInfo.new(contact.entity_id, hit_count, contact.energy_delta)
+			ContactKind.Value.BLAST:
+				# back to the checkpoint, and no try is used up. One blast until the raft is moved.
+				if _respawn == NO_RESPAWN:
+					_respawn = checkpoint_index
+					if hit == null:
+						hit = HazardHitInfo.new(contact.entity_id, hit_count, 0.0)
+						blasted = true
 			ContactKind.Value.CHECKPOINT:
 				if contact.checkpoint_index > checkpoint_index:
 					checkpoint_index = contact.checkpoint_index
@@ -171,7 +179,7 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 			ContactKind.Value.FINISH:
 				_finish_reached = true
 
-	_decide(recovering, hit, delta_seconds)
+	_decide(recovering, hit, blasted, delta_seconds)
 
 	for info in pickups:
 		_events.pickup_collected.publish(info)
@@ -186,7 +194,7 @@ func _judge(tick: int, delta_seconds: float, applied: RaftIntent) -> void:
 		_events.run_finished.publish(result)
 
 
-func _decide(recovering: bool, hit: HazardHitInfo, delta_seconds: float) -> void:
+func _decide(recovering: bool, hit: HazardHitInfo, blasted: bool, delta_seconds: float) -> void:
 	if recovering:
 		# a finish reached now stays remembered until the run is ACTIVE again
 		_timer_ticks += 1
@@ -196,7 +204,7 @@ func _decide(recovering: bool, hit: HazardHitInfo, delta_seconds: float) -> void
 		return
 	var win := _finish_reached or RunOutcome.Value.WON in _forced
 	var lose := RunOutcome.Value.LOST in _forced \
-		or (hit != null and _rules.attempt_limit > 0 and hit_count >= _rules.attempt_limit) \
+		or (hit != null and not blasted and _rules.attempt_limit > 0 and hit_count >= _rules.attempt_limit) \
 		or (_rules.empty_energy_ends_run and _energy.value <= 0.0)
 	_forced.clear()
 	if win and (_rules.win_beats_fail or not lose):

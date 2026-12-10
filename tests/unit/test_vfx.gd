@@ -57,7 +57,7 @@ func test_vfx_director_reacts_to_run_and_low_memory_events() -> void:
 	scope.events.pickup_collected.publish(PickupInfo.new(2, 25.0, 1))
 	scope.events.checkpoint_reached.publish(CheckpointInfo.new(0))
 	scope.events.phase_changed.publish(PhaseChange.new(RunPhase.Value.ACTIVE, RunPhase.Value.WON))
-	equal(director.pool.active_count(), 4, "all four event bursts spawned")
+	equal(director.pool.active_count(), 3, "hit, checkpoint and win burst; a pickup shows none")
 
 	app_events.low_memory.publish(MemoryPressure.Value.LOW)
 	equal(director.pool.capacity(), CosmeticPool.LOW_MEMORY_CAPACITY, "low memory trimmed pool")

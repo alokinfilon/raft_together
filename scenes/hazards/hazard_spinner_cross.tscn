@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/turn_mover_component.gd" id="1_h4xf6"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="2_kq3l0"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="3_opuc8"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/cross_light.res" id="4_w42t6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e4fbo"]
+size = Vector3(4.32, 1.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ox3qj"]
+size = Vector3(0.9, 1.4, 4.32)
+
+[node name="SpinnerCross" type="Node3D" unique_id=512277917 node_paths=PackedStringArray("carries")]
+script = ExtResource("1_h4xf6")
+reach = 2.4
+period_seconds = 8.0
+carries = NodePath("Hazard")
+
+[node name="Hazard" type="Area3D" parent="." unique_id=1719198029]
+collision_layer = 2
+script = ExtResource("2_kq3l0")
+definition = ExtResource("3_opuc8")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazard" unique_id=1759976680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_e4fbo")
+
+[node name="Shape1" type="CollisionShape3D" parent="Hazard" unique_id=427005702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_ox3qj")
+
+[node name="Visual" type="MeshInstance3D" parent="Hazard" unique_id=370217889]
+transform = Transform3D(4.8, 0, 0, 0, 4.8, 0, 0, 0, 4.8, 0, 0.6, 0)
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("4_w42t6")
