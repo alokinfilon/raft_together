@@ -26,10 +26,10 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
+window/energy_saving/keep_screen_on=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
-window/energy_saving/keep_screen_on=false
 
 [input]
 
@@ -80,8 +80,8 @@ pseudolocalization/expansion_ratio=0.3
 
 common/physics_ticks_per_second=50
 common/max_physics_steps_per_frame=5
-common/physics_interpolation=true
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 

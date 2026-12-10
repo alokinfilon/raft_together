@@ -23,3 +23,6 @@ Phase 6 puts a moving raft behind the input boundary. The phase file is written 
 
 ## Verification
 `tests/play/test_raft_motion.gd`, `tests/unit/test_raft_content.gd`. How it feels was not judged.
+
+## Change, 2026-12-10: the rider is the engine
+Steer moves the rider round the tube; thrust pushes the raft directly away from the rider. The raft no longer turns, and drag is the same in every direction. `lateral_drag`, `steering_torque` and `angular_drag` in the raft definition are no longer used. The handling was not playtested.

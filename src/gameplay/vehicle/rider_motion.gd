@@ -1,29 +1,17 @@
 class_name RiderMotion
 extends Node3D
-## The rider swims in the water round the outside of the swim tube, lower half under the surface,
-## head and shoulders above it: it kicks to the back when the raft is pushed, swims to the side
-## it turns toward, and drifts round the tube when nothing is happening. Looks only: no collider, nothing written to the raft, so no rule or physics
-## result can depend on it (like RaftBob).
+## Draws the rider in the water round the outside of the swim tube, facing it, where the motor says
+## it is. It holds still unless the player moves it. Looks only: no collider, nothing written to
+## the raft.
 
-## Where the rider swims: just outside the tube. The water surface is the raft's own height 0,
+## Where the rider swims: against the tube, hands resting on it. The water surface is the raft's own height 0,
 ## so a negative height puts the lower half of the rider under it.
-@export var ring_radius := 2.05
-@export var ring_height := -0.65
-@export var walk_speed := 2.6
-@export var stroll_speed := 0.45
-@export var bob_height := 0.07
-@export var waddle_degrees := 8.0
-@export var swim_lean_degrees := 14.0
-@export var thrust_tilt_degrees := 12.0
-@export var turn_threshold := 0.25
-@export var follow_speed := 8.0
+@export var ring_radius := 1.8
+@export var ring_height := -0.45
+@export var follow_speed := 20.0
 
-## Position round the tube in radians: 0 is the back, a quarter turn is the right side.
+## The angle drawn: it trails the motor's a little, to smooth the physics ticks.
 var angle := 0.0
-var _phase := 0.0
-var _yaw := 0.0
-var _tilt := 0.0
-var _walking := false
 
 
 func _ready() -> void:
@@ -33,41 +21,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var motor := _motor()
-	var turning := 0.0
-	var pushing := false
-	if motor != null:
-		turning = clampf(motor.angular_velocity.y / 1.5, -1.0, 1.0)
-		pushing = motor.granted_thrust
-	step(delta, turning, pushing)
+	step(delta, motor.rider_angle if motor != null else 0.0)
 
 
-## One frame of the rider's behaviour. turning is -1 to 1, positive to the left.
-func step(delta: float, turning: float, pushing: bool) -> void:
-	var wanted := angle
-	var strolling := false
-	if pushing:
-		wanted = 0.0
-	elif absf(turning) > turn_threshold:
-		wanted = -signf(turning) * PI * 0.5
-	else:
-		wanted = angle + stroll_speed * delta * 8.0
-		strolling = true
-	var gap := wrapf(wanted - angle, -PI, PI)
-	var reach := (stroll_speed if strolling else walk_speed) * delta
-	var moved := clampf(gap, -reach, reach)
-	angle = wrapf(angle + moved, -PI, PI)
-	_walking = absf(moved) > 0.0005
-	_phase += delta * (9.0 if _walking else 2.0)
-	var blend := 1.0 - exp(-follow_speed * delta)
-	# always faces the tube, hugging the rim as it slides round
-	var facing := angle
-	_yaw = lerp_angle(_yaw, facing, blend)
-	var lean := (swim_lean_degrees if _walking else 0.0) + (thrust_tilt_degrees if pushing else 0.0)
-	_tilt = lerpf(_tilt, lean, blend)
-	var bob := absf(sin(_phase)) * bob_height if _walking else sin(_phase) * bob_height * 0.15
-	position = Vector3(ring_radius * sin(angle), ring_height + bob, ring_radius * cos(angle))
-	rotation = Vector3(deg_to_rad(-_tilt), _yaw,
-		deg_to_rad(sin(_phase) * waddle_degrees if _walking else 0.0))
+## One frame: move towards where the rider is.
+func step(delta: float, wanted: float) -> void:
+	angle = lerp_angle(angle, wanted, 1.0 - exp(-follow_speed * delta))
+	position = Vector3(ring_radius * sin(angle), ring_height, ring_radius * cos(angle))
+	rotation = Vector3(0.0, angle, 0.0)
 
 
 ## The raft this rider stands on: the visual node's parent. Null in a preview.

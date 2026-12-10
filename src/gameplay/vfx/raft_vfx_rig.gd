@@ -67,7 +67,16 @@ func step(delta: float, active: bool) -> void:
 		_wake_particles.emitting = false
 		return
 	global_transform = _motor.get_global_transform_interpolated()
+	# the puff comes out behind the rider, on whichever side that is
+	var side := Vector3(sin(_motor.rider_angle), 0.0, cos(_motor.rider_angle))
+	_thrust_particles.position = side * 2.1 + Vector3.UP * 0.35
+	_thrust_particles.direction = side + Vector3.UP * 0.2
 	_thrust_particles.emitting = active and _motor.granted_thrust
+	var travel := global_basis.inverse() * Vector3(_motor.linear_velocity.x, 0.0, _motor.linear_velocity.z)
+	if travel.length() > WAKE_SPEED_THRESHOLD:
+		var behind := -travel.normalized()
+		_wake_particles.position = behind * 1.6 + Vector3.UP * 0.05
+		_wake_particles.direction = behind + Vector3.UP * 0.15
 	_wake_particles.emitting = _motor.linear_velocity.length() > WAKE_SPEED_THRESHOLD
 	if _flash_left > 0.0:
 		_flash_left = maxf(0.0, _flash_left - delta)

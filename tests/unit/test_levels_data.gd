@@ -40,7 +40,7 @@ func test_each_kind_of_broken_level_fails() -> void:
 	_broken(func(l: LevelRoot) -> void: l.checkpoints.remove_at(0), "press Collect")
 	_broken(func(l: LevelRoot) -> void: l.checkpoints.reverse(), "is numbered")
 	_broken(func(l: LevelRoot) -> void: l.finish.collision_layer = PhysicsLayers.PICKUP, "wrong layer")
-	_broken(func(l: LevelRoot) -> void: l.finish.position.z = -900.0, "finish is outside")
+	_broken(func(l: LevelRoot) -> void: l.finish.position.z = -5000.0, "finish is outside")
 	_broken(func(l: LevelRoot) -> void:
 		((l.finish.get_node(^"Shape") as CollisionShape3D).shape as BoxShape3D).size.z = 0.1, "m thick, needs")
 	_broken(func(l: LevelRoot) -> void: l.add_child(Camera3D.new()), "does not belong")
@@ -110,7 +110,7 @@ func test_collect_finds_what_the_level_holds() -> void:
 	level.checkpoints.clear()
 	level.finish = null
 	level.collect()
-	equal(level.checkpoints.size(), 2, "checkpoints")
+	equal(level.checkpoints.size(), 4, "checkpoints")
 	check(level.finish != null and level.start != null and not level.waypoints.is_empty(), "the rest")
 	level.free()
 

@@ -29,7 +29,7 @@ reset.failed,Your progress could not be erased. Please try again.
 hud.pause,Pause
 hud.thrust,Push
 hud.action,Boost
-hud.guide,"Drag left to steer, hold Push to move, tap Boost for a burst!"
+hud.guide,"Use the arrows to move the bear, hold Push to go the other way, tap Boost for a burst!"
 hud.energy,Energy
 hud.hits,Hits
 hud.checkpoint,Checkpoint!

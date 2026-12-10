@@ -15,7 +15,7 @@ static func build(title: String, points: PackedVector2Array, width: float,
 		checkpoint_distances: Array, finish_distance: float) -> LevelRoot:
 	var root := LevelRoot.new()
 	root.name = title
-	var water_paint := _paint(Color(0.18, 0.5, 0.75))
+	var water_paint := load("res://art/water/water.tres") as Material
 	var sand := _paint(Color(0.86, 0.74, 0.47))
 	var red := _paint(Color(0.9, 0.3, 0.25))
 
@@ -51,6 +51,9 @@ static func build(title: String, points: PackedVector2Array, width: float,
 	var buoy := SphereMesh.new()
 	buoy.radius = 0.4
 	buoy.height = 0.8
+	# a course has hundreds of these: keep them cheap, and drop the far ones
+	buoy.radial_segments = 8
+	buoy.rings = 4
 	buoy.material = red
 	var total := _length(points)
 	var distance := 20.0
@@ -58,8 +61,8 @@ static func build(title: String, points: PackedVector2Array, width: float,
 	while distance < total - 5.0:
 		var at := _at(points, distance)
 		var side := Vector3(cos(at.yaw), 0.0, -sin(at.yaw)) * (width * 0.3)
-		_mesh(root, decoration, "BuoyL%d" % number, buoy, at.position - side + Vector3(0, 0.2, 0))
-		_mesh(root, decoration, "BuoyR%d" % number, buoy, at.position + side + Vector3(0, 0.2, 0))
+		_mesh(root, decoration, "BuoyL%d" % number, buoy, at.position - side + Vector3(0, 0.2, 0)).visibility_range_end = 90.0
+		_mesh(root, decoration, "BuoyR%d" % number, buoy, at.position + side + Vector3(0, 0.2, 0)).visibility_range_end = 90.0
 		distance += 10.0
 		number += 1
 

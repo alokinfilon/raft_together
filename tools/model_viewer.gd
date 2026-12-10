@@ -5,16 +5,15 @@ extends Node3D
 ## Space or R: spin on and off.  1: raft with bear   2: bear only   3: raft only.
 ## "-- --game": shows the game's own raft scene, so the rider's walk round the tube can be watched.
 ## "-- --shots": saves four pictures to user://model_shots and quits.
-## "-- --model=res://art/characters/bear_tripo.glb": shows that rider instead of the built one,
+## "-- --model=res://path/to/other.glb": shows that rider instead of the game's bear,
 ## scaled to the same height and standing on the same seat. Add "--flip" if it faces the wrong way
 ## (glTF models usually face +Z; the game's forward is -Z).
 
-const RAFT := preload("res://art/models/raft_detailed.tscn")
-const BEAR := preload("res://art/characters/bear_rider_v2.tscn")
+const RAFT := preload("res://art/characters/raft.tscn")
+const BEAR := preload("res://art/characters/bear.tscn")
 const GAME_RAFT := preload("res://scenes/rafts/raft_grey_box.tscn")
 const SEAT := Vector3(0, 0.58, 0.95)
-const BEAR_SCALE := 1.4
-## The built bear is about 2.1 tall at that scale; a supplied model is fitted to this.
+## Every rider model is fitted to this height.
 const RIDER_HEIGHT := 2.1
 
 var _pivot := Node3D.new()
@@ -94,7 +93,7 @@ func _ready() -> void:
 		_spin = false
 
 
-## The built raft, or the model named by --raft=, scaled so its widest side is --raft-size=<m> (default 3.2).
+## The game's raft, or the model named by --raft=, scaled so its widest side is --raft-size=<m> (default 3.2).
 func _make_raft() -> Node3D:
 	var chosen := ""
 	var width := 3.2
@@ -104,7 +103,7 @@ func _make_raft() -> Node3D:
 		elif argument.begins_with("--raft-size="):
 			width = float(argument.trim_prefix("--raft-size="))
 	if chosen.is_empty() or not ResourceLoader.exists(chosen):
-		return RAFT.instantiate() as Node3D
+		chosen = RAFT.resource_path
 	var holder := Node3D.new()
 	var model := (load(chosen) as PackedScene).instantiate() as Node3D
 	holder.add_child(model)
@@ -116,17 +115,16 @@ func _make_raft() -> Node3D:
 	return holder
 
 
-## The built bear, or the model named on the command line, fitted to the seat.
+## The game's bear, or the model named on the command line, fitted to the seat.
 func _make_rider() -> Node3D:
 	var chosen := ""
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--model="):
 			chosen = argument.trim_prefix("--model=")
+	var flip := OS.get_cmdline_user_args().has("--flip")
 	if chosen.is_empty() or not ResourceLoader.exists(chosen):
-		var built := BEAR.instantiate() as Node3D
-		built.position = SEAT
-		built.scale = Vector3.ONE * BEAR_SCALE
-		return built
+		chosen = BEAR.resource_path
+		flip = true
 	var holder := Node3D.new()
 	holder.position = SEAT
 	var model := (load(chosen) as PackedScene).instantiate() as Node3D
@@ -137,7 +135,7 @@ func _make_rider() -> Node3D:
 	model.scale = Vector3.ONE * fit
 	# feet on the seat, centred over it
 	model.position = Vector3(-box.get_center().x * fit, -box.position.y * fit, -box.get_center().z * fit)
-	if OS.get_cmdline_user_args().has("--flip"):
+	if flip:
 		holder.rotation.y = PI
 	print("model %s: %d triangles, height %.2f scaled by %.2f" % [chosen, _triangles(model), height, fit])
 	return holder

@@ -6,10 +6,10 @@
 
 [sub_resource type="Environment" id="Environment_play"]
 background_mode = 1
-background_color = Color(0.45, 0.7, 0.85, 1)
+background_color = Color(0.3, 0.62, 0.93, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.4
+ambient_light_energy = 0.32
 
 [node name="Play" type="Node3D"]
 script = ExtResource("1")

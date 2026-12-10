@@ -6,8 +6,8 @@ const BOOTSTRAP := preload("res://scenes/bootstrap.tscn")
 const DevAccess := preload("res://src/boot/dev_seam/dev_access.gd")
 
 const SPEED := 4
-## Longer than any level should take: 150 s of play.
-const TICK_LIMIT := 7500
+## Longer than any level should take: 500 s of play.
+const TICK_LIMIT := 25000
 
 
 func _faster(on: bool) -> void:

@@ -69,14 +69,23 @@ func test_thrust_drives_forward_and_stops_when_released() -> void:
 	check(_motor(app).speed() < speed * 0.5, "drag slows it")
 
 
-func test_steer_right_turns_right_and_left_turns_left() -> void:
+func test_steer_moves_the_rider_and_the_raft_goes_the_opposite_way() -> void:
 	for side: float in [1.0, -1.0]:
 		var source := Steady.new()
 		var app: AppRoot = await _drive(source)
-		source.intent = RaftIntent.new(side, true)
+		source.intent = RaftIntent.new(side)
 		await _ticks(30)
-		var pose := _motor(app).pose()
-		check(signf(pose.forward().x) == side, "steer %s heads %s" % [side, pose.forward()])
+		var motor := _motor(app)
+		check(signf(motor.rider_angle) == side, "rider moved to side %s: %s" % [side, motor.rider_angle])
+		check(motor.pose().position.length() < 0.05, "moving the rider alone does not move the raft")
+		source.intent = RaftIntent.new()
+		var stayed := motor.rider_angle
+		await _ticks(20)
+		equal(motor.rider_angle, stayed, "stays put without input")
+		source.intent = RaftIntent.new(0.0, true)
+		await _ticks(30)
+		check(signf(motor.global_position.x) == -side, "pushed away: %s" % motor.global_position)
+		check(absf(motor.global_rotation.y) < 0.01, "never turns")
 		app.queue_free()
 		await frames(2)
 
