@@ -411,3 +411,9 @@
 | `art/environment/unused_textures/PineTree_Bark_Normal.png` | Quaternius low-poly packs, added by the team on 2026-12-10; licence texts in `art/enviroment_licence/` (which pack each file came from not checked) | CC0 1.0 | team | 2026-12-10 | scenery, not yet placed in a level |
 | `art/environment/unused_textures/PineTree_Leaves.png` | Quaternius low-poly packs, added by the team on 2026-12-10; licence texts in `art/enviroment_licence/` (which pack each file came from not checked) | CC0 1.0 | team | 2026-12-10 | scenery, not yet placed in a level |
 | `art/environment/unused_textures/Rocks.jpg` | Quaternius low-poly packs, added by the team on 2026-12-10; licence texts in `art/enviroment_licence/` (which pack each file came from not checked) | CC0 1.0 | team | 2026-12-10 | scenery, not yet placed in a level |
+| `art/coin/coin.glb` | image generated with ChatGPT by the team and made into a GLB (converter and its terms not yet recorded) | terms unverified | team | 2026-12-10 | the coins in the river |
+| `art/coin/coin_0.png` | texture extracted from `coin.glb` on import | same as `coin.glb` | team | 2026-12-10 | the coin's face |
+| `art/coin/coin_light.res` | made by `tools/add_coins.gd`: `coin.glb` with fewer triangles | same as `coin.glb` | team | 2026-12-10 | the coins in the river |
+| `art/obsticle/straight_obsticle.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the spiked rollers |
+| `art/obsticle/straight_obsticle_0.png` | texture extracted from `straight_obsticle.glb` on import | same as `straight_obsticle.glb` | team | 2026-12-10 | the roller texture |
+| `art/obsticle/roller_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `straight_obsticle.glb` | team | 2026-12-10 | the spiked rollers |

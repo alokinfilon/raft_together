@@ -3,7 +3,7 @@ extends Camera3D
 ## Sits behind the raft and follows it smoothly with speed framing and impact shake.
 
 @export var distance := 9.0
-@export var height := 4.5
+@export var height := 6.1
 ## How far ahead of the raft it looks, so the way forward is visible.
 @export var look_ahead := 4.0
 ## Higher follows more tightly.

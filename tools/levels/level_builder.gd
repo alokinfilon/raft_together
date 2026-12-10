@@ -1,5 +1,5 @@
 extends RefCounted
-## Builds a grey-box level along a line: water, banks, buoys, start, checkpoints, finish.
+## Builds a grey-box level along a line: water, banks, start, checkpoints, finish.
 ## A starting point only. Edit the saved scene by hand afterwards and press Collect.
 
 const BANK_THICKNESS := 2.0
@@ -17,7 +17,6 @@ static func build(title: String, points: PackedVector2Array, width: float,
 	root.name = title
 	var water_paint := load("res://art/water/water.tres") as Material
 	var sand := _paint(Color(0.86, 0.74, 0.47))
-	var red := _paint(Color(0.9, 0.3, 0.25))
 
 	var low := points[0]
 	var high := points[0]
@@ -46,25 +45,6 @@ static func build(title: String, points: PackedVector2Array, width: float,
 		_wall(root, banks, "Right%d" % index, right[index], right[index + 1], sand)
 	_wall(root, banks, "Back", left[0], right[0], sand)
 	_wall(root, banks, "Far", left[-1], right[-1], sand)
-
-	var decoration := _add(root, root, Node3D.new(), "Decoration")
-	var buoy := SphereMesh.new()
-	buoy.radius = 0.4
-	buoy.height = 0.8
-	# a course has hundreds of these: keep them cheap, and drop the far ones
-	buoy.radial_segments = 8
-	buoy.rings = 4
-	buoy.material = red
-	var total := _length(points)
-	var distance := 20.0
-	var number := 0
-	while distance < total - 5.0:
-		var at := _at(points, distance)
-		var side := Vector3(cos(at.yaw), 0.0, -sin(at.yaw)) * (width * 0.3)
-		_mesh(root, decoration, "BuoyL%d" % number, buoy, at.position - side + Vector3(0, 0.2, 0)).visibility_range_end = 90.0
-		_mesh(root, decoration, "BuoyR%d" % number, buoy, at.position + side + Vector3(0, 0.2, 0)).visibility_range_end = 90.0
-		distance += 10.0
-		number += 1
 
 	var markers := _add(root, root, Node3D.new(), "Markers")
 	for index in checkpoint_distances.size():

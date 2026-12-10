@@ -28,7 +28,10 @@ func test_nothing_stands_in_the_water_or_across_a_gate() -> void:
 	for item: Dictionary in Builder.plan(level, 7):
 		var at := Vector2((item.at as Vector3).x, (item.at as Vector3).z)
 		var base: float = Builder.MODELS[item.model].base * float(item.scale)
-		check(Builder.edge_distance(line, at) >= minf(base, 0.3) - 0.001, "%s in the water at %s" % [item.model, at])
+		# reeds, lily pads and boulders dress the water's edge itself
+		var margin: bool = item.model == "reeds" or str(item.model).begins_with("lily") or str(item.model).begins_with("rock")
+		var least := -2.0 if margin else minf(base, 0.3) - 0.001
+		check(Builder.edge_distance(line, at) >= least, "%s in the water at %s" % [item.model, at])
 		check(at.distance_to(Vector2(level.finish.position.x, level.finish.position.z)) > 9.0,
 			"%s on the finish at %s" % [item.model, at])
 	level.free()
@@ -56,7 +59,7 @@ func test_the_bridge_crosses_over_the_camera() -> void:
 			# x runs across the water
 			if absf(point.x) < Builder.HALF_WIDTH - 1.5:
 				lowest = minf(lowest, point.y)
-		check(lowest > 5.5, "clear water under it: %s" % lowest)
+		check(lowest > 7.0, "clear water under it: %s" % lowest)
 	scenery.free()
 
 

@@ -1,14 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://art/water/water.tres" id="water"]
 [ext_resource type="Script" path="res://src/gameplay/level/level_root.gd" id="1_prwqc"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/checkpoint_marker.gd" id="2_2x8wc"]
 [ext_resource type="Script" path="res://src/gameplay/contacts/finish_zone.gd" id="3_flylc"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_block.tscn" id="4_hblock"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_whirlpool.tscn" id="5_hwhirl"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/pickup_energy.tscn" id="6_pbean"]
 [ext_resource type="Script" path="res://src/gameplay/level/spawner_component.gd" id="7_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/hazard_drifter.tscn" id="8_hdrift"]
+[ext_resource type="Material" path="res://art/water/water.tres" id="water"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ioam4"]
 material = ExtResource("water")
@@ -73,14 +72,6 @@ size = Vector3(2, 4, 24)
 material = SubResource("StandardMaterial3D_mppwb")
 size = Vector3(2, 1.6, 24)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qljn2"]
-albedo_color = Color(0.9, 0.3, 0.25, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_2tvfr"]
-material = SubResource("StandardMaterial3D_qljn2")
-radius = 0.4
-height = 0.8
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_nwdf7"]
 size = Vector3(20, 2, 1)
 
@@ -109,13 +100,12 @@ size = Vector3(0.6, 7.5, 0.6)
 material = SubResource("StandardMaterial3D_ohk54")
 size = Vector3(19, 0.5, 0.3)
 
-[node name="LevelGreybox02" type="Node3D" unique_id=1145127994 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "pickups", "spawners", "waypoints")]
+[node name="LevelGreybox02" type="Node3D" unique_id=1145127994 node_paths=PackedStringArray("start", "finish", "checkpoints", "hazards", "spawners", "waypoints")]
 script = ExtResource("1_prwqc")
 start = NodePath("Start")
 finish = NodePath("Markers/Finish")
 checkpoints = [NodePath("Markers/Checkpoint1")]
 hazards = [NodePath("Hazards/HazardBlock1"), NodePath("Hazards/HazardWhirlpool1")]
-pickups = [NodePath("Pickups/PickupEnergy1")]
 spawners = [NodePath("Spawners/Driftwood")]
 waypoints = [NodePath("Waypoints/W0"), NodePath("Waypoints/W1"), NodePath("Waypoints/W2"), NodePath("Waypoints/W3")]
 play_bounds = AABB(-26, -2, -142, 38, 4, 164)
@@ -196,104 +186,6 @@ shape = SubResource("BoxShape3D_ss6vt")
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14, 0.4, -130)
 mesh = SubResource("BoxMesh_qfm70")
 
-[node name="Decoration" type="Node3D" parent="." unique_id=2006958808]
-
-[node name="BuoyL0" type="MeshInstance3D" parent="Decoration" unique_id=1322925955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -10)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR0" type="MeshInstance3D" parent="Decoration" unique_id=1118838542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -10)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL1" type="MeshInstance3D" parent="Decoration" unique_id=214853758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -20)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR1" type="MeshInstance3D" parent="Decoration" unique_id=263673318]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -20)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL2" type="MeshInstance3D" parent="Decoration" unique_id=1899344006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -30)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR2" type="MeshInstance3D" parent="Decoration" unique_id=2115428103]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -30)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL3" type="MeshInstance3D" parent="Decoration" unique_id=1012930233]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2, -40)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR3" type="MeshInstance3D" parent="Decoration" unique_id=146844979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -40)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL4" type="MeshInstance3D" parent="Decoration" unique_id=531290188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.966654, 0.2, -47.456482)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR4" type="MeshInstance3D" parent="Decoration" unique_id=886762430]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3596463, 0.2, -51.420685)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL5" type="MeshInstance3D" parent="Decoration" unique_id=677636175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.270159, 0.2, -56.895065)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR5" type="MeshInstance3D" parent="Decoration" unique_id=1898691033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94385767, 0.2, -60.85927)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL6" type="MeshInstance3D" parent="Decoration" unique_id=584535072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.573662, 0.2, -66.33365)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR6" type="MeshInstance3D" parent="Decoration" unique_id=1579535713]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2473617, 0.2, -70.29785)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL7" type="MeshInstance3D" parent="Decoration" unique_id=1661394497]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.877167, 0.2, -75.77223)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR7" type="MeshInstance3D" parent="Decoration" unique_id=1958529823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5508657, 0.2, -79.736435)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL8" type="MeshInstance3D" parent="Decoration" unique_id=1842492573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.2, -87.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR8" type="MeshInstance3D" parent="Decoration" unique_id=404135084]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, -87.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL9" type="MeshInstance3D" parent="Decoration" unique_id=2079851162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.2, -97.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR9" type="MeshInstance3D" parent="Decoration" unique_id=212810878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, -97.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL10" type="MeshInstance3D" parent="Decoration" unique_id=1596166162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.2, -107.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR10" type="MeshInstance3D" parent="Decoration" unique_id=1811828984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, -107.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyL11" type="MeshInstance3D" parent="Decoration" unique_id=360391186]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.2, -117.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
-[node name="BuoyR11" type="MeshInstance3D" parent="Decoration" unique_id=2056782044]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, -117.62076)
-mesh = SubResource("SphereMesh_2tvfr")
-
 [node name="Markers" type="Node3D" parent="." unique_id=1530294398]
 
 [node name="Checkpoint1" type="Area3D" parent="Markers" unique_id=2050900599]
@@ -352,27 +244,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -80)
 [node name="W3" type="Marker3D" parent="Waypoints" unique_id=27704466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -130)
 
-[node name="Hazards" type="Node3D" parent="."]
+[node name="Hazards" type="Node3D" parent="." unique_id=1633429701]
 
-[node name="HazardBlock1" parent="Hazards" instance=ExtResource("4_hblock")]
+[node name="HazardBlock1" parent="Hazards" unique_id=596413621 instance=ExtResource("4_hblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -25)
 
-[node name="HazardWhirlpool1" parent="Hazards" instance=ExtResource("5_hwhirl")]
+[node name="HazardWhirlpool1" parent="Hazards" unique_id=1856538514 instance=ExtResource("5_hwhirl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -92)
 
-[node name="Pickups" type="Node3D" parent="."]
+[node name="Pickups" type="Node3D" parent="." unique_id=54680772]
 
-[node name="PickupEnergy1" parent="Pickups" instance=ExtResource("6_pbean")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -52)
+[node name="Spawners" type="Node3D" parent="." unique_id=1777491296]
 
-[node name="Spawners" type="Node3D" parent="."]
-
-[node name="Driftwood" type="Node3D" parent="Spawners"]
+[node name="Driftwood" type="Node3D" parent="Spawners" unique_id=583408142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -88)
 script = ExtResource("7_spawner")
 actor = ExtResource("8_hdrift")
+max_live = 2
 first_after_seconds = 3.0
 every_seconds = 4.0
 lifetime_seconds = 6.0
-max_live = 2
 spread = 1.5

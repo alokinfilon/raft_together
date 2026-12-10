@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Pooled instances made in one frame while the loading cover is up.
 const PREWARMED_PER_FRAME := 4
+## How long a blown-up raft stays where it was: 0.8 s of ticks.
+const BLAST_HOLD_TICKS := 40
 
 var _frame: Signal
 var _log: ILog
@@ -85,8 +87,11 @@ func compose_async(request: RunRequest, play_root: Node, cancel: CancelFlag) -> 
 	scope.motor = motor
 	request.anchor.camera.bind(motor)
 	scope.own(request.anchor.camera.unbind)
-	scope.bag.add(scope.events.hazard_hit.subscribe(func(_hit: HazardHitInfo) -> void:
-		request.anchor.camera.add_shake(0.5, 0.35)))
+	scope.bag.add(scope.events.hazard_hit.subscribe(func(hit: HazardHitInfo) -> void:
+		request.anchor.camera.add_shake(0.5, 0.35)
+		var zone := scope.entity(hit.entity_id) as HazardComponent
+		if zone != null and zone.definition.blasts:
+			scope.ticker.hold_ticks = BLAST_HOLD_TICKS))
 
 	var checkpoints: Array[RaftPose] = []
 	for marker in level.checkpoints:

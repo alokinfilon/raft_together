@@ -35,6 +35,7 @@ var _pulse := 0.0
 @onready var energy_bar: ProgressBar = %EnergyBar
 @onready var energy_label: Label = %EnergyLabel
 @onready var tries_label: Label = %TriesLabel
+@onready var coin_label: Label = %CoinLabel
 @onready var pips: HBoxContainer = %Pips
 @onready var countdown_label: Label = %CountdownLabel
 @onready var toast_label: Label = %ToastLabel
@@ -150,6 +151,12 @@ func show_tries(text: String) -> void:
 	tries_label.visible = not text.is_empty()
 
 
+## Empty hides it.
+func show_coins(text: String) -> void:
+	coin_label.text = text
+	coin_label.visible = not text.is_empty() and not _finished
+
+
 func show_toast(text: String) -> void:
 	toast_label.text = text
 	toast_label.visible = true
@@ -217,3 +224,4 @@ func _apply() -> void:
 	thrust.visible = not _finished
 	pause_button.visible = not _finished
 	_top.visible = not _finished
+	coin_label.visible = not _finished and not coin_label.text.is_empty()

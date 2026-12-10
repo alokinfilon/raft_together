@@ -4,6 +4,7 @@ extends RefCounted
 
 ## Energy at or below this share of the maximum is shown as low.
 const LOW_SHARE := 0.25
+const COIN: PickupDefinition = preload("res://data/pickups/pickup_coin.tres")
 
 var _view: HudScreen
 var _run: RunScope
@@ -12,6 +13,7 @@ var _open_pause: Callable
 var _settings: ISettingsStore
 var _profile: IReadOnlyProfile
 var _bag := SubscriptionBag.new()
+var _coins := 0
 
 
 func _init(view: HudScreen, run: RunScope, texts: ITextSource, open_pause: Callable,
@@ -39,6 +41,13 @@ func start() -> void:
 	_show_energy(_run.energy.value, _run.energy.maximum)
 	_show_tries(_run.referee.hit_count)
 	_view.countdown_source = _countdown_left
+	var has_coins := _run.level.pickups.any(func(p: PickupComponent) -> bool: return p.definition.id == COIN.id)
+	_view.show_coins("%s 0" % _texts.text_for("hud.coins") if has_coins else "")
+	_bag.add(_run.events.pickup_collected.subscribe(func(info: PickupInfo) -> void:
+		var pickup := _run.entity(info.entity_id) as PickupComponent
+		if pickup != null and pickup.definition.id == COIN.id:
+			_coins += 1
+			_view.show_coins("%s %d" % [_texts.text_for("hud.coins"), _coins])))
 	_view.pause_pressed.connect(_open_pause)
 	_bag.add(_run.events.energy_changed.subscribe(func(change: EnergyChange) -> void:
 		_show_energy(change.value, change.maximum)))

@@ -13,6 +13,8 @@ var stepped_tick := 0
 var applied := RaftIntent.new()
 ## Called when the raft has been put back somewhere. May be empty.
 var respawned := Callable()
+## Ticks to wait, the raft held still, before a respawn that is due is carried out.
+var hold_ticks := 0
 
 var _machine: RunStateMachine
 var _movers: Array[IRunMover]
@@ -68,7 +70,13 @@ func _physics_process(delta: float) -> void:
 	tick += 1
 	_watch_catch_up()
 	applied = _referee.gate(_source.sample(tick))
-	var checkpoint := _referee.take_respawn()
+	var checkpoint := RunReferee.NO_RESPAWN
+	if hold_ticks > 0:
+		hold_ticks -= 1
+		applied = RaftIntent.new()
+		_motor.linear_velocity = Vector3.ZERO
+	else:
+		checkpoint = _referee.take_respawn()
 	if checkpoint != RunReferee.NO_RESPAWN:
 		if checkpoint >= 0 and checkpoint < _checkpoints.size():
 			_motor.teleport(_checkpoints[checkpoint])

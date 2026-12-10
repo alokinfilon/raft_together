@@ -4,6 +4,8 @@ extends ContentDefinition
 
 ## True when the raft is also put back at its last checkpoint.
 @export var out_of_bounds := false
+## True when a touch blows the raft up: it vanishes for a moment before it is put back.
+@export var blasts := false
 ## Energy changed by one touch: zero or less.
 @export var energy_delta := -10.0
 ## Sound and effect to ask for, from Phase 19.

@@ -9,6 +9,7 @@ var _motor: RaftMotor
 var _thrust_particles: CPUParticles3D
 var _wake_particles: CPUParticles3D
 var _flash_left := 0.0
+var _gone_left := 0.0
 var _visual: Node3D
 
 
@@ -61,7 +62,18 @@ func flash_hit() -> void:
 	_flash_left = HIT_FLASH_SECONDS
 
 
+## The raft is not there to be seen for this long.
+func vanish(seconds: float) -> void:
+	_gone_left = seconds
+	if _visual != null:
+		_visual.visible = false
+
+
 func step(delta: float, active: bool) -> void:
+	if _gone_left > 0.0:
+		_gone_left -= delta
+		if _gone_left <= 0.0 and _visual != null and is_instance_valid(_visual):
+			_visual.visible = true
 	if _motor == null or not is_instance_valid(_motor):
 		_thrust_particles.emitting = false
 		_wake_particles.emitting = false
@@ -71,7 +83,7 @@ func step(delta: float, active: bool) -> void:
 	var side := Vector3(sin(_motor.rider_angle), 0.0, cos(_motor.rider_angle))
 	_thrust_particles.position = side * 2.1 + Vector3.UP * 0.35
 	_thrust_particles.direction = side + Vector3.UP * 0.2
-	_thrust_particles.emitting = active and _motor.granted_thrust
+	_thrust_particles.emitting = active and _motor.granted_thrust and _gone_left <= 0.0
 	var travel := global_basis.inverse() * Vector3(_motor.linear_velocity.x, 0.0, _motor.linear_velocity.z)
 	if travel.length() > WAKE_SPEED_THRESHOLD:
 		var behind := -travel.normalized()

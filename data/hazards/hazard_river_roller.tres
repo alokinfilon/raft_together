@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HazardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/content/hazard_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+out_of_bounds = true
+blasts = true
+energy_delta = 0.0
+cue = "hazard.block"
+id = "hazard.river.roller"

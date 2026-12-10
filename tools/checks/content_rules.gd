@@ -9,7 +9,7 @@ const ASSET_KINDS := ["png", "jpg", "jpeg", "tga", "psd", "exr", "svg", "webp", 
 	"fbx", "blend", "wav", "ogg", "mp3", "ttf", "otf", "mp4"]
 const IMAGE_KINDS := ["png", "jpg", "jpeg", "tga", "webp"]
 ## The largest side, by folder under art/ (design document 23). Needs checking on a phone.
-const SIZE_CAPS := {"environment": 2048, "gameplay": 1024, "characters": 1024, "vfx": 1024,
+const SIZE_CAPS := {"environment": 2048, "gameplay": 1024, "characters": 1024, "vfx": 1024, "coin": 1024, "obsticle": 1024,
 	"ui": 2048, "palettes": 256}
 ## Folders whose images are drawn flat on screen, so they carry no mipmaps.
 const WITHOUT_MIPMAPS := ["ui", "palettes"]

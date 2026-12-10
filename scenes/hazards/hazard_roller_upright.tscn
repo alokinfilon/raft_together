@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="1_ulb3a"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="2_lah0f"]
+[ext_resource type="Script" path="res://src/gameplay/vfx/spinner.gd" id="3_ywg13"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/roller_light.res" id="4_ddm06"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_o8782"]
+height = 3.99
+radius = 0.75
+
+[node name="RollerUpright" type="Area3D" unique_id=1819604302]
+collision_layer = 2
+script = ExtResource("1_ulb3a")
+definition = ExtResource("2_lah0f")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1152467345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.695, 0)
+shape = SubResource("CylinderShape3D_o8782")
+
+[node name="Visual" type="Node3D" parent="." unique_id=3986588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.695, 0)
+
+[node name="Spinner" type="Node3D" parent="Visual" unique_id=320771110]
+script = ExtResource("3_ywg13")
+speed = 2.5
+
+[node name="Roller" type="MeshInstance3D" parent="Visual/Spinner" unique_id=510281309]
+transform = Transform3D(4.2, 0, 0, 0, 4.2, 0, 0, 0, 4.2, 0, 0, 0)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = ExtResource("4_ddm06")

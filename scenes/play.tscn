@@ -1,15 +1,32 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/boot/flow/play_any_scene_hook.gd" id="1"]
 [ext_resource type="Script" path="res://src/gameplay/camera/follow_camera.gd" id="2"]
 [ext_resource type="Script" path="res://src/gameplay/level/play_scene_anchor.gd" id="3"]
 
+[ext_resource type="Shader" path="res://art/sky/valley.gdshader" id="sky_shader"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("sky_shader")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+radiance_size = 0
+
 [sub_resource type="Environment" id="Environment_play"]
-background_mode = 1
-background_color = Color(0.3, 0.62, 0.93, 1)
+background_mode = 2
+sky = SubResource("sky")
+reflected_light_source = 1
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.32
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.7, 0.83, 0.92, 1)
+fog_density = 0.8
+fog_sky_affect = 0.0
+fog_depth_begin = 55.0
+fog_depth_end = 150.0
 
 [node name="Play" type="Node3D"]
 script = ExtResource("1")

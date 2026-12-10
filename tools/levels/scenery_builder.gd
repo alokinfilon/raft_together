@@ -13,19 +13,45 @@ const LAND_HEIGHT := 1.15
 const LAND_REACH := 40.0
 const LAND_CELL := 2.0
 const CHUNK := 60.0
+## Metres from the water's edge to the fence and to the middle of the dirt path.
+const FENCE_AT := 3.2
+const PATH_AT := 5.0
+const PATH_WIDTH := 1.7
+const DIRT := Color(0.66, 0.48, 0.25)
+## A fence panel's length, and how often a panel is left out for a way through.
+const FENCE_PANEL := 5.9
+## Strips that grow tufts and flowers: from and to (metres from the water), and metres of
+## bank to each clump. The lip of the bank, then the meadow behind the path.
+const GREENERY := [[1.7, 2.9, 1.4], [3.5, 4.0, 3.0], [6.2, 11.0, 1.1], [11.0, 20.0, 1.8]]
+const FENCE_GAP_EVERY := 7
+const GRASS := Color(0.26, 0.5, 0.1)
+## The bank from under the water to the land: metres from the water's edge, height, colour.
+const SHORE := [
+	[-0.9, -0.45, Color(0.2, 0.17, 0.1)],
+	[-0.15, 0.02, Color(0.36, 0.25, 0.13)],
+	[0.0, 0.07, Color(0.86, 0.94, 0.97)],
+	[0.3, 0.2, Color(0.4, 0.27, 0.13)],
+	[0.9, 0.82, Color(0.58, 0.38, 0.18)],
+	[1.4, 1.16, Color(0.66, 0.46, 0.22)],
+	[1.8, 1.3, Color(0.42, 0.66, 0.14)],
+	[3.0, 1.24, Color(0.33, 0.58, 0.11)],
+	[5.5, 1.14, GRASS],
+]
 const SEEN_FROM := 100.0
+const SMALL_SEEN_FROM := 70.0
 ## How much stronger and further apart the models' flat colours are made. 1 leaves them.
 const SATURATION := 1.45
 const CONTRAST := 1.2
 ## Nothing this close to a checkpoint or finish gate, along the course.
 const GATE_CLEAR := 3.0
 ## One wooden footbridge on a straight stretch. Its deck passes well over the camera.
-const BRIDGE_DECK := 7.0
+const BRIDGE_DECK := 8.5
 const BRIDGE_WIDTH := 3.0
 ## Metres from the water's middle to the posts, and to where the ramps reach the land.
 const BRIDGE_POSTS := 11.0
 const BRIDGE_FOOT := 22.0
-const BRIDGE_STRAIGHT := 30.0
+## Metres along the course to the first bridge.
+const BRIDGE_FIRST := 170.0
 const BRIDGE_GATE_CLEAR := 12.0
 ## Metres of course between one bridge and the next.
 const BRIDGE_EVERY := 300.0
@@ -78,6 +104,14 @@ const MODELS := {
 	"crate": {"file": "other/fbx/Crate.fbx", "base": 0.1, "scale": [5.0, 6.0]},
 	"hay": {"file": "other/fbx/Hay.fbx", "base": 0.1, "scale": [7.0, 8.0]},
 	"bags": {"file": "other/fbx/Bags.fbx", "base": 0.15, "scale": [4.0, 4.5]},
+	# made here rather than modelled
+	"tuft": {"file": "other/made/tuft", "made": true, "base": 0.2, "scale": [0.8, 1.5]},
+	"blooms_white": {"file": "other/made/blooms_white", "made": true, "base": 0.4, "scale": [0.8, 1.3]},
+	"blooms_yellow": {"file": "other/made/blooms_yellow", "made": true, "base": 0.4, "scale": [0.8, 1.3]},
+	"blooms_pink": {"file": "other/made/blooms_pink", "made": true, "base": 0.4, "scale": [0.8, 1.3]},
+	"reeds": {"file": "other/made/reeds", "made": true, "base": 0.3, "scale": [0.8, 1.3]},
+	"lily": {"file": "other/made/lily", "made": true, "base": 0.5, "scale": [0.8, 1.4]},
+	"lily_flower": {"file": "other/made/lily_flower", "made": true, "base": 0.5, "scale": [0.9, 1.3]},
 }
 ## The pieces: each is one bank for PIECE_LENGTH metres, arranged by hand.
 ## An entry is [what, metres along from the middle, metres from the water]. "house" takes the
@@ -86,8 +120,7 @@ const MODELS := {
 const PIECE_LENGTH := 40.0
 const PIECES := {
 	"street": [["house", -13, 8], ["house", 1, 12], ["house", 14, 8],
-		["tree", -6, 15], ["tree", 8, 16], ["tree", 19, 13],
-		["fence", -13, 3], ["fence", 14, 3], ["bench", 1, 4],
+		["tree", -6, 15], ["tree", 8, 16], ["tree", 19, 13], ["bench", 1, 4],
 		["flowers", -9, 5], ["flowers", -3, 8], ["flowers", 6, 6], ["flowers", 10, 4],
 		["bush_1", -18, 7], ["bush_2", 7, 11]],
 	"market": [["inn", -11, 12], ["house", 14, 12], ["market", -1, 7], ["stall", 8, 6], ["well", 4, 14],
@@ -96,23 +129,19 @@ const PIECES := {
 		["flowers", -15, 5], ["flowers", 18, 6]],
 	"farm": [["barn", -11, 12], ["silo", 0, 15], ["wheat", 10, 9], ["house", 18, 16],
 		["tree", -19, 17], ["tree", 6, 17],
-		["fence", -9, 3], ["fence", -3, 3], ["fence", 3, 3], ["fence", 9, 3],
 		["hay", -5, 7], ["hay", -3, 8], ["cart", 0, 7], ["bags", -4, 6], ["flowers", 16, 6]],
 	"mill": [["tall", 0, 10], ["house", -14, 14], ["house", 15, 13],
-		["tree", -18, 7], ["tree", 9, 17],
-		["fence", 12, 3], ["crate", 5, 6], ["crate", 6, 7], ["bags", -5, 7], ["barrel", -6, 6],
+		["tree", -18, 7], ["tree", 9, 17], ["crate", 5, 6], ["crate", 6, 7], ["bags", -5, 7], ["barrel", -6, 6],
 		["flowers", -10, 5], ["flowers", 11, 6], ["bush_1", -8, 13]],
 	"orchard": [["tree", -15, 6], ["tree", -5, 6], ["tree", 5, 6], ["tree", 15, 6],
-		["tree", -10, 12], ["tree", 0, 12], ["tree", 10, 12], ["tree", -15, 18], ["tree", 5, 18],
-		["fence", -6, 2.5], ["fence", 6, 2.5], ["crate", 0, 5], ["flowers", -8, 8], ["flowers", 12, 9]],
+		["tree", -10, 12], ["tree", 0, 12], ["tree", 10, 12], ["tree", -15, 18], ["tree", 5, 18], ["crate", 0, 5], ["flowers", -8, 8], ["flowers", 12, 9]],
 	"park": [["gazebo", 0, 10], ["willow_3", -13, 7], ["willow_1", 13, 8], ["tree", -7, 17], ["tree", 8, 17],
 		["bench", -5, 4], ["bench", 6, 4], ["flowers", -3, 7], ["flowers", 3, 7], ["flowers", 0, 5],
 		["flowers", -17, 5], ["bush_1", 18, 6], ["bush_2", -10, 12]],
 	"woods": [["tree", -16, 7], ["tree", -7, 12], ["tree", 3, 7], ["tree", 13, 11],
 		["tree", -14, 17], ["tree", -1, 18], ["tree", 10, 18], ["tree", 18, 6],
 		["bush_1", -10, 5], ["bush_2", 8, 5], ["bush_1", 1, 13]],
-	"meadow": [["house", 6, 14], ["tree", -14, 12], ["tree", -9, 17], ["tree", 16, 9],
-		["fence", 6, 7], ["flowers", -12, 5], ["flowers", -5, 8], ["flowers", -2, 4], ["flowers", 3, 5],
+	"meadow": [["house", 6, 14], ["tree", -14, 12], ["tree", -9, 17], ["tree", 16, 9], ["flowers", -12, 5], ["flowers", -5, 8], ["flowers", -2, 4], ["flowers", 3, 5],
 		["flowers", 12, 5], ["bush_2", -17, 6]],
 }
 ## The two banks of each stretch, in order, then again with the banks swapped. Each pair is
@@ -135,7 +164,7 @@ const GROUND := [
 		"models": {"grass": 6, "rock_1": 1, "rock_2": 1, "bush_1": 1}},
 ]
 ## These repeat often and are drawn as many copies; everything else is merged by stretch.
-const SCATTERED := ["trees/", "other/fbx/Bush", "other/fbx/Grass", "other/fbx/Flowers", "other/fbx/Rock"]
+const SCATTERED := ["trees/", "other/fbx/Bush", "other/fbx/Grass", "other/fbx/Flowers", "other/fbx/Rock", "other/made/"]
 
 
 ## [{model, at: Vector3, yaw, scale}] for a level.
@@ -152,6 +181,8 @@ static func plan(level: LevelRoot, level_seed: int) -> Array[Dictionary]:
 	var length := 0.0
 	for index in line.size() - 1:
 		length += line[index].distance_to(line[index + 1])
+	_fences(line, gates, length, taken, placed)
+	_margins(line, gates, length, level_seed, placed)
 	_pieces(line, gates, length, level_seed, taken, placed)
 	_backdrop(line, gates, length, level_seed, taken, placed)
 	var low := line[0]
@@ -177,7 +208,34 @@ static func plan(level: LevelRoot, level_seed: int) -> Array[Dictionary]:
 				var id := _pick(band.models, rng)
 				var size: float = rng.randf_range(MODELS[id].scale[0], MODELS[id].scale[1])
 				_put(line, gates, taken, placed, id, at, rng.randf_range(0.0, TAU), size)
+	_greenery(line, gates, length, level_seed, taken, placed)
 	return placed
+
+
+## Grass tufts everywhere green, with patches of one colour of flower among them. They are
+## added last and take no room, so they only fill what the rest left.
+static func _greenery(line: PackedVector2Array, gates: Array[Transform2D], length: float,
+		level_seed: int, taken: Dictionary, placed: Array[Dictionary]) -> void:
+	var rng := RandomNumberGenerator.new()
+	for side in 2:
+		var bank := 1.0 if side == 0 else -1.0
+		for strip in GREENERY.size():
+			var every: float = GREENERY[strip][2]
+			for step in floori(length / every):
+				rng.seed = hash([level_seed, "green", side, strip, step])
+				var spot := _along(line, (step + rng.randf()) * every)
+				var out := Vector2(-spot[1].y, spot[1].x) * bank
+				var at: Vector2 = spot[0] + out * (HALF_WIDTH + rng.randf_range(GREENERY[strip][0], GREENERY[strip][1]))
+				var d := edge_distance(line, at)
+				if d < 1.5 or absf(d - PATH_AT) < PATH_WIDTH / 2.0 + 0.2 or _at_gate(gates, at, d) \
+						or _blocked(taken, at, 0.1):
+					continue
+				var id := "tuft"
+				# a patch of flowers runs for some metres, then plain grass again
+				if rng.randf() < 0.45 and sin(step * every * 0.23 + strip * 2.0 + side) > 0.35:
+					id = ["blooms_white", "blooms_yellow", "blooms_pink"][absi(floori(step * every / 27.0) + side) % 3]
+				placed.append(_item(id, at, d, rng.randf_range(0.0, TAU),
+					rng.randf_range(MODELS[id].scale[0], MODELS[id].scale[1])))
 
 
 ## Metres from the water's edge to a point on the ground; negative is in the water.
@@ -206,6 +264,8 @@ static func bake(level: LevelRoot, placed: Array[Dictionary]) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Scenery"
 	_land(root, _line(level))
+	_shore(root, _line(level))
+	_paths(root, _line(level), placed)
 	var paint := _paint()
 	for bridge in bridges(_line(level), _gates(level)):
 		_bridge(root, bridge, paint)
@@ -250,6 +310,8 @@ static func bake(level: LevelRoot, placed: Array[Dictionary]) -> Node3D:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		_add(root, node, key, middle)
+		if id == "tuft" or id.begins_with("blooms"):
+			node.visibility_range_end = SMALL_SEEN_FROM
 	return root
 
 
@@ -300,6 +362,8 @@ static func _saved(id: String, mesh: ArrayMesh) -> ArrayMesh:
 
 ## The model's parts as one mesh, and where that sits inside the model.
 static func _source(id: String, paint: Material) -> Dictionary:
+	if MODELS[id].has("made"):
+		return {"mesh": _made(id, paint), "within": Transform3D.IDENTITY}
 	var scene := load(ART + str(MODELS[id].file)) as PackedScene
 	var model := scene.instantiate() as Node3D
 	var shown: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
@@ -317,6 +381,7 @@ static func _source(id: String, paint: Material) -> Dictionary:
 			within = (node as Node3D).transform * within
 			node = node.get_parent()
 		var turned := within.basis.inverse().transposed()
+		var soft: bool = str(MODELS[id].file).begins_with("trees/") or str(MODELS[id].file).begins_with("other/")
 		for surface in found.mesh.get_surface_count():
 			var from := found.get_active_material(surface) as BaseMaterial3D
 			if from != null and from.albedo_texture != null:
@@ -328,7 +393,7 @@ static func _source(id: String, paint: Material) -> Dictionary:
 			for point in points:
 				corners.append(within * point)
 				colours.append(colour)
-			for normal: Vector3 in part[Mesh.ARRAY_NORMAL]:
+			for normal: Vector3 in _smoothed(part, 80.0 if soft else 40.0):
 				normals.append((turned * normal).normalized())
 			if part[Mesh.ARRAY_INDEX] == null:
 				for index in points.size():
@@ -349,6 +414,274 @@ static func _source(id: String, paint: Material) -> Dictionary:
 	return {"mesh": mesh, "within": Transform3D.IDENTITY}
 
 
+## The models are faceted. Each corner takes the average of the faces around its point that
+## turn less than this many degrees from its own, so curves shade softly and edges stay.
+static func _smoothed(part: Array, degrees: float) -> PackedVector3Array:
+	var points: PackedVector3Array = part[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = part[Mesh.ARRAY_NORMAL]
+	var order := PackedInt32Array()
+	if part[Mesh.ARRAY_INDEX] == null:
+		order.resize(points.size())
+		for index in points.size():
+			order[index] = index
+	else:
+		order = part[Mesh.ARRAY_INDEX]
+	var around := {}
+	for first in range(0, order.size(), 3):
+		var a := points[order[first]]
+		# left unnormalised, so a larger face counts for more
+		var face := (points[order[first + 2]] - a).cross(points[order[first + 1]] - a)
+		if face.dot(normals[order[first]]) < 0.0:
+			face = -face
+		for corner in 3:
+			var key := Vector3i((points[order[first + corner]] * 1000.0).round())
+			if not around.has(key):
+				around[key] = PackedVector3Array()
+			var faces: PackedVector3Array = around[key]
+			faces.append(face)
+			around[key] = faces
+	var least := cos(deg_to_rad(degrees))
+	var result := PackedVector3Array()
+	for index in points.size():
+		var sum := Vector3.ZERO
+		for face: Vector3 in around.get(Vector3i((points[index] * 1000.0).round()), PackedVector3Array()):
+			if face.normalized().dot(normals[index]) >= least:
+				sum += face
+		result.append(sum.normalized() if sum.length_squared() > 0.0 else normals[index])
+	return result
+
+
+static func _bank_height(d: float) -> float:
+	for index in range(1, SHORE.size()):
+		if d <= float(SHORE[index][0]):
+			var from: Array = SHORE[index - 1]
+			var to: Array = SHORE[index]
+			return lerpf(from[1], to[1], inverse_lerp(from[0], to[0], d))
+	return LAND_HEIGHT
+
+
+## The natural banks: a dirt slope with a lip of grass, its water's edge wandering a little.
+static func _shore(root: Node3D, line: PackedVector2Array) -> void:
+	var paint := _paint()
+	var length := 0.0
+	for index in line.size() - 1:
+		length += line[index].distance_to(line[index + 1])
+	var tools := {}
+	var rows: Array = []
+	for step in range(0, floori(length / 2.0) + 1):
+		var spot := _along(line, step * 2.0)
+		var row := {"stretch": floori(spot[0].y / CHUNK), "sides": []}
+		for side: float in [1.0, -1.0]:
+			var out := Vector2(-spot[1].y, spot[1].x) * side
+			var along := step * 2.0
+			var wobble := 0.3 * sin(along * 0.37 + side * 2.0) + 0.16 * sin(along * 0.91 + side)
+			var points: Array = []
+			for ring: Array in SHORE:
+				var d: float = ring[0]
+				# the wandering dies away before the shore meets the flat land
+				var at: Vector2 = spot[0] + out * (HALF_WIDTH + d + wobble * clampf((5.5 - d) / 3.5, 0.0, 1.0))
+				points.append(Vector3(at.x, ring[1], at.y))
+			(row.sides as Array).append(points)
+		rows.append(row)
+	for index in rows.size() - 1:
+		var key: int = rows[index].stretch
+		if not tools.has(key):
+			var fresh := SurfaceTool.new()
+			fresh.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tools[key] = fresh
+		var tool: SurfaceTool = tools[key]
+		for side in 2:
+			var near: Array = rows[index].sides[side]
+			var far: Array = rows[index + 1].sides[side]
+			for ring in SHORE.size() - 1:
+				var corners := [[near[ring], ring], [far[ring], ring], [far[ring + 1], ring + 1],
+					[near[ring], ring], [far[ring + 1], ring + 1], [near[ring + 1], ring + 1]]
+				# the two banks are mirror images, so one of them is wound the other way
+				if side == 0:
+					corners.reverse()
+				var a: Vector3 = corners[0][0]
+				var normal := (corners[2][0] as Vector3 - a).cross(corners[1][0] as Vector3 - a).normalized()
+				if normal.y < 0.0:
+					normal = -normal
+					corners.reverse()
+				for corner: Array in corners:
+					tool.set_color(SHORE[corner[1]][2])
+					tool.set_normal(normal)
+					tool.add_vertex(corner[0])
+	for key: int in tools:
+		var node := MeshInstance3D.new()
+		var mesh := (tools[key] as SurfaceTool).commit()
+		mesh.surface_set_material(0, paint)
+		node.mesh = mesh
+		node.name = "Shore_%d" % key
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(node)
+		node.owner = root
+
+
+## A dirt path along each bank, and a short one to every door.
+static func _paths(root: Node3D, line: PackedVector2Array, placed: Array[Dictionary]) -> void:
+	var length := 0.0
+	for index in line.size() - 1:
+		length += line[index].distance_to(line[index + 1])
+	var strips := {}
+	for side: float in [1.0, -1.0]:
+		var before := PackedVector2Array()
+		for step in floori(length / 2.0) + 1:
+			var spot := _along(line, step * 2.0)
+			var out := Vector2(-spot[1].y, spot[1].x) * side
+			var wander := 0.35 * sin(step * 0.31 + side) + 0.15 * sin(step * 0.83)
+			var middle := spot[0] + out * (HALF_WIDTH + PATH_AT + wander)
+			var now := PackedVector2Array([middle - out * PATH_WIDTH / 2.0, middle + out * PATH_WIDTH / 2.0])
+			if not before.is_empty():
+				_quad(strips, before[0], before[1], now[1], now[0], 1.265)
+			before = now
+	for item in placed:
+		if not item.model in HOUSES:
+			continue
+		var at := Vector2((item.at as Vector3).x, (item.at as Vector3).z)
+		var door := Vector2(sin(float(item.yaw)), cos(float(item.yaw)))
+		var reach := edge_distance(line, at) - PATH_AT
+		if reach > 0.5:
+			var across := door.orthogonal() * 0.55
+			var end := at + door * reach
+			_quad(strips, at - across, at + across, end + across, end - across, 1.255)
+	var paint := _paint()
+	for key: int in strips:
+		var corners: PackedVector3Array = strips[key]
+		var up := PackedVector3Array()
+		up.resize(corners.size())
+		up.fill(Vector3.UP)
+		var colours := PackedColorArray()
+		colours.resize(corners.size())
+		colours.fill(DIRT)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = corners
+		arrays[Mesh.ARRAY_NORMAL] = up
+		arrays[Mesh.ARRAY_COLOR] = colours
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, paint)
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.name = "Path_%d" % key
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(node)
+		node.owner = root
+
+
+## A flat four-cornered patch, facing up whichever way round the corners come.
+static func _quad(strips: Dictionary, a: Vector2, b: Vector2, c: Vector2, d: Vector2, height: float) -> void:
+	var key := floori(a.y / CHUNK)
+	if not strips.has(key):
+		strips[key] = PackedVector3Array()
+	var corners: PackedVector3Array = strips[key]
+	for triangle: Array in [[a, b, c], [a, c, d]]:
+		# front faces run clockwise seen from above
+		if ((triangle[1] as Vector2) - triangle[0]).cross((triangle[2] as Vector2) - triangle[0]) < 0.0:
+			triangle.reverse()
+		for point: Vector2 in triangle:
+			corners.append(Vector3(point.x, height, point.y))
+	strips[key] = corners
+
+
+## Cattails and lily pads.
+static func _made(id: String, paint: Material) -> ArrayMesh:
+	var parts := {"points": PackedVector3Array(), "normals": PackedVector3Array(),
+		"colours": PackedColorArray(), "order": PackedInt32Array()}
+	if id == "tuft":
+		for blade in 7:
+			var turn := blade * 2.4
+			var foot := Vector3(cos(turn), 0.0, sin(turn)) * (0.05 + 0.025 * blade)
+			var tip := foot * 2.4 + Vector3(0.0, 0.3 + 0.07 * (blade % 3), 0.0)
+			_blade(parts, foot, tip, 0.09, Color(0.42, 0.68, 0.12) if blade % 2 == 0 else Color(0.34, 0.6, 0.1))
+	elif id.begins_with("blooms"):
+		var petal := Color(0.98, 0.98, 0.94)
+		if id == "blooms_yellow":
+			petal = Color(1.0, 0.83, 0.12)
+		elif id == "blooms_pink":
+			petal = Color(1.0, 0.55, 0.72)
+		for flower in 7:
+			var turn := flower * 2.4
+			var foot := Vector3(cos(turn), 0.0, sin(turn)) * (0.1 + 0.08 * flower)
+			var head := foot + Vector3(0.0, 0.26 + 0.06 * (flower % 3), 0.0)
+			_blade(parts, foot, head, 0.05, Color(0.34, 0.58, 0.1))
+			_disc(parts, head, 0.11, petal, 0.0)
+			_disc(parts, head + Vector3(0.0, 0.015, 0.0), 0.04, Color(0.95, 0.65, 0.05), 0.0)
+	elif id == "reeds":
+		var leaf := Color(0.3, 0.55, 0.12)
+		for blade in 9:
+			var turn := blade * 2.4
+			var foot := Vector3(cos(turn), 0.0, sin(turn)) * (0.08 + 0.03 * blade)
+			var tall := 0.8 + 0.09 * (blade % 4)
+			var top := foot * 2.2 + Vector3(0.0, tall, 0.0)
+			var lean := Basis(Quaternion(Vector3.UP, (top - foot).normalized()))
+			_box(parts, (foot + top) / 2.0, Vector3(0.05, foot.distance_to(top), 0.05), leaf, lean)
+			if blade % 3 == 0:
+				_box(parts, top, Vector3(0.12, 0.34, 0.12), Color(0.38, 0.2, 0.08), lean)
+	else:
+		_disc(parts, Vector3.ZERO, 0.55, Color(0.24, 0.55, 0.16), 0.5)
+		if id == "lily_flower":
+			for petal in 6:
+				var turn := petal * TAU / 6.0
+				_disc(parts, Vector3(cos(turn) * 0.13, 0.06, sin(turn) * 0.13), 0.14, Color(1.0, 0.76, 0.86), 0.0)
+			_disc(parts, Vector3(0.0, 0.1, 0.0), 0.09, Color(1.0, 0.82, 0.2), 0.0)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = parts.points
+	arrays[Mesh.ARRAY_NORMAL] = parts.normals
+	arrays[Mesh.ARRAY_COLOR] = parts.colours
+	arrays[Mesh.ARRAY_INDEX] = parts.order
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, paint)
+	return mesh
+
+
+## A pointed leaf: one triangle, shown from both sides, lit as the ground is.
+static func _blade(parts: Dictionary, foot: Vector3, tip: Vector3, width: float, colour: Color) -> void:
+	var points: PackedVector3Array = parts.points
+	var normals: PackedVector3Array = parts.normals
+	var colours: PackedColorArray = parts.colours
+	var order: PackedInt32Array = parts.order
+	var start := points.size()
+	var across := Vector3(tip.z - foot.z, 0.0, foot.x - tip.x).normalized() * width / 2.0
+	if across == Vector3.ZERO:
+		across = Vector3(width / 2.0, 0.0, 0.0)
+	for point: Vector3 in [foot - across, foot + across, tip]:
+		points.append(point)
+		normals.append(Vector3.UP)
+		colours.append(colour)
+	order.append_array([start, start + 1, start + 2, start, start + 2, start + 1])
+	parts.points = points
+	parts.normals = normals
+	parts.colours = colours
+	parts.order = order
+
+
+## A flat circle facing up, with a wedge of notch radians cut out.
+static func _disc(parts: Dictionary, at: Vector3, radius: float, colour: Color, notch: float) -> void:
+	var points: PackedVector3Array = parts.points
+	var normals: PackedVector3Array = parts.normals
+	var colours: PackedColorArray = parts.colours
+	var order: PackedInt32Array = parts.order
+	var middle := points.size()
+	points.append(at)
+	for index in 11:
+		var turn := notch / 2.0 + index * (TAU - notch) / 10.0
+		points.append(at + Vector3(cos(turn), 0.0, sin(turn)) * radius)
+	for index in 12:
+		normals.append(Vector3.UP)
+		colours.append(colour)
+	for index in 10:
+		order.append_array([middle, middle + 1 + index, middle + 2 + index])
+	parts.points = points
+	parts.normals = normals
+	parts.colours = colours
+	parts.order = order
+
+
 ## Flat land beyond the bank walls, in cells, so a bend never overlaps the water.
 static func _land(root: Node3D, line: PackedVector2Array) -> void:
 	var low := line[0]
@@ -363,7 +696,8 @@ static func _land(root: Node3D, line: PackedVector2Array) -> void:
 		var z := floorf((low.y - reach.y) / LAND_CELL) * LAND_CELL
 		while z < high.y + reach.y:
 			var d := edge_distance(line, Vector2(x + LAND_CELL / 2.0, z + LAND_CELL / 2.0))
-			if d >= 1.0 and d <= LAND_REACH:
+			# the shore draws the first metres; flat cells there would bury its slope
+			if d >= 3.4 and d <= LAND_REACH:
 				var key := floori(z / CHUNK)
 				if not chunks.has(key):
 					chunks[key] = PackedVector3Array()
@@ -374,7 +708,7 @@ static func _land(root: Node3D, line: PackedVector2Array) -> void:
 			z += LAND_CELL
 		x += LAND_CELL
 	var green := StandardMaterial3D.new()
-	green.albedo_color = Color(0.26, 0.5, 0.1)
+	green.albedo_color = GRASS
 	green.roughness = 1.0
 	for key: int in chunks:
 		var arrays: Array = []
@@ -397,21 +731,20 @@ static func _land(root: Node3D, line: PackedVector2Array) -> void:
 
 
 ## Where the bridges cross, each as the point on the water's middle and the course's heading:
-## on straight stretches after the start, clear of the gates and BRIDGE_EVERY metres apart.
+## one every BRIDGE_EVERY metres, moved on a little where a gate is too near.
 static func bridges(line: PackedVector2Array, gates: Array[Transform2D]) -> Array[Transform2D]:
+	var length := 0.0
+	for index in line.size() - 1:
+		length += line[index].distance_to(line[index + 1])
 	var found: Array[Transform2D] = []
-	var travelled := line[0].distance_to(line[1])
-	var last := -INF
-	for index in range(1, line.size() - 1):
-		var span := line[index + 1] - line[index]
-		var at := line[index] + span * 0.6
-		var along := travelled + span.length() * 0.6
-		travelled += span.length()
-		if span.length() < BRIDGE_STRAIGHT or along - last < BRIDGE_EVERY:
-			continue
-		if gates.all(func(gate: Transform2D) -> bool: return at.distance_to(gate.origin) >= BRIDGE_GATE_CLEAR):
-			found.append(Transform2D(span.normalized(), Vector2.ZERO, at))
-			last = along
+	var along := BRIDGE_FIRST
+	while along < length - 60.0:
+		var spot := _along(line, along)
+		if gates.all(func(gate: Transform2D) -> bool: return spot[0].distance_to(gate.origin) >= BRIDGE_GATE_CLEAR):
+			found.append(Transform2D(spot[1], Vector2.ZERO, spot[0]))
+			along += BRIDGE_EVERY
+		else:
+			along += 20.0
 	return found
 
 
@@ -493,6 +826,54 @@ static func _box(parts: Dictionary, at: Vector3, size: Vector3, colour: Color,
 	parts.order = order
 
 
+## A fence along each bank, with a way through now and then.
+static func _fences(line: PackedVector2Array, gates: Array[Transform2D], length: float,
+		taken: Dictionary, placed: Array[Dictionary]) -> void:
+	for side in 2:
+		var bank := 1.0 if side == 0 else -1.0
+		for panel in floori(length / FENCE_PANEL):
+			if (panel + side * 3) % FENCE_GAP_EVERY == 0:
+				continue
+			var spot := _along(line, (panel + 0.5) * FENCE_PANEL)
+			var out := Vector2(-spot[1].y, spot[1].x) * bank
+			_put(line, gates, taken, placed, "fence", spot[0] + out * (HALF_WIDTH + FENCE_AT),
+				atan2(-out.x, -out.y), MODELS["fence"].scale[0])
+
+
+## Reeds, lily pads and boulders along the water's edge. The raft passes over the very edge,
+## so these are low or thin and have nothing to bump into.
+static func _margins(line: PackedVector2Array, gates: Array[Transform2D], length: float,
+		level_seed: int, placed: Array[Dictionary]) -> void:
+	var rng := RandomNumberGenerator.new()
+	for side in 2:
+		var bank := 1.0 if side == 0 else -1.0
+		for step in floori(length / 15.0):
+			rng.seed = hash([level_seed, "margin", side, step])
+			var along := (step + 0.5) * 15.0 + rng.randf_range(-4.0, 4.0)
+			var kind := rng.randi_range(0, 2)
+			for index in rng.randi_range(3, 5):
+				var spot := _along(line, along + rng.randf_range(-2.5, 2.5))
+				var out := Vector2(-spot[1].y, spot[1].x) * bank
+				var id: String = ["reeds", "lily", "rock_1"][kind]
+				var d := rng.randf_range(-0.1, 0.5)
+				var size := rng.randf_range(MODELS[id].scale[0], MODELS[id].scale[1])
+				if kind == 1:
+					d = rng.randf_range(-1.8, -0.5)
+					if index == 0:
+						id = "lily_flower"
+				elif kind == 2:
+					id = "rock_1" if rng.randf() < 0.5 else "rock_2"
+					d = rng.randf_range(0.0, 0.9)
+					size = rng.randf_range(0.9, 1.8)
+				var at: Vector2 = spot[0] + out * (HALF_WIDTH + d)
+				if _at_gate(gates, at, d):
+					continue
+				var item := _item(id, at, d, rng.randf_range(0.0, TAU), size)
+				# pads float; the rest stands on the slope
+				item.at.y = 0.04 if kind == 1 else maxf(_bank_height(d), 0.0)
+				placed.append(item)
+
+
 ## Lays the pieces along both banks, stretch by stretch.
 static func _pieces(line: PackedVector2Array, gates: Array[Transform2D], length: float, level_seed: int,
 		taken: Dictionary, placed: Array[Dictionary]) -> void:
@@ -554,6 +935,9 @@ static func _put(line: PackedVector2Array, gates: Array[Transform2D], taken: Dic
 		placed: Array[Dictionary], id: String, at: Vector2, yaw: float, size: float) -> void:
 	var d := edge_distance(line, at)
 	var radius: float = MODELS[id].base * size
+	# the path stays walkable
+	if not str(MODELS[id].file).begins_with("buildings/") and absf(d - PATH_AT) < PATH_WIDTH / 2.0 + 0.2:
+		return
 	if d < radius or _at_gate(gates, at, d) or _blocked(taken, at, radius):
 		return
 	_take(taken, at, radius)
@@ -561,7 +945,7 @@ static func _put(line: PackedVector2Array, gates: Array[Transform2D], taken: Dic
 
 
 static func _item(id: String, at: Vector2, d: float, yaw: float, size: float) -> Dictionary:
-	var height := SHORE_HEIGHT if d < 2.0 else LAND_HEIGHT
+	var height := _bank_height(d)
 	return {"model": id, "at": Vector3(at.x, height, at.y), "yaw": yaw, "scale": size}
 
 

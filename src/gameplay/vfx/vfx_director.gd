@@ -2,6 +2,8 @@ class_name VfxDirector
 extends Node
 ## Drives pooled 3D VFX bursts and raft emitters from run events and trims on low memory.
 
+const BLAST_GONE_SECONDS := 0.85
+
 var pool: CosmeticPool
 var rig: RaftVfxRig
 
@@ -50,7 +52,15 @@ func dispose() -> void:
 	_run = null
 
 
-func _on_hazard_hit(_hit: HazardHitInfo) -> void:
+func _on_hazard_hit(hit: HazardHitInfo) -> void:
+	var zone := _run.entity(hit.entity_id) as HazardComponent if _run != null else null
+	if zone != null and zone.definition.blasts and pool != null and _run.motor != null:
+		var here := _run.motor.global_position + Vector3(0.0, 0.8, 0.0)
+		pool.spawn(VfxBurst.Kind.BLAST, here)
+		pool.spawn(VfxBurst.Kind.BLAST_SMOKE, here)
+		if rig != null:
+			rig.vanish(BLAST_GONE_SECONDS)
+		return
 	if pool != null and _run != null and _run.motor != null:
 		pool.spawn(VfxBurst.Kind.HAZARD_SPLASH, _run.motor.global_position + Vector3(0.0, 0.4, 0.0))
 	if rig != null:

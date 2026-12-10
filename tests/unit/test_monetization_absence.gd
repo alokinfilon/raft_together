@@ -4,7 +4,8 @@ extends "res://tests/test_case.gd"
 const ProjectFiles := preload("res://tools/checks/project_files.gd")
 
 ## Whole words only, so event "subscription" never counts. Player text is scanned as well.
-const WORDS := "admob|applovin|ironsource|unityads|adjust_sdk|billing|iap|wallet|currency|coins?|gems?|purchase[sd]?" \
+## "coin" is allowed: coins are a score picked up in a run (decision 0027, amended).
+const WORDS := "admob|applovin|ironsource|unityads|adjust_sdk|billing|iap|wallet|currency|gems?|purchase[sd]?" \
 		+ "|premium|advertis[a-z]*|banner_ad|interstitial|rewarded_ad|loot_?box"
 const FORBIDDEN_PERMISSIONS := ["INTERNET", "ACCESS_NETWORK_STATE", "AD_ID", "BILLING", "ACCESS_FINE_LOCATION",
 		"READ_PHONE_STATE", "GET_ACCOUNTS"]
@@ -33,7 +34,7 @@ func test_no_billing_wallet_or_advertising_word_ships() -> void:
 
 
 func test_the_scan_catches_what_it_should() -> void:
-	for sample: String in ["var wallet := 0", "# banner_ad", "Buy premium", "AdMob", "currency = 5", "Coins"]:
+	for sample: String in ["var wallet := 0", "# banner_ad", "Buy premium", "AdMob", "currency = 5", "Gems"]:
 		check(_hits({"src/x.gd": sample}).size() == 1, "not caught: " + sample)
 	check(_hits({"src/x.gd": "var subscription := 1"}).is_empty(), "event subscriptions are not a purchase")
 

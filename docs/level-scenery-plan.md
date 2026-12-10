@@ -193,6 +193,8 @@ How it differs from the steps above:
 
 Measured on a PC from the game camera: about 101 draw calls and 405 000 triangles in the whole frame. Both are over the targets and neither has been measured on a phone. Automatic detail levels were tried and removed, because they broke the models.
 
+Since then, on level 1: the course is 1 km and curved (`tools/curve_level.gd`); scenery is laid in hand-made 40 m pieces, one per bank (`PIECES` and `PAIRS` in the builder), with only stones and plants random; the scenery draws natural dirt-and-grass banks and the level's walls are collision only; mountains, hills and clouds are a sky shader (`art/sky/valley.gdshader`) with distance haze, both set in `scenes/play.tscn`. Order to rebuild: `curve_level`, `add_coins`, `dress_level`.
+
 ## 9. Decisions needed
 
 1. Which theme for the prototype? Suggested: Village river on `level_greybox_01`.
