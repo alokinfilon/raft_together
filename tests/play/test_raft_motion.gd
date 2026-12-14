@@ -66,7 +66,8 @@ func test_thrust_drives_forward_and_stops_when_released() -> void:
 	source.intent = RaftIntent.new()
 	var speed := _motor(app).speed()
 	await _ticks(60)
-	check(_motor(app).speed() < speed * 0.5, "drag slows it")
+	var after := _motor(app).speed()
+	check(after < speed * 0.75 and after > speed * 0.3, "it glides on and slows: %s of %s" % [after, speed])
 
 
 func test_steer_moves_the_rider_and_the_raft_goes_the_opposite_way() -> void:

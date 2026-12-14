@@ -3,6 +3,8 @@ extends ContentDefinition
 ## What makes a level: its prefab, and the raft and rules it is played with.
 
 @export var name_key := ""
+## Playable without finishing the level before it, for demo and trial courses.
+@export var always_open := false
 @export var tuning: TuningProfile
 @export var raft: RaftDefinition
 ## Read when boot fills the content provider; a run gets it through a lease.

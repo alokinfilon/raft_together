@@ -16,5 +16,7 @@ The `greybox` ids are temporary: retire them before the first build for anyone o
 | hazard.greybox.outofbounds | hazard | 2026-12-08 | live |
 | pickup.greybox.energy | pickup | 2026-12-08 | live |
 | level.greybox.03 | level | 2026-12-09 | live |
+| level.demo.wheel | level | 2026-12-11 | live |
+| level.demo.swing | level | 2026-12-11 | live |
 | pickup.coin | pickup | 2026-12-10 | live |
 | hazard.river.roller | hazard | 2026-12-10 | live |

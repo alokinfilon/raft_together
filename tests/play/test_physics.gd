@@ -276,6 +276,7 @@ func test_ten_seconds_pressed_into_a_wall() -> void:
 	var motor := _raft(world, Vector3.ZERO)
 	var furthest := 0.0
 	for tick in 500:
+		motor.rider_angle = 0.0  # the hit turns the raft; the rider goes on pushing at the wall
 		motor.apply(RaftIntent.new(0.0, true))
 		await tree.physics_frame
 		furthest = minf(furthest, motor.global_position.z)

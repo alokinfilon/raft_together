@@ -2,6 +2,7 @@ extends SceneTree
 ## Makes the spiked hazards and puts them in a level: groups of rollers along both banks,
 ## and turning rings and crosses out on the water.
 ##   godot --headless --path . --script res://tools/add_rollers.gd -- greybox_01
+## With no level named it only remakes the hazards themselves.
 ## Two more arguments set the metres between spinners and between groups of rollers.
 ## Running it again replaces them. Run add_coins afterwards, so no coin sits on one.
 
@@ -9,7 +10,7 @@ const FOLDER := "res://art/obsticle/"
 const DEFINITION := "res://data/hazards/hazard_river_roller.tres"
 const CROSS_SCENE := "res://scenes/hazards/hazard_spinner_cross.tscn"
 const RING_SCENE := "res://scenes/hazards/hazard_spinner_ring.tscn"
-const HALF_WIDTH := 10.0
+const HALF_WIDTH := 9.0
 
 ## The roller model is 0.95 long along Z, with its axis a little under the origin.
 const ROLLER_SIZE := 5.2
@@ -18,12 +19,23 @@ const IN_STRETCH := 3
 ## Open bank between one group of rollers and the next on the same side.
 const RAIL_GAP := 32.0
 ## How far from the middle of the river the lines of rollers lie.
-const RAIL_AT := 9.15
+const RAIL_AT := 8.15
 const RAIL_FROM := 30.0
 
 const CROSS_SIZE := 4.8
 const RING_SIZE := 4.6
-const SPINNER_AT := 5.8
+const SPINNER_AT := 5.2
+## The wheel's still middle, as shares of its width: the hub, and the spokes on the diagonals.
+const HUB := 0.17
+const SPOKE_END := 0.3
+const SPOKE_HALF := 0.05
+## One solid colour for each part of the ring: the model's picture has patchy shadows in it.
+const BODY := Color(0.82, 0.3, 0.86)
+const SPIKE := Color(0.96, 0.95, 0.93)
+const JOINT := Color(0.78, 0.66, 0.16)
+const METAL := Color(0.34, 0.33, 0.35)
+## How much brighter than its picture the still middle is: the picture's bronze is very dark.
+const MIDDLE_LIGHT := 2.2
 const SPINNER_FIRST := 90.0
 const SPINNER_EVERY := 70.0
 ## Metres of course kept free around gates and other obstacles.
@@ -43,7 +55,11 @@ func _initialize() -> void:
 	var round := CylinderShape3D.new()
 	round.radius = RING_SIZE * 0.44
 	round.height = 1.4
-	_save_spinner(RING_SCENE, "SpinnerRing", ring, RING_SIZE, [round], 10.0)
+	var outer := _even(_part(ring, "ring_light", false), "ring_light")
+	_save_spinner(RING_SCENE, "SpinnerRing", outer, RING_SIZE, [round], 10.0, _part(ring, "ring_hub", true))
+	if OS.get_cmdline_user_args().is_empty():
+		quit()
+		return
 
 	var path := "res://scenes/levels/level_%s.tscn" % OS.get_cmdline_user_args()[0]
 	var level := (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as LevelRoot
@@ -128,9 +144,107 @@ func _zone(title: String) -> HazardComponent:
 	return zone
 
 
+func _still(middle: Vector3) -> bool:
+	var from_axis := Vector2(middle.x, middle.z).length()
+	var from_spoke := minf(absf(middle.x - middle.z), absf(middle.x + middle.z)) / sqrt(2.0)
+	return from_axis < HUB or (from_axis < SPOKE_END and from_spoke < SPOKE_HALF)
+
+
+## The still middle of the wheel, or everything round it, saved as its own mesh.
+func _part(whole: ArrayMesh, target: String, still: bool) -> ArrayMesh:
+	var arrays := whole.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var built := SurfaceTool.new()
+	built.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for first in range(0, order.size(), 3):
+		var middle := (points[order[first]] + points[order[first + 1]] + points[order[first + 2]]) / 3.0
+		if _still(middle) != still:
+			continue
+		for corner in 3:
+			built.set_uv(uvs[order[first + corner]])
+			built.add_vertex(points[order[first + corner]])
+	built.index()
+	var mesh := built.commit()
+	var paint := whole.surface_get_material(0)
+	if still:
+		paint = paint.duplicate()
+		(paint as BaseMaterial3D).albedo_color = Color(MIDDLE_LIGHT, MIDDLE_LIGHT, MIDDLE_LIGHT)
+	mesh.surface_set_material(0, paint)
+	var path := FOLDER + target + ".res"
+	ResourceSaver.save(mesh, path)
+	mesh.take_over_path(path)
+	return mesh
+
+
+## The same shape in solid colours, told apart by what the picture shows at each triangle,
+## with light from straight above so that nothing changes as it turns.
+func _even(textured: ArrayMesh, target: String) -> ArrayMesh:
+	var picture := ((textured.surface_get_material(0) as BaseMaterial3D).albedo_texture).get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	var arrays := textured.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var normals := {}
+	for first in range(0, order.size(), 3):
+		var a := points[order[first]]
+		var face := (points[order[first + 2]] - a).cross(points[order[first + 1]] - a)
+		for corner in 3:
+			var key := Vector3i((points[order[first + corner]] * 1000.0).round())
+			normals[key] = (normals.get(key, Vector3.ZERO) as Vector3) + face
+	var built := SurfaceTool.new()
+	built.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for first in range(0, order.size(), 3):
+		var colour := _kind(picture, uvs[order[first]], uvs[order[first + 1]], uvs[order[first + 2]])
+		for corner in 3:
+			var point := points[order[first + corner]]
+			var up := (normals[Vector3i((point * 1000.0).round())] as Vector3).normalized().y
+			var light := 0.82 + 0.18 * up
+			built.set_color(Color(colour.r * light, colour.g * light, colour.b * light))
+			built.add_vertex(point)
+	built.index()
+	var mesh := built.commit()
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	mesh.surface_set_material(0, paint)
+	var path := FOLDER + target + ".res"
+	ResourceSaver.save(mesh, path)
+	mesh.take_over_path(path)
+	return mesh
+
+
+## Which part a triangle belongs to: the colour most of its samples show.
+func _kind(picture: Image, a: Vector2, b: Vector2, c: Vector2) -> Color:
+	var votes := {}
+	var middle := (a + b + c) / 3.0
+	for at: Vector2 in [middle, a.lerp(middle, 0.4), b.lerp(middle, 0.4), c.lerp(middle, 0.4)]:
+		var seen := picture.get_pixel(clampi(int(at.x * picture.get_width()), 0, picture.get_width() - 1),
+			clampi(int(at.y * picture.get_height()), 0, picture.get_height() - 1))
+		var kind := METAL if seen.s < 0.3 and seen.v > 0.12 else BODY
+		if seen.s > 0.3 and seen.h > 0.68 and seen.h < 0.98:
+			kind = BODY
+		elif seen.s > 0.4 and seen.h > 0.07 and seen.h < 0.2:
+			kind = JOINT
+		elif seen.s < 0.3 and seen.v > 0.3:
+			kind = SPIKE
+		votes[kind] = int(votes.get(kind, 0)) + 1
+	var best := METAL
+	var most := 0
+	for kind: Color in votes:
+		if votes[kind] > most:
+			most = votes[kind]
+			best = kind
+	return best
+
+
 ## A hazard that turns, shapes and all.
 func _save_spinner(path: String, title: String, mesh: ArrayMesh, size: float,
-		shapes: Array[Shape3D], period: float) -> void:
+		shapes: Array[Shape3D], period: float, fixed: ArrayMesh = null) -> void:
 	var mover := TurnMoverComponent.new()
 	mover.name = title
 	mover.period_seconds = period
@@ -152,6 +266,12 @@ func _save_spinner(path: String, title: String, mesh: ArrayMesh, size: float,
 	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shown.visibility_range_end = 120.0
 	_own(mover, zone, shown)
+	if fixed != null:
+		var middle := shown.duplicate() as MeshInstance3D
+		middle.name = "Middle"
+		middle.mesh = fixed
+		_own(mover, zone, middle)
+		mover.turns = shown
 	var packed := PackedScene.new()
 	packed.pack(mover)
 	ResourceSaver.save(packed, path)

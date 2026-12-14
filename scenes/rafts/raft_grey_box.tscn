@@ -54,7 +54,7 @@ radius = 0.28
 height = 0.56
 
 [sub_resource type="BoxShape3D" id="Hull"]
-size = Vector3(3.08, 0.6, 4)
+size = Vector3(3.5, 0.6, 4.6)
 
 [sub_resource type="PhysicsMaterial" id="Slippery"]
 friction = 0.1
@@ -73,11 +73,11 @@ shape = SubResource("Hull")
 script = ExtResource("2")
 
 [node name="RaftModel" parent="Visual" instance=ExtResource("3")]
-transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0.105, 0)
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.12, 0)
 
 [node name="BearRider" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 1.1)
 script = ExtResource("4")
 
 [node name="Model" parent="Visual/BearRider" instance=ExtResource("5")]
-transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, -1.5, 0, 0.75, 0)
+transform = Transform3D(-1.72, 0, 0, 0, 1.72, 0, 0, 0, -1.72, 0, 0.86, 0)

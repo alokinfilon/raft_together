@@ -107,7 +107,8 @@ func test_g06_a_thin_finish_is_seen_at_full_speed() -> void:
 	finish.position = Vector3(0, 0, -30)
 	run.level.add_child(finish)
 	run.register(finish)
-	_put(run, Vector3(0, 0, -20), Vector3(0, 0, -speed))
+	# near enough that a coasting raft reaches the line before the water stops it
+	_put(run, Vector3(0, 0, -24), Vector3(0, 0, -speed))
 	await _phase(run, RunPhase.Value.WON)
 
 

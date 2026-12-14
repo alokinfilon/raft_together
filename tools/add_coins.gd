@@ -9,11 +9,11 @@ const ROW_EVERY := 45.0
 const IN_ROW := 5
 const APART := 3.0
 ## Where across the channel each row lies, in turn.
-const ACROSS := [0.0, 3.5, -3.5, 2.0, -2.0]
+const ACROSS := [0.0, 3.0, -3.0, 1.8, -1.8]
 ## Metres of course kept free around obstacles and gates.
 const CLEAR := 7.0
 ## Wide enough to reach under the bank walls.
-const STREAM_HALF := 11.0
+const STREAM_HALF := 10.0
 
 
 func _initialize() -> void:

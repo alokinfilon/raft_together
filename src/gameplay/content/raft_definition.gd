@@ -10,6 +10,8 @@ extends ContentDefinition
 @export var thrust_force := 80.0
 ## Newtons per metre per second against forward motion. With thrust_force it sets top speed.
 @export var drag := 10.0
+## The same while not thrusting. Lower glides further once the push stops.
+@export var coast_drag := 3.0
 ## The same, against sideways slip. Higher drifts less.
 @export var lateral_drag := 40.0
 ## Turning force at full steer.
@@ -29,7 +31,7 @@ func problems() -> PackedStringArray:
 	var found := id_problems()
 	if prefab == null:
 		found.append("no prefab")
-	for property: StringName in [&"mass", &"thrust_force", &"drag", &"lateral_drag",
+	for property: StringName in [&"mass", &"thrust_force", &"drag", &"coast_drag", &"lateral_drag",
 			&"steering_torque", &"angular_drag", &"max_speed"]:
 		var value: float = get(property)
 		if not (value > 0.0 and is_finite(value)):

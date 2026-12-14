@@ -5,8 +5,10 @@ extends RefCounted
 
 const ART := "res://art/environment/"
 const BAKED := "res://art/environment/baked/"
+const SHADER := "res://art/environment/scenery.gdshader"
+const PAINT := BAKED + "paint.tres"
 ## Half the water's width: the channel the level builder makes is 20 m.
-const HALF_WIDTH := 10.0
+const HALF_WIDTH := 9.0
 ## The bank walls are 2 m thick with their tops here; the shore band stands on them.
 const SHORE_HEIGHT := 1.2
 const LAND_HEIGHT := 1.15
@@ -39,6 +41,10 @@ const SHORE := [
 ]
 const SEEN_FROM := 100.0
 const SMALL_SEEN_FROM := 70.0
+# The share of a model's triangles the phone can afford; models already this light keep theirs.
+const TREE_SHARE := 0.25
+const SHARE := 0.35
+const LIGHT_ENOUGH := 200
 ## How much stronger and further apart the models' flat colours are made. 1 leaves them.
 const SATURATION := 1.45
 const CONTRAST := 1.2
@@ -342,12 +348,15 @@ static func _vivid(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s * SATURATION, 1.0), value)
 
 
-## A metallic surface with nothing to reflect renders black, so the paint is our own.
-static func _paint() -> StandardMaterial3D:
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.vertex_color_is_srgb = true
-	paint.roughness = 1.0
+## One material for everything painted by its corners, saved so all the scenery shares it.
+static func _paint() -> ShaderMaterial:
+	if ResourceLoader.exists(PAINT):
+		return load(PAINT) as ShaderMaterial
+	var paint := ShaderMaterial.new()
+	paint.shader = load(SHADER) as Shader
+	DirAccess.make_dir_recursive_absolute(BAKED)
+	ResourceSaver.save(paint, PAINT)
+	paint.take_over_path(PAINT)
 	return paint
 
 
@@ -407,11 +416,50 @@ static func _source(id: String, paint: Material) -> Dictionary:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = order
+	var share := TREE_SHARE if str(MODELS[id].file).begins_with("trees/") else SHARE
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _lighter(arrays, share))
 	mesh.surface_set_material(0, paint)
 	model.free()
 	return {"mesh": mesh, "within": Transform3D.IDENTITY}
+
+
+## The same shape from fewer triangles: the engine's own simplification, taking the first
+## level that is down to the share asked for, and dropping the corners it no longer uses.
+static func _lighter(arrays: Array, share: float) -> Array:
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if order.size() <= LIGHT_ENOUGH * 3:
+		return arrays
+	var simplifier := ImporterMesh.new()
+	simplifier.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	simplifier.generate_lods(80.0, 60.0, [])
+	var chosen := order
+	for level in simplifier.get_surface_lod_count(0):
+		chosen = simplifier.get_surface_lod_indices(0, level)
+		if chosen.size() <= order.size() * share * 1.15:
+			break
+	var corners: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var new_corners := PackedVector3Array()
+	var new_normals := PackedVector3Array()
+	var new_colours := PackedColorArray()
+	var new_order := PackedInt32Array()
+	var moved := {}
+	for index in chosen:
+		if not moved.has(index):
+			moved[index] = new_corners.size()
+			new_corners.append(corners[index])
+			new_normals.append(normals[index])
+			new_colours.append(colours[index])
+		new_order.append(moved[index])
+	var result: Array = []
+	result.resize(Mesh.ARRAY_MAX)
+	result[Mesh.ARRAY_VERTEX] = new_corners
+	result[Mesh.ARRAY_NORMAL] = new_normals
+	result[Mesh.ARRAY_COLOR] = new_colours
+	result[Mesh.ARRAY_INDEX] = new_order
+	return result
 
 
 ## The models are faceted. Each corner takes the average of the faces around its point that
@@ -707,9 +755,9 @@ static func _land(root: Node3D, line: PackedVector2Array) -> void:
 				chunks[key] = corners
 			z += LAND_CELL
 		x += LAND_CELL
-	var green := StandardMaterial3D.new()
-	green.albedo_color = GRASS
-	green.roughness = 1.0
+	var green := ShaderMaterial.new()
+	green.shader = load(SHADER) as Shader
+	green.set_shader_parameter("tint", GRASS)
 	for key: int in chunks:
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)

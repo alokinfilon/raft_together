@@ -22,7 +22,7 @@ func test_the_rider_goes_where_the_motor_says_and_stays_in_the_water() -> void:
 		var at := Vector3(sin(wanted), 0.0, cos(wanted)) * rider.ring_radius + Vector3.UP * rider.ring_height
 		check(rider.position.distance_to(at) < 0.01, "at %s: %s" % [wanted, rider.position])
 	check(rider.position.y < -0.2 and rider.position.y + 1.5 > 0.3, "waist under, head above")
-	check(rider.ring_radius > 1.7 and rider.ring_radius < 1.9, "against the tube, hands on it")
+	check(rider.ring_radius > 1.95 and rider.ring_radius < 2.15, "against the tube, hands on it")
 	equal(rider.find_children("*", "CollisionObject3D", true, false).size(), 0, "nothing for physics")
 	raft.free()
 

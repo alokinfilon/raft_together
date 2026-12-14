@@ -1,31 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/gameplay/level/turn_mover_component.gd" id="1_c0wip"]
-[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="2_1uovn"]
-[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="3_7vt44"]
-[ext_resource type="ArrayMesh" path="res://art/obsticle/ring_light.res" id="4_nix1e"]
+[ext_resource type="Script" path="res://src/gameplay/level/turn_mover_component.gd" id="1_1uovn"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="2_7vt44"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="3_nix1e"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/ring_light.res" id="4_vht10"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/ring_hub.res" id="5_bb2d1"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_vht10"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_wrdr6"]
 height = 1.4
 radius = 2.024
 
-[node name="SpinnerRing" type="Node3D" unique_id=697132305 node_paths=PackedStringArray("carries")]
-script = ExtResource("1_c0wip")
+[node name="SpinnerRing" type="Node3D" unique_id=605564791 node_paths=PackedStringArray("turns", "carries")]
+script = ExtResource("1_1uovn")
 reach = 2.3
+turns = NodePath("Hazard/Visual")
 period_seconds = 10.0
 carries = NodePath("Hazard")
 
-[node name="Hazard" type="Area3D" parent="." unique_id=1344297488]
+[node name="Hazard" type="Area3D" parent="." unique_id=1450029873]
 collision_layer = 2
-script = ExtResource("2_1uovn")
-definition = ExtResource("3_7vt44")
+script = ExtResource("2_7vt44")
+definition = ExtResource("3_nix1e")
 
-[node name="Shape0" type="CollisionShape3D" parent="Hazard" unique_id=2072795373]
+[node name="Shape0" type="CollisionShape3D" parent="Hazard" unique_id=1268181423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-shape = SubResource("CylinderShape3D_vht10")
+shape = SubResource("CylinderShape3D_wrdr6")
 
-[node name="Visual" type="MeshInstance3D" parent="Hazard" unique_id=945040841]
+[node name="Visual" type="MeshInstance3D" parent="Hazard" unique_id=1108098286]
 transform = Transform3D(4.6, 0, 0, 0, 4.6, 0, 0, 0, 4.6, 0, 0.6, 0)
 cast_shadow = 0
 visibility_range_end = 120.0
-mesh = ExtResource("4_nix1e")
+mesh = ExtResource("4_vht10")
+
+[node name="Middle" type="MeshInstance3D" parent="Hazard" unique_id=1017932054]
+transform = Transform3D(4.6, 0, 0, 0, 4.6, 0, 0, 0, 4.6, 0, 0.6, 0)
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("5_bb2d1")

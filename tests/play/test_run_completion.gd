@@ -32,7 +32,7 @@ func _start(bot: BotIntentSource, fixtures: bool) -> AppRoot:
 
 ## Plays the loaded run until it ends. Empty when it was won, else what went wrong.
 func _finish(app: AppRoot, bot: BotIntentSource, limit: int = TICK_LIMIT) -> String:
-	time_limit_msec = 180000
+	time_limit_msec = maxi(time_limit_msec, 180000)
 	var run := app.scenes.current_run
 	_faster(true)
 	while run.phase != RunPhase.Value.WON and run.phase != RunPhase.Value.LOST and run.ticker.tick < limit:
@@ -74,6 +74,7 @@ func test_the_bot_finishes_the_obstacle_course() -> void:
 func test_the_bot_finishes_every_level_of_the_game() -> void:
 	var bot := BotIntentSource.new()
 	var app: AppRoot = await _start(bot, false)
+	time_limit_msec = 90000 * app.scenes.catalogue.levels.size()
 	for level in app.scenes.catalogue.levels:
 		equal(await app.flow.play_level_async(level.id), OpStatus.Value.SUCCEEDED, level.id)
 		equal(await _finish(app, bot), "", level.id)

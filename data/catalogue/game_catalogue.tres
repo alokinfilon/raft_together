@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/hazards/hazard_greybox_outofbounds.tres" id="4_kqqg2"]
 [ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="roller"]
 [ext_resource type="Resource" path="res://data/levels/level_greybox_03.tres" id="8_kqqg2"]
+[ext_resource type="Resource" path="res://data/levels/level_demo_wheel.tres" id="demo"]
+[ext_resource type="Resource" path="res://data/levels/level_demo_swing.tres" id="swing"]
 [ext_resource type="Script" path="res://src/gameplay/content/pickup_definition.gd" id="8_sru27"]
 [ext_resource type="Resource" path="res://data/pickups/pickup_greybox_energy.tres" id="9_cw2v0"]
 [ext_resource type="Resource" path="res://data/pickups/pickup_coin.tres" id="coin"]
@@ -18,7 +20,7 @@
 
 [resource]
 script = ExtResource("4_a4veu")
-levels = Array[ExtResource("1_yf71f")]([ExtResource("2_27xyd"), ExtResource("3_ryegs"), ExtResource("8_kqqg2")])
+levels = Array[ExtResource("1_yf71f")]([ExtResource("2_27xyd"), ExtResource("3_ryegs"), ExtResource("8_kqqg2"), ExtResource("demo"), ExtResource("swing")])
 hazards = Array[ExtResource("1_vanva")]([ExtResource("2_ib2pu"), ExtResource("3_ea8u2"), ExtResource("4_kqqg2"), ExtResource("roller")])
 pickups = Array[ExtResource("8_sru27")]([ExtResource("9_cw2v0"), ExtResource("coin")])
 rafts = Array[ExtResource("10_raft")]([ExtResource("11_basic")])

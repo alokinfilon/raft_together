@@ -7,7 +7,7 @@ extends SceneTree
 const SPACING := 8.0
 ## How far the river swings either side. The camera never turns, so bends stay near 30 degrees.
 const SWING := 13.0
-const WIDTH := 20.0
+const WIDTH := 18.0
 const THICK := 2.0
 const BANK_HEIGHT := 4.0
 

@@ -11,6 +11,7 @@
 | `art/ui/thumbnail_placeholder.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder level list, when a level has no picture |
 | `art/ui/mark_done.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder finished level mark |
 | `art/ui/mark_locked.png` | drawn by `tools/make_menu_art.gd` | own work | team | 2026-12-08 | placeholder locked level mark |
+| `art/environment/valley_sky.png` | painted by `tools/bake_sky.gd` from `art/sky/valley.gdshader` | own work | team | 2026-12-11 | the sky and far mountains in a level |
 | `art/characters/bear.glb` | supplied by the team on 2026-12-10 (`sample (2).glb`); generator, plan and terms NOT yet recorded: see docs/debt.md | terms unverified | team | 2026-12-10 | the bear rider on the raft |
 | `art/characters/bear_0.png` | texture extracted from `bear.glb` on import | same as `bear.glb` | team | 2026-12-10 | the bear's texture |
 | `art/characters/bear.tscn` | made by hand: `bear.glb` with an unshaded material | same as `bear.glb` | team | 2026-12-10 | the bear as shown in the game |
@@ -420,6 +421,14 @@
 | `art/obsticle/circular.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the turning ring |
 | `art/obsticle/circular_0.png` | texture extracted from `circular.glb` on import | same as `circular.glb` | team | 2026-12-10 | the ring texture |
 | `art/obsticle/ring_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `circular.glb` | team | 2026-12-10 | the turning ring |
+| `art/obsticle/swing.glb` | supplied by the team on 2026-12-11, repaired with `tools/fix_swing_model.py`; generator and terms not yet recorded | terms unverified | team | 2026-12-11 | the swinging roller |
+| `art/obsticle/swing_Image_0.png` | texture extracted from `swing.glb` on import | same as `swing.glb` | team | 2026-12-11 | the swinging roller |
+| `art/obsticle/swing_frame.res` | made by `tools/add_swing.gd`: the frame with fewer triangles | same as `swing.glb` | team | 2026-12-11 | the swinging roller |
+| `art/obsticle/swing_roller.res` | made by `tools/add_swing.gd`: the arms and roller | same as `swing.glb` | team | 2026-12-11 | the swinging roller |
+| `art/obsticle/spike_ball.glb` | supplied by the team on 2026-12-11 (`ball _spike.glb`); generator and terms not yet recorded | terms unverified | team | 2026-12-11 | the swinging spiked ball |
+| `art/obsticle/spike_ball_0.png` | texture extracted from `spike_ball.glb` on import | same as `spike_ball.glb` | team | 2026-12-11 | the swinging spiked ball |
+| `art/obsticle/spike_ball_light.res` | made by `tools/add_swing.gd`: the model with fewer triangles | same as `spike_ball.glb` | team | 2026-12-11 | the swinging spiked ball |
+| `art/obsticle/swing_chain.res` | made by `tools/add_swing.gd` | own work | team | 2026-12-11 | the swinging spiked ball |
 | `art/obsticle/ratating.glb` | supplied by the team on 2026-12-10; generator and terms not yet recorded | terms unverified | team | 2026-12-10 | the turning cross |
 | `art/obsticle/ratating_0.png` | texture extracted from `ratating.glb` on import | same as `ratating.glb` | team | 2026-12-10 | the cross texture |
 | `art/obsticle/cross_light.res` | made by `tools/add_rollers.gd`: the model with fewer triangles | same as `ratating.glb` | team | 2026-12-10 | the turning cross |

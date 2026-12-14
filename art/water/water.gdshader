@@ -2,7 +2,9 @@ shader_type spatial;
 // River water for the phone renderer: one surface, no lights, four texture reads.
 // Two rippled normal maps drift downstream at different speeds and reflect the sky and sun;
 // long soft streaks along the current show which way it runs.
-render_mode unshaded;
+render_mode unshaded, fog_disabled;
+
+#include "res://art/environment/haze.gdshaderinc"
 
 uniform sampler2D ripples : repeat_enable, filter_linear_mipmap_anisotropic, hint_normal;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -37,5 +39,5 @@ void fragment() {
 	colour = mix(colour, foam, smoothstep(0.64, 0.74, line) * 0.35);
 	vec3 sun = normalize((VIEW_MATRIX * vec4(0.15, 0.55, -0.82, 0.0)).xyz);
 	float glint = pow(max(dot(reflect(-VIEW, surface), sun), 0.0), 90.0);
-	ALBEDO = colour + vec3(glint * 0.3);
+	ALBEDO = mix(colour + vec3(glint * 0.3), haze, haze_at(length(VERTEX)));
 }

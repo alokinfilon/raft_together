@@ -6,8 +6,8 @@ extends Node3D
 
 ## Where the rider swims: against the tube, hands resting on it. The water surface is the raft's own height 0,
 ## so a negative height puts the lower half of the rider under it.
-@export var ring_radius := 1.8
-@export var ring_height := -0.45
+@export var ring_radius := 2.05
+@export var ring_height := -0.5
 @export var follow_speed := 20.0
 
 ## The angle drawn: it trails the motor's a little, to smooth the physics ticks.

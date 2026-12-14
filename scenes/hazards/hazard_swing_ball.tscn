@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/level/swing_mover_component.gd" id="1_0js76"]
+[ext_resource type="Script" path="res://src/gameplay/contacts/hazard_component.gd" id="2_0732r"]
+[ext_resource type="Resource" path="res://data/hazards/hazard_river_roller.tres" id="3_ain3h"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/swing_frame.res" id="4_nu66w"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/spike_ball_light.res" id="5_eklp7"]
+[ext_resource type="ArrayMesh" path="res://art/obsticle/swing_chain.res" id="6_15mk5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4apgy"]
+size = Vector3(1.3, 3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pbagg"]
+size = Vector3(1.3, 3, 2)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_xshb5"]
+radius = 1.98
+
+[node name="SpikedBall" type="Node3D" unique_id=921143284 node_paths=PackedStringArray("swings", "carries")]
+script = ExtResource("1_0js76")
+swings = NodePath("Hazard")
+amplitude = 80.0
+reach = 7.496000671386719
+period_seconds = 7.0
+carries = NodePath("Hazard")
+
+[node name="Posts" type="Area3D" parent="." unique_id=478384642]
+collision_layer = 2
+script = ExtResource("2_0732r")
+definition = ExtResource("3_ain3h")
+
+[node name="Frame" type="MeshInstance3D" parent="Posts" unique_id=1774905150]
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("4_nu66w")
+
+[node name="Shape1" type="CollisionShape3D" parent="Posts" unique_id=270895217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02, 1, 0)
+shape = SubResource("BoxShape3D_4apgy")
+
+[node name="Shape2" type="CollisionShape3D" parent="Posts" unique_id=299321523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.02, 1, 0)
+shape = SubResource("BoxShape3D_pbagg")
+
+[node name="Hazard" type="Area3D" parent="." unique_id=19080344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.596001, 0)
+collision_layer = 2
+script = ExtResource("2_0732r")
+definition = ExtResource("3_ain3h")
+
+[node name="Shape0" type="CollisionShape3D" parent="Hazard" unique_id=1424087602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.496001, 0)
+shape = SubResource("SphereShape3D_xshb5")
+
+[node name="Ball" type="MeshInstance3D" parent="Hazard" unique_id=1513872082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.496001, 0)
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("5_eklp7")
+
+[node name="Chain" type="MeshInstance3D" parent="Hazard" unique_id=457822232]
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("6_15mk5")
